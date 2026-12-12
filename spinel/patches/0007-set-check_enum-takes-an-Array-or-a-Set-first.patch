@@ -1,0 +1,29 @@
+From 026c78f379dd43ca1b4fc88e7256859d90afeed7 Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 11:34:53 +0000
+Subject: [PATCH 2/2] set: check_enum takes an Array or a Set without
+ respond_to?
+
+respond_to? on a poly value walks a list of method names with strcmp.
+Set.new and merge get an Array most of the time.
+---
+ packages/set/set.rb | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/packages/set/set.rb b/packages/set/set.rb
+index 35b45139..7846bef0 100644
+--- a/packages/set/set.rb
++++ b/packages/set/set.rb
+@@ -430,6 +430,9 @@ class Set
+   def self.check_enum(x)
+     # a Range reaching this poly slot answers respond_to?(:each) with false,
+     # though its members are exactly what every caller here iterates (#3619)
++    # an Array or a Set answers first: respond_to? on a poly value walks a
++    # list of method names, and Set.new and merge take an Array most often
++    return x if Array === x || Set === x
+     raise ArgumentError, "value must be enumerable" unless x.respond_to?(:each) || x.is_a?(Range)
+     x
+   end
+-- 
+2.43.0
+
