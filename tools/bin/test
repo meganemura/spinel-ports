@@ -1,0 +1,68 @@
+#!/bin/bash
+# Work on disposable copies. Neither the project nor its committed RBS is touched.
+set -euo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd)
+work=$(cd "${1:?usage: tools/bin/test WORK [PROJECT ...]}" && pwd)
+shift
+export BUNDLE_GEMFILE="$here/Gemfile"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+g=$work/gems
+twin=(bundle exec ruby -I"$g/rbs-4.2.0/lib" -I"$g/steep-2.1.0/lib" -I"$g/typegap-0.2.0/lib" -I"$g/rbs-inline-0.14.0/lib")
+for project in "$here/test" "$@"; do
+  echo "Generating $project"
+  (
+    cd "$project"
+    dest=$(mktemp -d "$tmp/output.XXXXXX")
+    bundle exec rbs-inline --output="$dest/upstream" lib
+    "${twin[@]}" "$here/rbs-inline.rb" --output="$dest/twin" lib
+    diff -ru "$dest/upstream" "$dest/twin"
+    "$work/rbs-inline" --output="$dest/native" lib
+    diff -ru "$dest/upstream" "$dest/native"
+  )
+done
+
+cp -R "$here/test" "$tmp/project"
+cd "$tmp/project"
+bundle exec ruby "$here/../steep/rungs/plan9.rb" . lib > "$tmp/plan"
+for engine in twin native; do
+  if [ "$engine" = twin ]; then
+    run=("${twin[@]}" "$here/check.rb")
+  else
+    run=("$work/check")
+  fi
+  "${run[@]}" all "$tmp/plan" "$tmp/$engine" > "$tmp/$engine.txt"
+  mv sig/generated "$tmp/$engine/generated"
+done
+diff -ru "$tmp/twin" "$tmp/native"
+diff -u "$tmp/twin.txt" "$tmp/native.txt"
+
+bundle exec rbs-inline --output=sig/generated lib
+diff -ru sig/generated "$tmp/native/generated"
+bundle exec steep stats -j1 --format=csv > "$tmp/stats.csv"
+diff -u <(sort "$tmp/stats.csv") <(sort "$tmp/native/stats.csv")
+bundle exec typegap > "$tmp/typegap.txt" || test "$?" = 1
+grep -q UnnecessarySafeNavigation "$tmp/typegap.txt"
+grep -q UnnecessaryTypeParameter "$tmp/typegap.txt"
+diff -u "$tmp/typegap.txt" "$tmp/native/typegap.txt"
+bundle exec ruby "$here/../steep/rungs/plan9.rb" . lib > "$tmp/full.plan"
+"${twin[@]}" "$here/../steep/rungs/rung9.rb" "$tmp/full.plan" > "$tmp/check.txt"
+grep -q 'Ruby::' "$tmp/check.txt"
+diff -u "$tmp/check.txt" "$tmp/native.txt"
+bundle exec steep check -j1 --severity-level=hint --save-expectations="$tmp/expected.yml" || test "$?" = 1
+ruby "$here/../steep/rungs/expect9.rb" "$tmp/expected.yml" > "$tmp/expected.txt"
+diff -u "$tmp/expected.txt" "$tmp/native.txt"
+for mode in stats typegap; do
+  "$work/check" "$mode" "$tmp/full.plan" "$tmp/split" > "$tmp/$mode.check"
+  diff -u "$tmp/check.txt" "$tmp/$mode.check"
+done
+diff -u "$tmp/native/stats.csv" "$tmp/split/stats.csv"
+diff -u "$tmp/native/typegap.txt" "$tmp/split/typegap.txt"
+
+# An unparseable source must be visible to CI as an error row. Include a
+# comma in the filename to check that the CSV still has seven fields.
+printf 'def broken(\n' > 'lib/bad,file.rb'
+bundle exec ruby "$here/../steep/rungs/plan9.rb" . lib > "$tmp/bad.plan"
+"$work/check" stats "$tmp/bad.plan" "$tmp/bad" > "$tmp/bad.txt"
+grep -q 'Ruby::SyntaxError' "$tmp/bad.txt"
+grep -Fxq 'lib,"lib/bad,file.rb",error,0,0,0,0' "$tmp/bad/stats.csv"

@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+work=${1:?usage: tools/bin/setup WORK}
+"$here/../steep/bin/setup" "$work"
+while read -r name version; do
+  [ -d "$work/gems/$name-$version" ] && continue
+  (cd "$work/fetch" && gem fetch "$name" -v "$version" --platform ruby)
+  gem unpack "$work/fetch/$name-$version.gem" --target "$work/gems"
+  if [ -f "$here/patches/$name.patch" ]; then
+    patch -s -p1 -d "$work/gems/$name-$version" < "$here/patches/$name.patch"
+  fi
+done < "$here/gems.txt"
+# Anonymous Struct superclasses make Spinel reject unrelated RBS
+# attr_reader calls named ancestors as class reflection.
+stats=$work/gems/steep-2.1.0
+if grep -q 'class SuccessStats < Struct.new' "$stats/lib/steep/services/stats_calculator.rb"; then
+  patch -s -p1 -d "$stats" < "$here/patches/stats.patch"
+fi
+# On a boxed array Spinel can dispatch partition to a missing method.
+if grep -q 'params.partition' "$work/gems/rbs-4.2.0/lib/rbs/ast/type_param.rb"; then
+  patch -s -p1 -d "$work/gems/rbs-4.2.0" < "$here/patches/type_param.patch"
+fi
+if grep -q 'annotations.partition' "$stats/lib/steep/source.rb"; then
+  patch -s -p1 -d "$stats" < "$here/patches/source.patch"
+fi
+# In the combined program Spinel loses the inherited Result#then.
+if grep -q 'constr.check_relation(sub_type: type_, super_type: type).then' "$stats/lib/steep/type_construction.rb"; then
+  patch -s -p1 -d "$stats" < "$here/patches/dispatch.patch"
+fi

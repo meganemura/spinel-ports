@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+work=${1:?usage: tools/bin/build WORK rbs-inline|check}
+name=${2:?missing program}
+case "$name" in rbs-inline|check) ;; *) exit 2 ;; esac
+cc=$here/../steep/tools/cc-o0.sh
+[ "${OPT:-0}" = 2 ] && cc=cc
+set -- "-I$here/native"
+if [ "$name" = rbs-inline ]; then set -- "$@" "-I$here/inline_only"; fi
+while read -r gem version; do
+  set -- "$@" "-I$work/gems/$gem-$version/lib"
+done <<GEMS
+$(cat "$here/../steep/gems.txt" "$here/gems.txt")
+GEMS
+LANG=C.UTF-8 "${SPINEL:-$work/spinel/spinel}" --no-inline-rbs --timing --incremental \
+  --jobs="$(nproc)" --cc="$cc" --defer-refusals "$@" "$here/$name.rb" -o "$work/$name"

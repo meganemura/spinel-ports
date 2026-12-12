@@ -1,0 +1,38 @@
+--- a/lib/typegap/source_check.rb
++++ b/lib/typegap/source_check.rb
+@@ -184,7 +184,7 @@
+     # @rbs method: Symbol
+     #: (String, Symbol) -> String?
+     def method_owner(type_name, method)
+-      instance_definition(type_name)&.methods&.[](method)&.defined_in&.to_s
++      instance_definition(type_name)&.typegap_methods&.[](method)&.defined_in&.to_s
+     end
+ 
+     # An alias such as `class Count = ::Integer` resolves to the class it names,
+@@ -337,7 +337,7 @@
+     def respond_check(node, receiver, method)
+       type = type_of(receiver)
+       name = instance_name(type) or return
+-      meth = instance_definition(name)&.methods&.[](method) or return
++      meth = instance_definition(name)&.typegap_methods&.[](method) or return
+       return unless meth.accessibility == :public
+ 
+       add(node, "UnnecessaryTypeCheck", "`#{src(receiver)}` is `#{type}`, which has a public `#{method}`, so `respond_to?` is always true")
+@@ -433,7 +433,7 @@
+     # @rbs klass: String
+     # @rbs name: Symbol
+     #: (String, Symbol) -> bool
+-    def bang?(klass, name) = instance_definition(klass)&.methods&.key?(:"#{name}!") || false
++    def bang?(klass, name) = instance_definition(klass)&.typegap_methods&.key?(:"#{name}!") || false
+ 
+     # @rbs node: untyped
+     # @rbs parent: untyped
+@@ -676,7 +676,7 @@
+       name = node.type == :defs ? node.children[1] : node.children[0]
+       type_name = "::#{nesting.join("::")}"
+       definition = singleton ? singleton_definition(type_name) : instance_definition(type_name)
+-      returns = definition&.methods&.[](name)&.method_types&.map { _1.type.return_type } || []
++      returns = definition&.typegap_methods&.[](name)&.method_types&.map { _1.type.return_type } || []
+       return if returns.empty?
+ 
+       if name.end_with?("?") && returns.none? { boolish?(_1) }

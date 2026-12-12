@@ -1,0 +1,11 @@
+--- a/lib/rbs/inline/parser.rb
++++ b/lib/rbs/inline/parser.rb
+@@ -168,7 +168,7 @@
+           end
+         end
+ 
+-        members.sort_by! { _1.start_line }
++        MemberOrder.sort(members)
+       end
+ 
+       # @rbs override

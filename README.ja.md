@@ -14,6 +14,7 @@ Spinel や移植先のライブラリに取り込むべき修正は各プロジ�
 | 移植 | 動くもの | 状態 |
 | --- | --- | --- |
 | [steep/](steep/) | [Steep](https://github.com/soutaro/steep) 2.1.0 の型検査 | Steep のスモークテストと Steep 自身のコードで、Steep と同じ診断を出す |
+| [tools/](tools/README.ja.md) | rbs-inline、Steep stats、typegap | 1 ターゲットの統合検査を実験中 |
 
 ## 構成
 

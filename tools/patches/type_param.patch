@@ -1,0 +1,19 @@
+--- a/lib/rbs/ast/type_param.rb
++++ b/lib/rbs/ast/type_param.rb
+@@ -168,7 +168,15 @@
+           return nil
+         end
+ 
+-        optional_params, required_params = params.partition {|param| param.default_type }
++        optional_params = []
++        required_params = []
++        params.each do |param|
++          if param.default_type
++            optional_params << param
++          else
++            required_params << param
++          end
++        end
+ 
+         param_subst = Substitution.new()
+         app_subst = Substitution.new()

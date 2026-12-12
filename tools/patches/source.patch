@@ -1,0 +1,31 @@
+--- a/lib/steep/source.rb
++++ b/lib/steep/source.rb
+@@ -253,18 +253,20 @@
+         end
+       end
+ 
+-      associated_annotations, other_annotations = annotations.partition do |annot|
++      associated_annotations = []
++      other_annotations = []
++      annotations.each do |annot|
+         location = node.loc
+-        annot.line or next
+-
+-        case node.type
++        inside = annot.line && case node.type
+         when :def, :module, :class, :block, :numblock, :itblock, :ensure, :defs, :resbody
+-          location = node.loc
+           location.line <= annot.line && annot.line < location.last_line
+         else
+-          if line_range
+-            line_range.begin <= annot.line && annot.line < line_range.end
+-          end
++          line_range && line_range.begin <= annot.line && annot.line < line_range.end
++        end
++        if inside
++          associated_annotations << annot
++        else
++          other_annotations << annot
+         end
+       end
+ 

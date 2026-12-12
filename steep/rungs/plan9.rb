@@ -14,6 +14,7 @@ if loader.core_root && loader.libs.none? { _1.name == "stringio" }
   loader.add(library: "stringio", version: nil)
 end
 out = +""
+out << "target #{target_name}\n"
 seen = {}
 loader.each_dir do |source, d|
   skip_hidden = !source.is_a?(Pathname)

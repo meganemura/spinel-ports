@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+eval_gemfile "../steep/Gemfile"
+gem "rbs-inline", "0.14.0"
+gem "typegap", "0.2.0"

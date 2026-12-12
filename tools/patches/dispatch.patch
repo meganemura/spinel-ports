@@ -1,0 +1,11 @@
+--- a/lib/steep/type_construction.rb
++++ b/lib/steep/type_construction.rb
+@@ -5512,7 +5512,7 @@
+       types.each do |type|
+         with_child_typing() do |constr|
+           if (type_, constr = yield(type, constr))
+-            constr.check_relation(sub_type: type_, super_type: type).then do
++            if constr.check_relation(sub_type: type_, super_type: type).success?
+               constr = constr.save_typing
+               return Pair.new(type: type_, constr: constr)
+             end

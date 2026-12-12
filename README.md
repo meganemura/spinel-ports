@@ -13,6 +13,7 @@ A port is a place to learn what Spinel needs. The fixes that belong in Spinel or
 | Port | What runs | Status |
 | --- | --- | --- |
 | [steep/](steep/) | The type checker of [Steep](https://github.com/soutaro/steep) 2.1.0 | Checks Steep's smoke tests and Steep's own code with the same diagnostics as Steep |
+| [tools/](tools/) | rbs-inline, Steep stats and typegap | Experimental single-target checker |
 
 ## Layout
 
