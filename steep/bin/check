@@ -17,6 +17,11 @@ export LANG=C.UTF-8
 # C extensions (rbs_extension, prism).
 /usr/bin/time -f "cruby %e s %M KB" -o "$out/cruby.time" \
   ruby -I"$g/rbs-4.2.0/lib" -I"$g/steep-2.1.0/lib" "$here/rungs/rung$n.rb" "$@" > "$out/cruby.txt"
+# Spinel's runtime: keep freed Fiber stacks for reuse and do not hand free
+# heap back to the OS mid-run. Together they roughly halve the system time of
+# rung 9. Set either variable to override.
+export SPINEL_FIBER_STACK_CACHE=${SPINEL_FIBER_STACK_CACHE:-1024}
+export SPINEL_GC_TRIM_SEC=${SPINEL_GC_TRIM_SEC:-0}
 /usr/bin/time -f "spinel %e s %M KB" -o "$out/spinel.time" \
   "$work/rung$n" "$@" > "$out/spinel.txt"
 cat "$out/cruby.time" "$out/spinel.time"
