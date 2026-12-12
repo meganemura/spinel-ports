@@ -33,8 +33,10 @@ CRuby の側には `Gemfile` の gem が要ります(`BUNDLE_GEMFILE=steep/Gemfi
 Steep の Steepfile から `rungs/plan9.rb` で `app.plan` を作り、`steep check --save-expectations` で Steep 自身の答えを作ります。
 
 段 9 は 2 つ目の引数で作業プロセスの数を受け取ります(`rung9 app.plan 4`)。
-各プロセスは親が作った環境から fork し、N 個おきのファイルを検査します。Steep の worker と同じやり方です。
+各プロセスは親が作った環境から fork し、N 個おきのファイルを検査します。
+Steep の worker と同じやり方です。
 出力は数によらず同じです。
+
 段 9 を何もないところからビルドすると約 10 分かかります。
 Spinel の解析が 7 分、C を書くのが 1.5 分、残りがコンパイルです。
 `--incremental` と `SPINEL_CACHE_DIR`、ccache を使うと、次のビルドでは変わった単位だけをコンパイルします。
