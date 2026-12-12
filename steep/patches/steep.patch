@@ -10,6 +10,19 @@ index 75cc9a0..ee320c6 100644
  require "steep/ast/types/shared_instance"
  require "steep/ast/types/helper"
  require "steep/ast/types/any"
+diff --git a/lib/steep/ast/types/name.rb b/lib/steep/ast/types/name.rb
+index 873385f..3375f70 100644
+--- a/lib/steep/ast/types/name.rb
++++ b/lib/steep/ast/types/name.rb
+@@ -53,7 +53,7 @@ module Steep
+           end
+ 
+           def subst(s)
+-            if free_variables.intersect?(s.domain)
++            if s.covers_any?(free_variables)
+               _ = self.class.new(
+                 name: name,
+                 args: args.map {|a| a.subst(s) }
 diff --git a/lib/steep/ast/types/proc.rb b/lib/steep/ast/types/proc.rb
 index 64f5e96..e27029c 100644
 --- a/lib/steep/ast/types/proc.rb
@@ -532,10 +545,35 @@ index ec322d2..84c035f 100644
            else
              enum_for :each_name
 diff --git a/lib/steep/interface/substitution.rb b/lib/steep/interface/substitution.rb
-index 5530437..334807a 100644
+index 5530437..b63e198 100644
 --- a/lib/steep/interface/substitution.rb
 +++ b/lib/steep/interface/substitution.rb
-@@ -83,12 +83,38 @@ module Steep
+@@ -39,6 +39,24 @@ module Steep
+           self_type.is_a?(AST::Types::Self)
+       end
+ 
++      # free_variables.intersect?(domain), without building the domain Set
++      # on every call.
++      def covers_any?(vars)
++        vars.each do |v|
++          case v
++          when Symbol
++            return true if dictionary.key?(v)
++          when AST::Types::Self
++            return true if self_type
++          when AST::Types::Class
++            return true if module_type
++          when AST::Types::Instance
++            return true if instance_type
++          end
++        end
++        false
++      end
++
+       def domain
+         set = Set.new
+ 
+@@ -83,10 +101,36 @@ module Steep
          when AST::Types::Class
            !module_type.is_a?(AST::Types::Class)
          when AST::Types::Name::Applying
@@ -550,9 +588,9 @@ index 5530437..334807a 100644
          else
 -          type.each_child.any? {|t| apply?(t) }
 +          apply_child?(type)
-         end
-       end
- 
++        end
++      end
++
 +      # The block's local lives in its own method: the compiled program boxes
 +      # a local a block writes when the method starts, on every call of it.
 +      def apply_child?(type)
@@ -569,13 +607,11 @@ index 5530437..334807a 100644
 +        while i < n
 +          return true if apply?(types[i])
 +          i += 1
-+        end
+         end
 +        false
-+      end
-+
-       def self.build(vars, types = nil, instance_type: nil, module_type: nil, self_type: nil)
-         types ||= vars.map {|var| AST::Types::Var.fresh(var) }
+       end
  
+       def self.build(vars, types = nil, instance_type: nil, module_type: nil, self_type: nil)
 diff --git a/lib/steep/node_helper.rb b/lib/steep/node_helper.rb
 index 580902b..30c3a5c 100644
 --- a/lib/steep/node_helper.rb
@@ -1109,7 +1145,7 @@ index 7421b15..10df690 100644
            All.new(relation).tap(&block)
          end
 diff --git a/lib/steep/type_construction.rb b/lib/steep/type_construction.rb
-index 733b3d1..f34a1e3 100644
+index 733b3d1..9156066 100644
 --- a/lib/steep/type_construction.rb
 +++ b/lib/steep/type_construction.rb
 @@ -729,12 +729,177 @@ module Steep
@@ -2406,6 +2442,15 @@ index 733b3d1..f34a1e3 100644
        else
          raise "Unexpected node is given to `#synthesize_sendish` (#{node.type}, #{node.location.first_line})"
        end
+@@ -3711,7 +3924,7 @@ module Steep
+       fails = []
+ 
+       method.overloads.each do |overload|
+-        Steep.logger.tagged overload.method_type.to_s do
++        Steep.logger.tagged(-> { overload.method_type.to_s }) do
+           typing.new_child() do |child_typing|
+             constr = self.with_new_typing(child_typing)
+ 
 @@ -4888,13 +5101,17 @@ module Steep
        nodes =
          case node.type
