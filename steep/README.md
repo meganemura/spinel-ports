@@ -43,6 +43,25 @@ Keeping the initial hash capacity at 16 took 1,130 MB of live heap, including 54
 Starting at four slots took 908 MB, including 322 MB in the same 393,668 hashes.
 Both runs had 3,695,113 live objects.
 
+### Rung 9 at `-O2` on a 4-core machine
+
+These runs used a 4-core Linux machine, CRuby 3.4 without YJIT, and a Spinel build at `-O2` (with `-O1` for units over 1.5 MB, as `-O2` takes too long on them).
+The Spinel binary had the gems through `2db7cf5` and the Spinel patches through `0007`.
+Each cell gives wall seconds, user seconds and system seconds from GNU time, for two runs.
+All 1,007 lines matched byte for byte.
+
+| Workers | Files to workers | CRuby | Spinel |
+| ---: | --- | --- | --- |
+| 1 | | 27.7 / 26.8 / 0.7, 28.8 / 28.0 / 0.6 | 21.7 / 16.9 / 4.4, 21.5 / 16.9 / 4.5 |
+| 4 | every 4th file | 13.6 / 33.6 / 1.1, 13.0 / 32.2 / 0.7 | 13.1 / 22.0 / 8.0, 12.4 / 21.2 / 7.5 |
+| 4 | largest first | 9.9 / 31.9 / 0.8, 9.5 / 31.6 / 0.9 | 8.2 / 20.9 / 7.6, 8.3 / 20.5 / 7.3 |
+
+In the last row CRuby also had the reuse of unchanged method entries from `29a49ae`.
+With one worker the Spinel binary is about 1.3 times as fast as CRuby, and it uses 40 percent less user time with four.
+The system time is the main gap left: CRuby spends under a second, and the Spinel binary 4 to 8 seconds.
+Most of it is page faults on a heap of 2.7 GB (1.5 GB per worker with four), not system calls.
+`SPINEL_SLAB_HUGE=0` halves the system time with one worker but adds more user time than it saves.
+
 ## Run it
 
 ```sh
