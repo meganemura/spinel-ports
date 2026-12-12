@@ -422,7 +422,7 @@ index 8bce930..5e2b143 100644
          if type_params.any? {|param| s.key?(param.name) }
            s_ = s.except(type_params.map(&:name))
 diff --git a/lib/steep/interface/shape.rb b/lib/steep/interface/shape.rb
-index ec322d2..f13d503 100644
+index ec322d2..84c035f 100644
 --- a/lib/steep/interface/shape.rb
 +++ b/lib/steep/interface/shape.rb
 @@ -8,6 +8,12 @@ module Steep
@@ -438,7 +438,20 @@ index ec322d2..f13d503 100644
            @method_defs = defs.sort_by do |defn|
              buf = +""
  
-@@ -157,8 +163,10 @@ module Steep
+@@ -23,7 +29,11 @@ module Steep
+         end
+ 
+         def subst(s)
+-          overload = MethodOverload.new(method_type.subst(s), [])
++          type = method_type.subst(s)
++          # An overload never changes once made, so one the substitution
++          # leaves alone is itself.
++          return self if type.equal?(method_type)
++          overload = MethodOverload.new(type, [])
+           overload.method_defs.replace(method_defs)
+           overload
+         end
+@@ -157,8 +167,10 @@ module Steep
  
          def each_name(&block)
            if block
