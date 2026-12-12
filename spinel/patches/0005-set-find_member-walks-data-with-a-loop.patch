@@ -1,0 +1,47 @@
+From 807725f80d03943f44ac662c521b9da8c8af65dd Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 08:17:06 +0000
+Subject: [PATCH] set: find_member walks @data with a loop, not a block
+
+---
+ packages/set/set.rb | 21 +++++++++++++++++++--
+ 1 file changed, 19 insertions(+), 2 deletions(-)
+
+diff --git a/packages/set/set.rb b/packages/set/set.rb
+index a4627ebb..35b45139 100644
+--- a/packages/set/set.rb
++++ b/packages/set/set.rb
+@@ -86,11 +86,28 @@ class Set
+   # eight members, along @data up to eight. In @index a member changed after
+   # it joined is looked for under the hash it had then, until reset.
+   def find_member(x)
+-    return @data.any? { |e| e.equal?(x) } if @ident
++    # A loop and not `@data.any? { ... }`: when @data is a poly value, the
++    # block is a heap Proc with heap cells for x and h, three allocations on
++    # every lookup.
++    data = @data
++    n = data.size
++    i = 0
++    if @ident
++      while i < n
++        return true if data[i].equal?(x)
++        i += 1
++      end
++      return false
++    end
+     idx = @index
+     return idx.key?(x) if idx
+     h = x.hash
+-    @data.any? { |e| e.hash == h && (e.equal?(x) || e.eql?(x)) }
++    while i < n
++      e = data[i]
++      return true if e.hash == h && (e.equal?(x) || e.eql?(x))
++      i += 1
++    end
++    false
+   end
+   private :find_member
+ 
+-- 
+2.43.0
+

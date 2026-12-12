@@ -44,6 +44,21 @@ index 64f5e96..e27029c 100644
              end
              children.push(block.type.return_type)
            end
+diff --git a/lib/steep/ast/types/union.rb b/lib/steep/ast/types/union.rb
+index 175bdd2..ccbc741 100644
+--- a/lib/steep/ast/types/union.rb
++++ b/lib/steep/ast/types/union.rb
+@@ -44,8 +44,9 @@ module Steep
+         end
+ 
+         def ==(other)
++          # The same list in the same order is the common case, and needs no Sets.
+           other.is_a?(Union) &&
+-            Set.new(other.types) == Set.new(types)
++            (other.types == types || Set.new(other.types) == Set.new(types))
+         end
+ 
+         def hash
 diff --git a/lib/steep/diagnostic/ruby.rb b/lib/steep/diagnostic/ruby.rb
 index 3de9adb..4f3d619 100644
 --- a/lib/steep/diagnostic/ruby.rb
@@ -126,8 +141,119 @@ index 0000000..40cee21
 +    end
 +  end
 +end
+diff --git a/lib/steep/interface/builder.rb b/lib/steep/interface/builder.rb
+index 3429339..66f9e59 100644
+--- a/lib/steep/interface/builder.rb
++++ b/lib/steep/interface/builder.rb
+@@ -61,6 +61,8 @@ module Steep
+         @object_shape_cache = {}
+         @union_shape_cache = {}
+         @singleton_shape_cache = {}
++        @tuple_shape_cache = {}
++        @record_shape_cache = {}
+         @implicitly_returns_nil = implicitly_returns_nil
+       end
+ 
+@@ -158,16 +160,22 @@ module Steep
+           shape = object_shape(AST::Builtin::Proc.module_name).subst(class_subst(AST::Builtin::Proc.instance_type).update(self_type: type))
+           proc_shape(type, shape)
+         when AST::Types::Tuple
+-          tuple_shape(type) do |array|
+-            object_shape(array.name).subst(
+-              class_subst(array).update(self_type: type).merge(app_subst(array))
+-            )
++          # A tuple or record shape depends on the type alone, and building it
++          # resolves every method of Array or Hash.
++          fetch_cache(@tuple_shape_cache, type) do
++            tuple_shape(type) do |array|
++              object_shape(array.name).subst(
++                class_subst(array).update(self_type: type).merge(app_subst(array))
++              )
++            end
+           end
+         when AST::Types::Record
+-          record_shape(type) do |hash|
+-            object_shape(hash.name).subst(
+-              class_subst(hash).update(self_type: type).merge(app_subst(hash))
+-            )
++          fetch_cache(@record_shape_cache, type) do
++            record_shape(type) do |hash|
++              object_shape(hash.name).subst(
++                class_subst(hash).update(self_type: type).merge(app_subst(hash))
++              )
++            end
+           end
+         when AST::Types::Var
+           if bound = config.upper_bound(type.name)
+@@ -283,7 +291,7 @@ module Steep
+                 method_type = factory.method_type(type_def.type)
+                 method_type = replace_primitive_method(method_name, type_def, method_type)
+                 method_type = replace_kernel_class(method_name, type_def, method_type) { AST::Builtin::Class.instance_type }
+-                method_type = add_implicitly_returns_nil(type_def.each_annotation, method_type)
++                method_type = add_implicitly_returns_nil(type_def, method_type)
+                 Shape::MethodOverload.new(method_type, [type_def])
+               end
+ 
+@@ -317,7 +325,7 @@ module Steep
+                 if type_name.class?
+                   method_type = replace_kernel_class(method_name, type_def, method_type) { AST::Types::Name::Singleton.new(name: type_name) }
+                 end
+-                method_type = add_implicitly_returns_nil(type_def.each_annotation, method_type)
++                method_type = add_implicitly_returns_nil(type_def, method_type)
+                 Shape::MethodOverload.new(method_type, [type_def])
+               end
+ 
+@@ -332,9 +340,13 @@ module Steep
+       def union_shape(shape_type, shapes)
+         s0, *sx = shapes
+         s0 or raise
+-        all_common_methods = Set.new(s0.methods.each_name)
++        first_names = [] #: Array[Symbol]
++        s0.methods.each_name {|name| first_names << name }
++        all_common_methods = Set.new(first_names)
+         sx.each do |shape|
+-          all_common_methods &= shape.methods.each_name
++          names = [] #: Array[Symbol]
++          shape.methods.each_name {|name| names << name }
++          all_common_methods &= names
+         end
+ 
+         shape = Interface::Shape.new(type: shape_type, private: true)
+@@ -879,10 +891,13 @@ module Steep
+         method_type
+       end
+ 
+-      def add_implicitly_returns_nil(annotations, method_type)
++      # Takes the type def and not `type_def.each_annotation`: without a block
++      # that is an external iterator, which the compiled program runs on a
++      # fiber, for every method of every shape, even when the option is off.
++      def add_implicitly_returns_nil(type_def, method_type)
+         return method_type unless implicitly_returns_nil
+ 
+-        if annotations.find { _1.string == "implicitly-returns-nil" }
++        if returns_nil_annotation?(type_def.member_annotations) || returns_nil_annotation?(type_def.overload_annotations)
+           return_type = method_type.type.return_type
+           method_type = method_type.with(
+             type: method_type.type.with(return_type: AST::Types::Union.build(types: [return_type, AST::Builtin.nil_type]))
+@@ -891,6 +906,16 @@ module Steep
+           method_type
+         end
+       end
++
++      def returns_nil_annotation?(annotations)
++        i = 0
++        n = annotations.size
++        while i < n
++          return true if annotations[i].string == "implicitly-returns-nil"
++          i += 1
++        end
++        false
++      end
+     end
+   end
+ end
 diff --git a/lib/steep/interface/function.rb b/lib/steep/interface/function.rb
-index a21815a..62b8140 100644
+index a21815a..930106b 100644
 --- a/lib/steep/interface/function.rb
 +++ b/lib/steep/interface/function.rb
 @@ -472,8 +472,9 @@ module Steep
@@ -258,35 +384,104 @@ index a21815a..62b8140 100644
        end
  
        def subst(s)
+@@ -1041,6 +1071,17 @@ module Steep
+ 
+       alias each_child each_type
+ 
++      # The types each_type yields, kept: MethodType#subst asks about them on
++      # every call, and walking them through nested blocks allocates each time
++      # in the compiled program.
++      def all_types
++        @all_types ||= begin
++          ts = [] #: Array[AST::Types::t]
++          each_type {|t| ts << t }
++          ts
++        end
++      end
++
+       def map_type(&block)
+         Function.new(
+           params: params&.map_type(&block),
 diff --git a/lib/steep/interface/method_type.rb b/lib/steep/interface/method_type.rb
-index 8bce930..b85013a 100644
+index 8bce930..5e2b143 100644
 --- a/lib/steep/interface/method_type.rb
 +++ b/lib/steep/interface/method_type.rb
-@@ -36,7 +36,9 @@ module Steep
+@@ -36,7 +36,13 @@ module Steep
  
        def subst(s)
          return self if s.empty?
 -        return self if each_type.none? {|t| s.apply?(t) }
-+        hit = false
-+        each_type {|t| hit ||= s.apply?(t) }
++        # Loops over the kept types of the function and the block, and not a
++        # block through each_type: see Function#all_types.
++        hit = s.any_apply?(type.all_types)
++        if !hit && (b = block())
++          hit = (b.self_type && s.apply?(b.self_type)) || s.any_apply?(b.type.all_types)
++        end
 +        return self unless hit
  
          if type_params.any? {|param| s.key?(param.name) }
            s_ = s.except(type_params.map(&:name))
+diff --git a/lib/steep/interface/shape.rb b/lib/steep/interface/shape.rb
+index ec322d2..edd2807 100644
+--- a/lib/steep/interface/shape.rb
++++ b/lib/steep/interface/shape.rb
+@@ -157,8 +157,10 @@ module Steep
+ 
+         def each_name(&block)
+           if block
+-            each do |name, _|
+-              yield name
++            # The names alone: resolving each entry would substitute every
++            # overload of every method.
++            methods.each_key do |name|
++              yield name if key?(name)
+             end
+           else
+             enum_for :each_name
 diff --git a/lib/steep/interface/substitution.rb b/lib/steep/interface/substitution.rb
-index 5530437..9f77a2d 100644
+index 5530437..334807a 100644
 --- a/lib/steep/interface/substitution.rb
 +++ b/lib/steep/interface/substitution.rb
-@@ -85,7 +85,9 @@ module Steep
+@@ -83,12 +83,38 @@ module Steep
+         when AST::Types::Class
+           !module_type.is_a?(AST::Types::Class)
          when AST::Types::Name::Applying
-           type.args.any? {|ty| apply?(ty) }
+-          type.args.any? {|ty| apply?(ty) }
++          any_apply?(type.args)
++        when AST::Types::Union, AST::Types::Intersection, AST::Types::Tuple
++          any_apply?(type.types)
++        when AST::Types::Record
++          any_apply?(type.elements.values)
++        when AST::Types::Any, AST::Types::Boolean, AST::Types::Bot, AST::Types::Top, AST::Types::Nil, AST::Types::Void, AST::Types::Literal, AST::Types::Logic::Base
++          false
          else
 -          type.each_child.any? {|t| apply?(t) }
-+          hit = false
-+          type.each_child {|t| hit ||= apply?(t) }
-+          hit
++          apply_child?(type)
          end
        end
+ 
++      # The block's local lives in its own method: the compiled program boxes
++      # a local a block writes when the method starts, on every call of it.
++      def apply_child?(type)
++        hit = false
++        type.each_child {|t| hit ||= apply?(t) }
++        hit
++      end
++
++      # A loop and not a block: a block that calls apply? holds self, and the
++      # compiled program allocates it on every call.
++      def any_apply?(types)
++        i = 0
++        n = types.size
++        while i < n
++          return true if apply?(types[i])
++          i += 1
++        end
++        false
++      end
++
+       def self.build(vars, types = nil, instance_type: nil, module_type: nil, self_type: nil)
+         types ||= vars.map {|var| AST::Types::Var.fresh(var) }
  
 diff --git a/lib/steep/node_helper.rb b/lib/steep/node_helper.rb
 index 580902b..30c3a5c 100644

@@ -289,7 +289,7 @@ index 2609765..f91b62b 100644
  
      def static_regexp(parts, options)
 diff --git a/lib/parser/source/buffer.rb b/lib/parser/source/buffer.rb
-index ea9c7cf..c75e671 100644
+index ea9c7cf..35c8179 100644
 --- a/lib/parser/source/buffer.rb
 +++ b/lib/parser/source/buffer.rb
 @@ -189,7 +189,8 @@ module Parser
@@ -302,7 +302,25 @@ index ea9c7cf..c75e671 100644
             @source.encoding != Encoding::UTF_32LE &&
             @source.encoding != Encoding::BINARY
            @slice_source = @source.encode(Encoding::UTF_32LE)
-@@ -349,19 +350,13 @@ module Parser
+@@ -329,11 +330,14 @@ module Parser
+       # @returns [0, line_begin_of_line_1, ..., source.size + 1]
+       def line_begins
+         @line_begins ||= begin
++          # Line by line and not with String#index from a character offset:
++          # where a string keeps no character index, each such call walks the
++          # source from its start, and the whole loop is quadratic.
+           begins = [0]
+           index = 0
+-          while index = @source.index("\n".freeze, index)
+-            index += 1
+-            begins << index
++          @source.each_line("\n".freeze) do |line|
++            index += line.size
++            begins << index if line.end_with?("\n".freeze)
+           end
+           begins << @source.size + 1
+           begins
+@@ -349,19 +353,13 @@ module Parser
          end
        end
  

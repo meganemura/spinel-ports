@@ -225,23 +225,54 @@ def sev_line(file, d, sev)
   "#{file} #{lsp_s(d.location)} #{s.upcase} #{d.diagnostic_code} #{d.full_message.inspect}\n"
 end
 
-lines = [] #: Array[String]
-rbs_files.each do |file|
-  p = root + "/" + file
-  text = File.read(p, encoding: "UTF-8")
-  begin
-    source = Steep::Source.parse(text, path: Pathname.new(file), factory: factory)
-    typing = type_check(source: source, subtyping: subtyping, constant_resolver: resolver, cursor: nil)
-    ignores = Steep::Source::IgnoreRanges.new(ignores: source.ignores)
-    filter_ignored(typing, ignores).each {|d| l = sev_line(file, d, sev); lines << l if l }
-  rescue Steep::AnnotationParser::SyntaxError => exn
-    l = sev_line(file, Steep::Diagnostic::Ruby::AnnotationSyntaxError.new(message: exn.message, location: exn.location), sev)
-    lines << l if l
-  rescue ::Parser::SyntaxError => exn
-    l = sev_line(file, Steep::Diagnostic::Ruby::SyntaxError.new(message: exn.message, location: exn.diagnostic.location), sev)
-    lines << l if l
-  rescue => ex
-    lines << "#{file} error #{ex.class} #{ex.message}\n"
+def check_files(files, root, factory, subtyping, resolver, sev)
+  lines = [] #: Array[String]
+  files.each do |file|
+    p = root + "/" + file
+    text = File.read(p, encoding: "UTF-8")
+    begin
+      source = Steep::Source.parse(text, path: Pathname.new(file), factory: factory)
+      typing = type_check(source: source, subtyping: subtyping, constant_resolver: resolver, cursor: nil)
+      ignores = Steep::Source::IgnoreRanges.new(ignores: source.ignores)
+      filter_ignored(typing, ignores).each {|d| l = sev_line(file, d, sev); lines << l if l }
+    rescue Steep::AnnotationParser::SyntaxError => exn
+      l = sev_line(file, Steep::Diagnostic::Ruby::AnnotationSyntaxError.new(message: exn.message, location: exn.location), sev)
+      lines << l if l
+    rescue ::Parser::SyntaxError => exn
+      l = sev_line(file, Steep::Diagnostic::Ruby::SyntaxError.new(message: exn.message, location: exn.diagnostic.location), sev)
+      lines << l if l
+    rescue => ex
+      lines << "#{file} error #{ex.class} #{ex.message}\n"
+    end
   end
+  lines
+end
+
+# With a second argument N, N forked workers check the files, as Steep's
+# workers do: file i goes to worker i % N, and each starts from the
+# environment the parent built.
+jobs = (ARGV[1] || "1").to_i
+lines = [] #: Array[String]
+if jobs <= 1
+  lines = check_files(rbs_files, root, factory, subtyping, resolver, sev)
+else
+  readers = [] #: Array[IO]
+  pids = [] #: Array[Integer]
+  jobs.times do |j|
+    r, w = IO.pipe
+    mine = [] #: Array[String]
+    rbs_files.each_with_index {|f, i| mine << f if i % jobs == j }
+    pid = fork do
+      r.close
+      w.write(check_files(mine, root, factory, subtyping, resolver, sev).join)
+      w.close
+      exit!(0)
+    end
+    w.close
+    readers << r
+    pids << pid
+  end
+  readers.each {|r| lines.concat(r.read.lines) }
+  pids.each {|pid| Process.wait(pid) }
 end
 lines.uniq.sort.each {|l| print l }

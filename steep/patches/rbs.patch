@@ -332,10 +332,18 @@ index 530a9d2..ae9af6d 100644
  
              Methods.new(type: type).tap do |methods|
 diff --git a/lib/rbs/environment/class_entry.rb b/lib/rbs/environment/class_entry.rb
-index 7376233..2747f3f 100644
+index 7376233..896f81b 100644
 --- a/lib/rbs/environment/class_entry.rb
 +++ b/lib/rbs/environment/class_entry.rb
-@@ -24,7 +24,7 @@ module RBS
+@@ -15,6 +15,7 @@ module RBS
+       def <<(context_decl)
+         context_decls << context_decl
+         @primary_decl = nil
++        @type_params = nil
+         self
+       end
+ 
+@@ -24,7 +25,7 @@ module RBS
              yield decl
            end
          else
@@ -344,11 +352,36 @@ index 7376233..2747f3f 100644
          end
        end
  
+@@ -44,9 +45,13 @@ module RBS
+         end || raise("Cannot find primary declaration for #{name}")
+       end
+ 
++      # Kept until the next <<, so the declarations are checked once and not on
++      # every call.
+       def type_params
+-        validate_type_params
+-        primary_decl.type_params
++        @type_params ||= begin
++          validate_type_params
++          primary_decl.type_params
++        end
+       end
+ 
+       def validate_type_params
 diff --git a/lib/rbs/environment/module_entry.rb b/lib/rbs/environment/module_entry.rb
-index 1f65cf4..1370370 100644
+index 1f65cf4..ab4b484 100644
 --- a/lib/rbs/environment/module_entry.rb
 +++ b/lib/rbs/environment/module_entry.rb
-@@ -23,7 +23,7 @@ module RBS
+@@ -14,6 +14,8 @@ module RBS
+ 
+       def <<(context_decl)
+         context_decls << context_decl
++        @type_params = nil
++        @self_types = nil
+         self
+       end
+ 
+@@ -23,7 +25,7 @@ module RBS
              yield decl
            end
          else
@@ -356,6 +389,27 @@ index 1f65cf4..1370370 100644
 +          enum_for(:each_decl)
          end
        end
+ 
+@@ -35,13 +37,17 @@ module RBS
+         each_decl.first or raise
+       end
+ 
++      # Kept until the next <<, so the declarations are checked once and not on
++      # every call.
+       def type_params
+-        validate_type_params
+-        primary_decl.type_params
++        @type_params ||= begin
++          validate_type_params
++          primary_decl.type_params
++        end
+       end
+ 
+       def self_types
+-        each_decl.flat_map do |decl|
++        @self_types ||= each_decl.flat_map do |decl|
+           self_types = decl.self_types
+           subst = align_params(decl)
  
 diff --git a/lib/rbs/file_finder.rb b/lib/rbs/file_finder.rb
 index 7b8199a..349fd3c 100644
