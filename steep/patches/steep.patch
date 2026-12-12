@@ -155,19 +155,42 @@ index 0000000..40cee21
 +  end
 +end
 diff --git a/lib/steep/interface/builder.rb b/lib/steep/interface/builder.rb
-index 3429339..9a05933 100644
+index 3429339..327d49e 100644
 --- a/lib/steep/interface/builder.rb
 +++ b/lib/steep/interface/builder.rb
-@@ -61,6 +61,8 @@ module Steep
+@@ -61,10 +61,31 @@ module Steep
          @object_shape_cache = {}
          @union_shape_cache = {}
          @singleton_shape_cache = {}
 +        @tuple_shape_cache = {}
 +        @record_shape_cache = {}
++        @shape_cache = {}
          @implicitly_returns_nil = implicitly_returns_nil
        end
  
-@@ -158,16 +160,22 @@ module Steep
++      # The shape of a type under a config is the same on every call: building
++      # it draws no fresh type variable. Keep it, so a call site does not
++      # substitute the whole class shape again. Configs with type variable
++      # bounds are not kept, because the bounds are a Hash and hashing it on
++      # every call costs more than it saves.
+       def shape(type, config)
++        if config.variable_bounds.empty?
++          key = [type, config.self_type, config.class_type, config.instance_type]
++          cache = @shape_cache
++          if cache.key?(key)
++            return cache[key]
++          end
++          cache[key] = shape0(type, config)
++        else
++          shape0(type, config)
++        end
++      end
++
++      def shape0(type, config)
+         Steep.logger.tagged(-> { "shape(#{type})" }) do
+           if shape = raw_shape(type, config)
+             # Optimization that skips unnecessary substitution
+@@ -158,16 +179,22 @@ module Steep
            shape = object_shape(AST::Builtin::Proc.module_name).subst(class_subst(AST::Builtin::Proc.instance_type).update(self_type: type))
            proc_shape(type, shape)
          when AST::Types::Tuple
@@ -198,7 +221,7 @@ index 3429339..9a05933 100644
            end
          when AST::Types::Var
            if bound = config.upper_bound(type.name)
-@@ -276,18 +284,11 @@ module Steep
+@@ -276,18 +303,11 @@ module Steep
            shape = Interface::Shape.new(type: AST::Types::Name::Singleton.new(name: type_name), private: true)
            definition = factory.definition_builder.build_singleton(type_name)
  
@@ -221,7 +244,7 @@ index 3429339..9a05933 100644
              end
            end
  
-@@ -295,6 +296,19 @@ module Steep
+@@ -295,6 +315,19 @@ module Steep
          end
        end
  
@@ -241,7 +264,7 @@ index 3429339..9a05933 100644
        def object_shape(type_name)
          object_shape_cache[type_name] ||= begin
            shape = Interface::Shape.new(type: AST::Builtin.bottom_type, private: true)
-@@ -308,20 +322,10 @@ module Steep
+@@ -308,20 +341,10 @@ module Steep
  
            definition or raise
  
@@ -265,7 +288,7 @@ index 3429339..9a05933 100644
              end
            end
  
-@@ -329,12 +333,31 @@ module Steep
+@@ -329,25 +352,49 @@ module Steep
          end
        end
  
@@ -299,7 +322,29 @@ index 3429339..9a05933 100644
          end
  
          shape = Interface::Shape.new(type: shape_type, private: true)
-@@ -879,10 +902,13 @@ module Steep
+         all_common_methods.each do |method_name|
+-          overloadss = [] #: Array[Array[Shape::MethodOverload]]
++          # Whether the method is private is on the entry as it was declared.
++          # The overloads are substituted only when the union's entry is
++          # first read: most common methods of a union are never called.
+           private_method = false
+           shapes.each do |shape|
+-            entry = shape.methods[method_name] || raise
+-            overloadss << entry.overloads
+-            private_method ||= entry.private_method?
++            private_method ||= shape.methods.methods.fetch(method_name).private_method?
+           end
+ 
+           shape.methods[method_name] = Interface::Shape::Entry.new(method_name: method_name, private_method: private_method) do
++            overloadss = [] #: Array[Array[Shape::MethodOverload]]
++            shapes.each do |shape|
++              entry = shape.methods[method_name] || raise
++              overloadss << entry.overloads
++            end
+             overloadss.inject do |overloads1, overloads2|
+               # @type break: nil
+ 
+@@ -879,10 +926,13 @@ module Steep
          method_type
        end
  
@@ -315,7 +360,7 @@ index 3429339..9a05933 100644
            return_type = method_type.type.return_type
            method_type = method_type.with(
              type: method_type.type.with(return_type: AST::Types::Union.build(types: [return_type, AST::Builtin.nil_type]))
-@@ -891,6 +917,16 @@ module Steep
+@@ -891,6 +941,16 @@ module Steep
            method_type
          end
        end
@@ -811,10 +856,47 @@ index 1bbada6..a640acd 100644
          annotations = self.mapping.values.flatten
          Source.construct_mapping(node: node_, annotations: annotations, mapping: mapping)
 diff --git a/lib/steep/subtyping/check.rb b/lib/steep/subtyping/check.rb
-index 09c13da..177ef45 100644
+index 09c13da..ab43f6f 100644
 --- a/lib/steep/subtyping/check.rb
 +++ b/lib/steep/subtyping/check.rb
-@@ -103,7 +103,9 @@ module Steep
+@@ -2,6 +2,7 @@ module Steep
+   module Subtyping
+     class Check
+       ABORT_LIMIT = ENV.fetch("STEEP_SUBTYPING_ABORT_LIMIT", 50).to_i
++      NO_BOUNDS = {}.freeze #: Hash[Symbol, AST::Types::t]
+ 
+       attr_reader :builder
+       attr_reader :cache
+@@ -9,6 +10,8 @@ module Steep
+       def initialize(builder:)
+         @builder = builder
+         @cache = Cache.new()
++        @context_ids = { [nil, nil, nil] => 0 }
++        @context_id = 0
+         @bounds = []
+       end
+ 
+@@ -22,6 +25,11 @@ module Steep
+         @class_type = class_type
+         @constraints = constraints
+         @assumptions = Set[]
++        # The cache key holds a number for the three types of the context, so
++        # a lookup hashes and compares them once per check, not once per
++        # relation the check visits.
++        context_key = [self_type, instance_type, class_type]
++        @context_id = @context_ids[context_key] ||= @context_ids.size
+ 
+         yield
+       ensure
+@@ -30,6 +38,7 @@ module Steep
+         @class_type = nil
+         @constraints = nil
+         @assumptions = nil
++        @context_id = 0
+       end
+ 
+       def push_assumption(relation)
+@@ -103,7 +112,9 @@ module Steep
            ancestors.each_extended_module(&block)
            ancestors.each_extended_interface(&block)
          else
@@ -825,7 +907,41 @@ index 09c13da..177ef45 100644
          end
        end
  
-@@ -248,6 +250,22 @@ module Steep
+@@ -190,10 +201,20 @@ module Steep
+         relation.type!
+ 
+         Steep.logger.tagged(-> { "#{relation.sub_type} <: #{relation.super_type}" }) do
+-          bounds = cache_bounds(relation)
+-          fvs = relation.sub_type.free_variables + relation.super_type.free_variables
+-          cached = cache[relation, @self_type, @instance_type, @class_type, bounds]
+-          if cached && fvs.none? {|var| var.is_a?(Symbol) && constraints.unknown?(var) }
++          # Most relations have no free variable: their bounds are empty, and
++          # building the union of two empty sets and an empty hash for each
++          # one is most of what the lookup allocates.
++          sub_fvs = relation.sub_type.free_variables
++          super_fvs = relation.super_type.free_variables
++          if sub_fvs.empty? && super_fvs.empty?
++            bounds = NO_BOUNDS
++            fvs = nil
++          else
++            bounds = cache_bounds(relation)
++            fvs = sub_fvs + super_fvs
++          end
++          cached = cache[relation, @context_id, nil, nil, bounds]
++          if cached && (fvs.nil? || fvs.none? {|var| var.is_a?(Symbol) && constraints.unknown?(var) })
+             cached
+           else
+             if assumptions.member?(relation)
+@@ -202,7 +223,7 @@ module Steep
+               push_assumption(relation) do
+                 check_type0(relation).tap do |result|
+                   Steep.logger.debug { "result=#{result.class}" }
+-                  cache[relation, @self_type, @instance_type, @class_type, bounds] = result
++                  cache[relation, @context_id, nil, nil, bounds] = result
+                 end
+               end
+             end
+@@ -248,6 +269,22 @@ module Steep
  
        include Result::Helper
  
@@ -848,7 +964,7 @@ index 09c13da..177ef45 100644
        def check_type0(relation)
          case
          when same_type?(relation)
-@@ -266,29 +284,29 @@ module Steep
+@@ -266,29 +303,29 @@ module Steep
            success(relation)
  
          when relation.super_type.is_a?(AST::Types::Boolean)
@@ -887,7 +1003,7 @@ index 09c13da..177ef45 100644
  
          when relation.super_type.is_a?(AST::Types::Instance) && !instance_type.is_a?(AST::Types::Instance)
            All(relation) do |result|
-@@ -301,9 +319,9 @@ module Steep
+@@ -301,9 +338,9 @@ module Steep
            end
  
          when relation.sub_type.is_a?(AST::Types::Class) && !instance_type.is_a?(AST::Types::Class)
@@ -900,7 +1016,7 @@ index 09c13da..177ef45 100644
  
          when relation.super_type.is_a?(AST::Types::Class) && !instance_type.is_a?(AST::Types::Class)
            All(relation) do |result|
-@@ -316,37 +334,24 @@ module Steep
+@@ -316,37 +353,24 @@ module Steep
            end
  
          when alias?(relation.sub_type)
@@ -946,7 +1062,7 @@ index 09c13da..177ef45 100644
  
          when relation.sub_type.is_a?(AST::Types::Intersection) && relation.super_type.is_a?(AST::Types::Union)
            Any(relation) do |base_result|
-@@ -415,13 +420,13 @@ module Steep
+@@ -415,13 +439,13 @@ module Steep
            end
  
          when relation.sub_type.is_a?(AST::Types::Self) && !self_type.is_a?(AST::Types::Self)
@@ -965,7 +1081,7 @@ index 09c13da..177ef45 100644
                relation.map {|type|
                  builder.shape(
                    type,
-@@ -429,7 +434,7 @@ module Steep
+@@ -429,7 +453,7 @@ module Steep
                  )&.public_shape() or return Failure(relation, Result::Failure::UnknownPairError.new(relation: relation))
                }
              )
@@ -974,7 +1090,7 @@ index 09c13da..177ef45 100644
  
          when relation.sub_type.is_a?(AST::Types::Name::Base) && relation.super_type.is_a?(AST::Types::Name::Base)
            if relation.sub_type.name == relation.super_type.name && relation.sub_type.class == relation.super_type.class
-@@ -463,8 +468,8 @@ module Steep
+@@ -463,8 +487,8 @@ module Steep
            end
  
          when relation.sub_type.is_a?(AST::Types::Proc) && relation.super_type.is_a?(AST::Types::Proc)
@@ -985,7 +1101,7 @@ index 09c13da..177ef45 100644
  
              sub_type = relation.sub_type
              super_type = relation.super_type
-@@ -490,7 +495,7 @@ module Steep
+@@ -490,7 +514,7 @@ module Steep
                  end
                end
              end
@@ -994,7 +1110,7 @@ index 09c13da..177ef45 100644
  
          when relation.sub_type.is_a?(AST::Types::Tuple) && relation.super_type.is_a?(AST::Types::Tuple)
            if relation.sub_type.types.size == relation.super_type.types.size
-@@ -509,14 +514,14 @@ module Steep
+@@ -509,14 +533,14 @@ module Steep
            end
  
          when relation.sub_type.is_a?(AST::Types::Tuple) && (super_type = AST::Builtin::Array.instance_type?(relation.super_type))
@@ -1012,7 +1128,7 @@ index 09c13da..177ef45 100644
  
          when relation.sub_type.is_a?(AST::Types::Tuple)
            Any(relation) do |result|
-@@ -605,9 +610,9 @@ module Steep
+@@ -605,9 +629,9 @@ module Steep
            Success(relation)
  
          when relation.sub_type.is_a?(AST::Types::Literal)
@@ -1025,7 +1141,17 @@ index 09c13da..177ef45 100644
          else
            Failure(relation, Result::Failure::UnknownPairError.new(relation: relation))
          end
-@@ -677,7 +682,9 @@ module Steep
+@@ -671,13 +695,19 @@ module Steep
+           return true
+         end
+ 
++        # Normalizing is a function of the type: equal types stay equal, and
++        # comparing them first skips building two normalized copies.
++        return true if relation.sub_type == relation.super_type
++
+         builder.factory.normalize_type(relation.sub_type) == builder.factory.normalize_type(relation.super_type)
+       end
+ 
        def check_interface(relation)
          relation.interface!
  
@@ -1036,7 +1162,7 @@ index 09c13da..177ef45 100644
  
          method_pairs = super_interface.methods.each_with_object({}) do |(method_name, sup_method), hash| #$ Hash[Symbol, Relation[Interface::Shape::Entry]]
            if sub_method = sub_interface.methods[method_name]
-@@ -699,7 +706,9 @@ module Steep
+@@ -699,7 +729,9 @@ module Steep
        def check_method(name, relation)
          relation.method!
  
@@ -1047,7 +1173,7 @@ index 09c13da..177ef45 100644
  
          All(relation) do |all|
            super_method.method_types.each do |super_type|
-@@ -719,7 +728,9 @@ module Steep
+@@ -719,7 +751,9 @@ module Steep
        def check_generic_method_type(name, relation)
          relation.method!
  
@@ -1058,7 +1184,7 @@ index 09c13da..177ef45 100644
  
          case
          when sub_type.type_params.empty? && super_type.type_params.empty?
-@@ -727,8 +738,8 @@ module Steep
+@@ -727,8 +761,8 @@ module Steep
  
          when !sub_type.type_params.empty? && super_type.type_params.empty?
            # Check if super_type is an instance of sub_type.
@@ -1069,7 +1195,7 @@ index 09c13da..177ef45 100644
              sub_type_ = sub_type.instantiate(Interface::Substitution.build(sub_type.type_params.map(&:name), sub_args))
  
              sub_args.each do |s|
-@@ -761,7 +772,7 @@ module Steep
+@@ -761,7 +795,7 @@ module Steep
                  )
                end
              end
@@ -1078,7 +1204,7 @@ index 09c13da..177ef45 100644
  
          when sub_type.type_params.empty? && !super_type.type_params.empty?
            # Check if sub_type is an instance of super_type && no constraints on type variables (any).
-@@ -860,7 +871,9 @@ module Steep
+@@ -860,7 +894,9 @@ module Steep
          Steep.logger.tagged(-> { "#{name} : #{relation.sub_type} <: #{relation.super_type}" }) do
            relation.method!
  
@@ -1089,7 +1215,7 @@ index 09c13da..177ef45 100644
  
            sub_type.type_params.empty? or raise "Expected monomorphic method type: #{sub_type}"
            super_type.type_params.empty? or raise "Expected monomorphic method type: #{super_type}"
-@@ -895,7 +908,9 @@ module Steep
+@@ -895,7 +931,9 @@ module Steep
        def expand_block_given(name, relation, &block)
          relation.block!
  
@@ -1100,7 +1226,7 @@ index 09c13da..177ef45 100644
  
          case
          when !super_block && !sub_block
-@@ -997,7 +1012,9 @@ module Steep
+@@ -997,7 +1035,9 @@ module Steep
        def match_params(name, relation)
          relation.params!
  
@@ -2633,10 +2759,66 @@ index bf66843..e110e85 100644
            end
          end
 diff --git a/lib/steep/type_inference/type_env.rb b/lib/steep/type_inference/type_env.rb
-index 15e3414..8543a6f 100644
+index 15e3414..141b340 100644
 --- a/lib/steep/type_inference/type_env.rb
 +++ b/lib/steep/type_inference/type_env.rb
-@@ -222,6 +222,10 @@ module Steep
+@@ -39,7 +39,7 @@ module Steep
+         "{ #{array.join(", ")} }"
+       end
+ 
+-      def initialize(constant_env, local_variable_types: {}, instance_variable_types: {}, global_types: {}, constant_types: {}, pure_method_calls: {})
++      def initialize(constant_env, local_variable_types: {}, instance_variable_types: {}, global_types: {}, constant_types: {}, pure_method_calls: {}, pure_node_descendants: {})
+         @constant_env = constant_env
+         @local_variable_types = local_variable_types
+         @instance_variable_types = instance_variable_types
+@@ -47,7 +47,9 @@ module Steep
+         @constant_types = constant_types
+         @pure_method_calls = pure_method_calls
+ 
+-        @pure_node_descendants = {}
++        # The descendants of a node are the same in every environment, so the
++        # environments made from this one share the table.
++        @pure_node_descendants = pure_node_descendants
+       end
+ 
+       def update(local_variable_types: self.local_variable_types, instance_variable_types: self.instance_variable_types, global_types: self.global_types, constant_types: self.constant_types, pure_method_calls: self.pure_method_calls)
+@@ -57,16 +59,19 @@ module Steep
+           instance_variable_types: instance_variable_types,
+           global_types: global_types,
+           constant_types: constant_types,
+-          pure_method_calls: pure_method_calls
++          pure_method_calls: pure_method_calls,
++          pure_node_descendants: @pure_node_descendants
+         )
+       end
+ 
+       def merge(local_variable_types: {}, instance_variable_types: {}, global_types: {}, constant_types: {}, pure_method_calls: {})
+-        local_variable_types = self.local_variable_types.merge(local_variable_types)
+-        instance_variable_types = self.instance_variable_types.merge(instance_variable_types)
+-        global_types = self.global_types.merge(global_types)
+-        constant_types = self.constant_types.merge(constant_types)
+-        pure_method_calls = self.pure_method_calls.merge(pure_method_calls)
++        # No environment changes its tables once made, so an empty update
++        # shares the table instead of copying it.
++        local_variable_types = local_variable_types.empty? ? self.local_variable_types : self.local_variable_types.merge(local_variable_types)
++        instance_variable_types = instance_variable_types.empty? ? self.instance_variable_types : self.instance_variable_types.merge(instance_variable_types)
++        global_types = global_types.empty? ? self.global_types : self.global_types.merge(global_types)
++        constant_types = constant_types.empty? ? self.constant_types : self.constant_types.merge(constant_types)
++        pure_method_calls = pure_method_calls.empty? ? self.pure_method_calls : self.pure_method_calls.merge(pure_method_calls)
+ 
+         TypeEnv.new(
+           constant_env,
+@@ -74,7 +79,8 @@ module Steep
+           instance_variable_types: instance_variable_types,
+           global_types:  global_types,
+           constant_types: constant_types,
+-          pure_method_calls: pure_method_calls
++          pure_method_calls: pure_method_calls,
++          pure_node_descendants: @pure_node_descendants
+         )
+       end
+ 
+@@ -222,6 +228,10 @@ module Steep
        end
  
        def join(*envs)

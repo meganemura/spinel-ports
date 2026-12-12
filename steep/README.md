@@ -84,6 +84,23 @@ The heap reached 2.0 GB with Spinel's default and 1.5 GB with the cap.
 In these runs the system time stayed low, and the cap only added collections, so `bin/check` no longer sets it.
 Six hours earlier the same cap took a second or two off a run of about 22 seconds, when touching fresh memory cost 4 to 5 seconds of system time.
 
+### Rung 9 at `-O0` with Steep's own work cut
+
+Five changes to `steep.patch` make Steep do less work, so they speed CRuby as much as Spinel:
+`Interface::Builder#shape` keeps the shape of each type and config instead of substituting the class's shape again at each call,
+a union's common methods are substituted when the union's entry is first read,
+the subtyping cache is keyed by a number for the check's context instead of its three types,
+`TypeEnv#merge` shares a table that the update leaves alone, and the environments made from one share the descendants of its pure calls,
+and `same_type?` compares the two types before it normalizes them.
+The output of rung 9 and of rung 8 is the same as before.
+
+On the 4-core machine, with one worker, Spinel binaries built at `-O0` from the patches through `0012`, four alternated runs each, the shortest user time:
+
+| | Before | After |
+| --- | ---: | ---: |
+| Spinel (`-O0`) | 26.1 s | 22.3 s |
+| CRuby | 26.6 s | 22.8 s |
+
 ## Run it
 
 ```sh
