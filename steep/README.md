@@ -43,6 +43,30 @@ Keeping the initial hash capacity at 16 took 1,130 MB of live heap, including 54
 Starting at four slots took 908 MB, including 322 MB in the same 393,668 hashes.
 Both runs had 3,695,113 live objects.
 
+### Rung 9 with smaller arrays and fewer keyword allocations
+
+We ran the same target on the two-CPU machine above, once per row.
+Both builds used the gems, file order and runtime settings from `148f3ae`, including `SPINEL_GC_HEADROOM_KB=262144`.
+GCC 14 preprocessed the generated C at `-O2` and compiled all 961 units at `-O0`.
+Each cell gives wall seconds, CPU seconds (user plus system) and maximum RSS in KiB.
+All 1,007 lines matched CRuby 3.4.8 without YJIT and passed the Steep expectations check.
+
+| Spinel patches | Workers | CRuby | Spinel |
+| --- | ---: | ---: | ---: |
+| Through 0012 | 1 | 34.37 / 34.28 / 527800 | 33.85 / 33.60 / 1524916 |
+| Through 0015 | 1 | 30.63 / 30.57 / 528140 | 35.13 / 35.05 / 1425484 |
+| Through 0012 | 2 | 19.43 / 35.05 / 347160 | 22.82 / 42.75 / 1082568 |
+| Through 0015 | 2 | 17.12 / 32.02 / 347628 | 27.34 / 52.36 / 1102656 |
+
+Patch 0013 skips the fallback hash when a constructor takes its keywords directly.
+Patch 0014 sizes small keyword hashes from the call, and 0015 keeps five boxed values inline per array, down from eight.
+The runs measure all three changes together and timings vary on the shared host.
+We repeated just the Spinel runs in reverse order.
+With one worker the build through 0015 took 36.13 / 36.01 / 1421472 and the build through 0012 took 37.01 / 36.92 / 1526088.
+With two workers they took 28.54 / 53.96 / 1104228 and 24.16 / 45.52 / 1082064 respectively.
+The one-worker results changed order, and the three patches slowed both two-worker runs.
+We kept them on this experiment branch for separate tests.
+
 ### Rung 9 at `-O2` on a 4-core machine
 
 These runs used a 4-core Linux machine, CRuby 3.4 without YJIT, and a Spinel build at `-O2` (with `-O1` for units over 1.5 MB, as `-O2` takes too long on them).
