@@ -1,0 +1,23 @@
+#!/bin/bash
+# Work on disposable copies. Neither the project nor its committed RBS is touched.
+set -euo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd)
+work=$(cd "${1:?usage: rbs-inline/bin/test WORK [PROJECT ...]}" && pwd)
+shift
+export BUNDLE_GEMFILE="$here/Gemfile"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+g=$work/gems
+twin=(bundle exec ruby -I"$g/rbs-4.2.0/lib" -I"$g/steep-2.1.0/lib" -I"$g/rbs-inline-0.14.0/lib")
+for project in "$here/test" "$@"; do
+  echo "Generating $project"
+  (
+    cd "$project"
+    dest=$(mktemp -d "$tmp/output.XXXXXX")
+    bundle exec rbs-inline --output="$dest/upstream" lib
+    "${twin[@]}" "$here/rbs-inline.rb" --output="$dest/twin" lib
+    diff -ru "$dest/upstream" "$dest/twin"
+    "$work/rbs-inline" --output="$dest/native" lib
+    diff -ru "$dest/upstream" "$dest/native"
+  )
+done

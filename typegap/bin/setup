@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
-work=${1:?usage: tools/bin/setup WORK}
-"$here/../steep/bin/setup" "$work"
+work=${1:?usage: typegap/bin/setup WORK}
+"$here/../rbs-inline/bin/setup" "$work"
 while read -r name version; do
   [ -d "$work/gems/$name-$version" ] && continue
   (cd "$work/fetch" && gem fetch "$name" -v "$version" --platform ruby)

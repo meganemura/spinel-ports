@@ -4,7 +4,7 @@ require "tmpdir"
 require "fileutils"
 
 work, project = ARGV
-abort "usage: tools/bin/bench WORK PROJECT" unless project
+abort "usage: rbs-inline/bin/bench WORK PROJECT" unless project
 ENV["BUNDLE_GEMFILE"] = File.expand_path("../Gemfile", __dir__)
 runs = Integer(ENV.fetch("RUNS", "5"))
 abort "RUNS must be positive" unless runs.positive?

@@ -14,7 +14,8 @@ Spinel や移植先のライブラリに取り込むべき修正は各プロジ�
 | 移植 | 動くもの | 状態 |
 | --- | --- | --- |
 | [steep/](steep/) | [Steep](https://github.com/soutaro/steep) 2.1.0 の型検査 | Steep のスモークテストと Steep 自身のコードで、Steep と同じ診断を出す |
-| [tools/](tools/README.ja.md) | rbs-inline、Steep stats、typegap | 1 ターゲットの統合検査を実験中 |
+| [rbs-inline/](rbs-inline/README.ja.md) | rbs-inline 0.14.0 | Ruby ファイルの注釈から RBS を生成する |
+| [typegap/](typegap/README.ja.md) | typegap 0.2.0 | Steep の 1 ターゲットを調べ、署名の生成と Steep の統計出力もできる |
 
 ## 構成
 

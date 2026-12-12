@@ -1,5 +1,5 @@
 require_relative "target"
-require_relative "inline"
+require_relative "../rbs-inline/inline"
 require "steep/services/stats_calculator"
 require "typegap/finding"
 require "typegap/rules"

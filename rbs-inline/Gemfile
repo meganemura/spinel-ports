@@ -1,0 +1,3 @@
+source "https://rubygems.org"
+eval_gemfile "../steep/Gemfile"
+gem "rbs-inline", "0.14.0"

@@ -1,12 +1,12 @@
-name: tools
+name: rbs-inline
 
 on:
   schedule:
-    - cron: "30 18 * * *"
+    - cron: "15 18 * * *"
   workflow_dispatch:
 
 concurrency:
-  group: tools
+  group: rbs-inline
   cancel-in-progress: true
 
 permissions:
@@ -15,12 +15,12 @@ permissions:
 env:
   WORK: ${{ github.workspace }}/work
   LANG: C.UTF-8
-  BUNDLE_GEMFILE: ${{ github.workspace }}/tools/Gemfile
+  BUNDLE_GEMFILE: ${{ github.workspace }}/rbs-inline/Gemfile
   CCACHE_DIR: ${{ github.workspace }}/work/ccache
   SPINEL_CACHE_DIR: ${{ github.workspace }}/work/spinel-cache
 
 jobs:
-  tools:
+  rbs-inline:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -38,12 +38,11 @@ jobs:
           path: |
             work/ccache
             work/spinel-cache
-          key: tools-units-${{ github.run_id }}
-          restore-keys: tools-units-
+          key: rbs-inline-units-${{ github.run_id }}
+          restore-keys: rbs-inline-units-
 
       - name: Build Spinel
         run: spinel/build.sh "$WORK/spinel"
-      - run: tools/bin/setup "$WORK"
-      - run: tools/bin/build "$WORK" rbs-inline
-      - run: tools/bin/build "$WORK" check
-      - run: tools/bin/test "$WORK"
+      - run: rbs-inline/bin/setup "$WORK"
+      - run: rbs-inline/bin/build "$WORK"
+      - run: rbs-inline/bin/test "$WORK"

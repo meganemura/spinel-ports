@@ -3,7 +3,7 @@
 require "tmpdir"
 
 work, plan = ARGV
-abort "usage: tools/bin/bench-check WORK PLAN" unless plan
+abort "usage: typegap/bin/bench-check WORK PLAN" unless plan
 work = File.expand_path(work)
 plan = File.expand_path(plan)
 ENV["BUNDLE_GEMFILE"] = File.expand_path("../Gemfile", __dir__)

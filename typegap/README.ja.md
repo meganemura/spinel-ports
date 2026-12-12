@@ -1,7 +1,7 @@
-# 署名を生成して 1 つのターゲットを検査する
+# typegap で Steep のターゲットを調べる
 
 rbs-inline 0.14.0、Steep 2.1.0、typegap 0.2.0 を使う実験です。
-2 つのプログラムは [Steep の移植](../steep/) の RBS と Prism のパーサーを使います。
+検査には [Steep の移植](../steep/) の RBS と Prism のパーサーと、[rbs-inline の移植](../rbs-inline/README.ja.md) の署名生成を使います。
 検査には段 9 と同じ計画ファイルを使い、各 Ruby ファイルを一度ずつ型検査してレポートを作ります。
 
 ## ビルドと比較
@@ -11,20 +11,16 @@ WORK は絶対パスにします。
 
 ```sh
 export WORK=$(mktemp -d)
-export BUNDLE_GEMFILE="$PWD/tools/Gemfile"
+export BUNDLE_GEMFILE="$PWD/typegap/Gemfile"
 bundle install
 spinel/build.sh "$WORK/spinel"
-tools/bin/setup "$WORK"
-tools/bin/build "$WORK" rbs-inline
-tools/bin/build "$WORK" check
-tools/bin/test "$WORK"
+typegap/bin/setup "$WORK"
+typegap/bin/build "$WORK"
+typegap/bin/test "$WORK"
 ```
 
 生成したファイル、Ruby の診断、統計、指摘を CRuby 版と各 gem のコマンドの結果に照らして確かめます。
 stats と typegap を別々に実行しても同じ結果になることも確かめます。
-tools/bin/test の引数にプロジェクトのディレクトリーを追加すると、それぞれの lib でも署名の生成を比較します。
-`tools/bin/bench "$WORK" PROJECT` は空のディレクトリーとプロジェクトの lib のコピーで起動から終了までの時間を測ります。
-bundle は Bundler の起動を含め、ruby は事前に求めたロードパスで同じ CLI を実行します。
 C の最適化は既定で -O0 です。
 
 ## プロジェクトで使う
@@ -51,7 +47,7 @@ Typegap::SignatureCheck はターゲットの sig/ 以下の署名を読みま�
 診断の書式と重大度の設定は段 9 と同じです。
 診断や指摘があっても実験が最後まで動けば終了ステータスは 0 です。
 
-個別のコマンドも同じ場所で実行します。
+署名を別に生成する場合は、同じ WORK ディレクトリーに [rbs-inline の実行ファイル](../rbs-inline/README.ja.md) をビルドします。
 新しい署名を stats や typegap で読むには、生成後に計画を作ります。
 
 ```sh
@@ -60,7 +56,7 @@ Typegap::SignatureCheck はターゲットの sig/ 以下の署名を読みま�
 "$WORK/check" typegap "$WORK/lib.plan" "$WORK/reports"
 ```
 
-署名の生成と計画の作成後に `"$PORTS/tools/bin/bench-check" "$WORK" "$WORK/lib.plan"` を実行すると、Spinel の統合実行と個別実行、CRuby の統合実行の時間を測れます。
+署名の生成と計画の作成後に `"$PORTS/typegap/bin/bench-check" "$WORK" "$WORK/lib.plan"` を実行すると、Spinel の統合実行と個別実行、CRuby の統合実行の時間を測れます。
 各回でレポートと Ruby の診断の一致を確認します。
 
 rbs-inline は上記の呼び出し方、typegap は既定のルールに対応します。

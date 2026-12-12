@@ -1,7 +1,7 @@
-# Generate signatures and check one target
+# Check a Steep target with typegap
 
 These experiments use rbs-inline 0.14.0, Steep 2.1.0 and typegap 0.2.0.
-The two programs share the [Steep port](../steep/)'s RBS and Prism parsers.
+The checker uses the RBS and Prism parsers from the [Steep port](../steep/) and the signature generator from [rbs-inline](../rbs-inline/).
 The checker reads rung 9 plans and collects reports during a single pass over the Ruby files.
 
 ## Build and compare
@@ -11,20 +11,17 @@ Use an absolute path for WORK.
 
 ```sh
 export WORK=$(mktemp -d)
-export BUNDLE_GEMFILE="$PWD/tools/Gemfile"
+export BUNDLE_GEMFILE="$PWD/typegap/Gemfile"
 bundle install
 spinel/build.sh "$WORK/spinel"
-tools/bin/setup "$WORK"
-tools/bin/build "$WORK" rbs-inline
-tools/bin/build "$WORK" check
-tools/bin/test "$WORK"
+typegap/bin/setup "$WORK"
+typegap/bin/build "$WORK"
+typegap/bin/test "$WORK"
 ```
 
 The test compares generated files, Ruby diagnostics, statistics and findings with CRuby and the released commands.
 It also checks that running stats and typegap separately gives the same results.
-Pass extra project directories to tools/bin/test to compare signature generation on their lib trees.
-Run `tools/bin/bench "$WORK" PROJECT` for process timings on an empty directory and a copy of the project's lib tree.
-The bundle measurement includes Bundler startup. The ruby measurement uses the same CLI with a precomputed load path.
+Run `typegap/bin/bench "$WORK" PROJECT` for process timings on an empty directory and a copy of the project's lib tree.
 The default C optimization level is -O0.
 
 ## Use on a project
@@ -51,7 +48,7 @@ The reports are stats.csv and typegap.txt.
 Diagnostics use rung 9's format and severity settings.
 Exit status indicates whether the experiment ran, including when the reports contain errors or findings.
 
-The individual commands use the same working directory.
+To generate signatures separately, first build the [rbs-inline executable](../rbs-inline/) in the same WORK directory.
 Generate before planning if running stats or typegap on newly added signatures.
 
 ```sh
@@ -60,7 +57,7 @@ Generate before planning if running stats or typegap on newly added signatures.
 "$WORK/check" typegap "$WORK/lib.plan" "$WORK/reports"
 ```
 
-Run `"$PORTS/tools/bin/bench-check" "$WORK" "$WORK/lib.plan"` after generation and planning to time the combined and separate Spinel runs and the combined CRuby twin.
+Run `"$PORTS/typegap/bin/bench-check" "$WORK" "$WORK/lib.plan"` after generation and planning to time the combined and separate Spinel runs and the combined CRuby twin.
 The benchmark checks the reports and Ruby diagnostics after each round.
 
 Only the shown invocation of rbs-inline and typegap's default rules are wired up.

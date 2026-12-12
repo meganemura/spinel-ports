@@ -13,7 +13,8 @@ A port is a place to learn what Spinel needs. The fixes that belong in Spinel or
 | Port | What runs | Status |
 | --- | --- | --- |
 | [steep/](steep/) | The type checker of [Steep](https://github.com/soutaro/steep) 2.1.0 | Checks Steep's smoke tests and Steep's own code with the same diagnostics as Steep |
-| [tools/](tools/) | rbs-inline, Steep stats and typegap | Experimental single-target checker |
+| [rbs-inline/](rbs-inline/) | rbs-inline 0.14.0 | Generates RBS from annotations in Ruby files |
+| [typegap/](typegap/) | typegap 0.2.0 | Checks one Steep target, with optional signature generation and Steep statistics |
 
 ## Layout
 
