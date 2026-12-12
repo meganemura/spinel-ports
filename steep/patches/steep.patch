@@ -422,10 +422,23 @@ index 8bce930..5e2b143 100644
          if type_params.any? {|param| s.key?(param.name) }
            s_ = s.except(type_params.map(&:name))
 diff --git a/lib/steep/interface/shape.rb b/lib/steep/interface/shape.rb
-index ec322d2..edd2807 100644
+index ec322d2..f13d503 100644
 --- a/lib/steep/interface/shape.rb
 +++ b/lib/steep/interface/shape.rb
-@@ -157,8 +157,10 @@ module Steep
+@@ -8,6 +8,12 @@ module Steep
+ 
+         def initialize(method_type, defs)
+           @method_type = method_type
++          # One def or none needs no order: skip building a sort key string
++          # for it. subst makes an overload with no defs on every call.
++          if defs.size <= 1
++            @method_defs = defs.dup
++            return
++          end
+           @method_defs = defs.sort_by do |defn|
+             buf = +""
+ 
+@@ -157,8 +163,10 @@ module Steep
  
          def each_name(&block)
            if block
