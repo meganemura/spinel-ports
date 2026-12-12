@@ -502,7 +502,7 @@ index 8bce930..5e2b143 100644
          if type_params.any? {|param| s.key?(param.name) }
            s_ = s.except(type_params.map(&:name))
 diff --git a/lib/steep/interface/shape.rb b/lib/steep/interface/shape.rb
-index ec322d2..84c035f 100644
+index ec322d2..8fb0fb9 100644
 --- a/lib/steep/interface/shape.rb
 +++ b/lib/steep/interface/shape.rb
 @@ -8,6 +8,12 @@ module Steep
@@ -531,7 +531,40 @@ index ec322d2..84c035f 100644
            overload.method_defs.replace(method_defs)
            overload
          end
-@@ -157,8 +167,10 @@ module Steep
+@@ -134,13 +144,25 @@ module Steep
+ 
+           resolved_methods[name] ||= begin
+             entry = methods.fetch(name)
+-            Entry.new(
+-              method_name: name,
+-              overloads: entry.overloads.map do |overload|
+-                overload.subst(subst)
+-              end,
+-              private_method: entry.private_method?
+-            )
++            # Entries are read only after resolution. Copy the overload list
++            # only when a substitution changes a method type.
++            original = entry.overloads
++            changed = nil
++            i = 0
++            while i < original.size
++              overload = original[i]
++              replacement = overload.subst(subst)
++              unless replacement.equal?(overload)
++                changed ||= original.dup
++                changed[i] = replacement
++              end
++              i += 1
++            end
++            if changed
++              Entry.new(method_name: name, overloads: changed, private_method: entry.private_method?)
++            else
++              entry
++            end
+           end
+         end
+ 
+@@ -157,8 +179,10 @@ module Steep
  
          def each_name(&block)
            if block
@@ -1145,7 +1178,7 @@ index 7421b15..10df690 100644
            All.new(relation).tap(&block)
          end
 diff --git a/lib/steep/type_construction.rb b/lib/steep/type_construction.rb
-index 733b3d1..9156066 100644
+index 733b3d1..93a2388 100644
 --- a/lib/steep/type_construction.rb
 +++ b/lib/steep/type_construction.rb
 @@ -729,12 +729,177 @@ module Steep
@@ -2442,7 +2475,22 @@ index 733b3d1..9156066 100644
        else
          raise "Unexpected node is given to `#synthesize_sendish` (#{node.type}, #{node.location.first_line})"
        end
-@@ -3711,7 +3924,7 @@ module Steep
+@@ -3288,9 +3501,11 @@ module Steep
+       return unless call.node.type == :send || call.node.type == :csend
+ 
+       call.method_decls.each do |decl|
+-        if pair = AnnotationsHelper.deprecated_annotation?(decl.method_def.each_annotation.to_a)
+-          return pair
+-        end
++        # The last matching annotation wins. Overloads follow the member.
++        definition = decl.method_def
++        pair = AnnotationsHelper.deprecated_annotation?(definition.overload_annotations) ||
++          AnnotationsHelper.deprecated_annotation?(definition.member_annotations)
++        return pair if pair
+       end
+ 
+       nil
+@@ -3711,7 +3926,7 @@ module Steep
        fails = []
  
        method.overloads.each do |overload|
@@ -2451,7 +2499,7 @@ index 733b3d1..9156066 100644
            typing.new_child() do |child_typing|
              constr = self.with_new_typing(child_typing)
  
-@@ -4888,13 +5101,17 @@ module Steep
+@@ -4888,13 +5103,17 @@ module Steep
        nodes =
          case node.type
          when :class, :module
@@ -2471,7 +2519,7 @@ index 733b3d1..9156066 100644
          else
            return false
          end
-@@ -4931,7 +5148,10 @@ module Steep
+@@ -4931,7 +5150,10 @@ module Steep
  
      def partition_flatten_types(type, &block)
        types = flatten_union(deep_expand_alias(type) || type)
@@ -2532,7 +2580,7 @@ index b51d92e..318409f 100644
            env = yield()
            Result.new(type: type, env: env, unreachable: unreachable)
 diff --git a/lib/steep/type_inference/method_call.rb b/lib/steep/type_inference/method_call.rb
-index bf66843..df140ef 100644
+index bf66843..e110e85 100644
 --- a/lib/steep/type_inference/method_call.rb
 +++ b/lib/steep/type_inference/method_call.rb
 @@ -25,7 +25,7 @@ module Steep
@@ -2571,6 +2619,19 @@ index bf66843..df140ef 100644
          # @implements UnknownContext
  
          def to_s
+@@ -133,9 +133,9 @@ module Steep
+               # The attribute writer is not pure
+               !method_decl.method_name.method_name.end_with?("=")
+             else
+-              method_decl.method_def.each_annotation.any? do |annotation|
+-                annotation.string == "pure"
+-              end
++              definition = method_decl.method_def
++              definition.member_annotations.any? {|a| a.string == "pure" } ||
++                definition.overload_annotations.any? {|a| a.string == "pure" }
+             end
+           end
+         end
 diff --git a/lib/steep/type_inference/type_env.rb b/lib/steep/type_inference/type_env.rb
 index 15e3414..8543a6f 100644
 --- a/lib/steep/type_inference/type_env.rb

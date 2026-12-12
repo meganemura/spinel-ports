@@ -15,6 +15,34 @@ Measured on a 4-core Linux machine. The Spinel builds are compiled at `-O0` unle
 An `-O2` build of rung 9 took 36.6 s, before the change that removed the hot external iterators.
 In both rungs the Spinel binary prints the same lines as CRuby, and the same diagnostics as Steep.
 
+### Rung 9 on Linux with a quota of two CPUs
+
+These runs checked Steep 2.1.0's `app` target on an Intel Xeon Platinum 8573C with a quota of two CPUs and 8 GiB of memory.
+Each pair used the same patched gems, CRuby 3.4.8 without YJIT and Spinel with GCC 14 at `-O0`.
+All 1,007 lines matched byte for byte.
+Each cell gives wall seconds, CPU seconds (user plus system) and maximum RSS in KiB from GNU time.
+For forked runs, RSS is the largest individual peak.
+
+| Version | Workers | CRuby | Spinel |
+| --- | ---: | ---: | ---: |
+| `1dfe2db` | 1 | 53.73 / 53.29 / 639840 | 73.47 / 71.81 / 2748788 |
+| Updated | 1 | 42.47 / 41.93 / 529076 | 41.59 / 41.37 / 2002948 |
+| `1dfe2db` | 2 | 42.35 / 72.91 / 465744 | 63.95 / 110.16 / 2565140 |
+| Updated | 2 | 37.12 / 52.76 / 388120 | 26.49 / 42.68 / 1662384 |
+| Updated with runtime settings | 1 | 35.31 / 35.18 / 527468 | 43.94 / 43.76 / 2047280 |
+| Updated with runtime settings | 2 | 20.80 / 37.20 / 411212 | 22.98 / 41.59 / 1853632 |
+
+These are single runs on a shared host, so timing varies.
+The updated build used `1782b27` with the changes below, before the `Set.check_enum` patch.
+The last two rows use the same binary with the new defaults in `bin/check`, `SPINEL_FIBER_STACK_CACHE=1024` and `SPINEL_GC_TRIM_SEC=0`.
+The changes include the lazy overloads through `2db7cf5`, reuse of unchanged method entries and direct scans of member and overload annotations.
+The Spinel patches also remove some break and GC frames and start an empty hash of boxed keys and values with four slots.
+
+In a separate experiment on `2db7cf5` with these changes, we counted live bytes after two full collections at the end of a single process run.
+Keeping the initial hash capacity at 16 took 1,130 MB of live heap, including 543 MB in these hashes.
+Starting at four slots took 908 MB, including 322 MB in the same 393,668 hashes.
+Both runs had 3,695,113 live objects.
+
 ## Run it
 
 ```sh
@@ -62,6 +90,9 @@ Each rung runs a larger part of Steep than the one before, and each has a CRuby 
 
 ## Spinel
 
-`spinel/patches/` holds four fixes this port needed: a nested class named `Proc`, `Pathname#read` arguments, an `attr_reader` named like a reflection method, and the type of a block parameter in a `tap` that the analysis widened back and forth for 128 rounds.
+`spinel/patches/` includes four fixes this port needed for correctness, covering a nested class named `Proc`, `Pathname#read` arguments, an `attr_reader` named like a reflection method, and the type of a block parameter in a `tap` that the analysis widened back and forth for 128 rounds.
+
+Other patches use a loop in Set, skip the break frame for inline searches on boxed collections and omit roots for boxed locals when the remaining code cannot collect.
+Empty hashes with boxed keys and values use the smallest initial table that Spinel already supports.
 
 [日本語の README](README.ja.md)

@@ -1,0 +1,70 @@
+From e3c5caeccd2c61475de6040a1306c1d14be77778 Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 19:39:34 +0900
+Subject: [PATCH] Drop boxed local roots when the rest of the method cannot
+ collect
+
+Use the same strict check as for pointer locals. A method that only selects one of two boxed arguments then needs no root frame.
+---
+ src/codegen.c                | 8 +++++---
+ test/boxed_roots.rb          | 5 +++++
+ test/boxed_roots.rb.expected | 2 ++
+ 3 files changed, 12 insertions(+), 3 deletions(-)
+ create mode 100644 test/boxed_roots.rb
+ create mode 100644 test/boxed_roots.rb.expected
+
+diff --git a/src/codegen.c b/src/codegen.c
+index 208ec6fc..e6f4cbe3 100644
+--- a/src/codegen.c
++++ b/src/codegen.c
+@@ -6971,7 +6971,7 @@ static void gc_roots_take_back(Compiler *c, Scope *s, Buf *b, size_t fn_off) {
+     if (g_decide_on && !decide_fn("root-elide", decide_method_site(c, s), scope_local_wname(c, s->idx, lv))) continue;
+     buf_erase(b, (size_t)(at - b->p), rl);
+   }
+-  /* A pointer a local holds (an Array parameter of a formula `-0.5 *
++  /* A pointer or boxed value a local holds (an Array parameter of a formula `-0.5 *
+      logt[c] + ...`): no container is known to hold its value, so the last
+      mention is not enough -- in `f(lv_s, g())` the value sits unrooted in a
+      register while g runs. The whole rest of the function must be unable to
+@@ -6995,7 +6995,8 @@ static void gc_roots_take_back(Compiler *c, Scope *s, Buf *b, size_t fn_off) {
+       char lvname[300], rootline[340];
+       int ln = snprintf(lvname, sizeof lvname, "lv_%s", s->locals[i].name);
+       if (ln < 0 || (size_t)ln >= sizeof lvname) continue;
+-      snprintf(rootline, sizeof rootline, "    SP_GC_ROOT(%s);\n", lvname);
++      snprintf(rootline, sizeof rootline, s->locals[i].type == TY_POLY ?
++               "    SP_GC_ROOT_RBVAL(%s);\n" : "    SP_GC_ROOT(%s);\n", lvname);
+       char *at = strstr(b->p + fn_off, rootline);
+       if (at) { ra[nra].off = (size_t)(at - b->p); ra[nra].local = i; nra++; }
+     }
+@@ -7004,7 +7005,8 @@ static void gc_roots_take_back(Compiler *c, Scope *s, Buf *b, size_t fn_off) {
+       LocalVar *lv = &s->locals[ra[k].local];
+       char lvname[300], rootline[340];
+       snprintf(lvname, sizeof lvname, "lv_%s", lv->name);
+-      snprintf(rootline, sizeof rootline, "    SP_GC_ROOT(%s);\n", lvname);
++      snprintf(rootline, sizeof rootline, lv->type == TY_POLY ?
++               "    SP_GC_ROOT_RBVAL(%s);\n" : "    SP_GC_ROOT(%s);\n", lvname);
+       char *at = b->p + ra[k].off;
+       size_t rl = strlen(rootline);
+       const char *body = at + rl;
+diff --git a/test/boxed_roots.rb b/test/boxed_roots.rb
+new file mode 100644
+index 00000000..934b3bad
+--- /dev/null
++++ b/test/boxed_roots.rb
+@@ -0,0 +1,5 @@
++def pick(left, right, flag)
++  flag ? left : right
++end
++p pick("hello", 42, true)
++p pick(7, "world", false)
+diff --git a/test/boxed_roots.rb.expected b/test/boxed_roots.rb.expected
+new file mode 100644
+index 00000000..fcd5e199
+--- /dev/null
++++ b/test/boxed_roots.rb.expected
+@@ -0,0 +1,2 @@
++"hello"
++"world"
+-- 
+2.56.1
+
