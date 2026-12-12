@@ -1,13 +1,13 @@
 # Spinel で動かす Steep
 
-[Steep](https://github.com/soutaro/steep) 2.1.0 の型検査を、[rbs](https://github.com/ruby/rbs) 4.2.0 と一緒に Spinel でビルドします。
-コマンドライン、言語サーバー、作業プロセスは外しています。
-`rungs/` の入口のプログラムが型検査を直接呼びます。
+[Steep](https://github.com/soutaro/steep) 2.1.0 の型チェッカーを、[rbs](https://github.com/ruby/rbs) 4.2.0 とともに Spinel でビルドします。
+コマンドライン機能、言語サーバー、ワーカープロセスはビルド対象から除外しています。
+`rungs/` にある各プログラムが型チェッカーを直接呼び出します。
 
 ## 結果
 
-4 コアの Linux で測りました。
-Spinel のビルドは、書いていなければ `-O0` でコンパイルしています。
+4 コアの Linux マシンで測定しました。
+特に記載がない限り、Spinel でのビルドにはコンパイルオプション `-O0` を指定しています。
 
 | プログラム | Steep 2.1.0(`steep check`) | CRuby 3.3 | Spinel |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ Spinel のビルドは、書いていなければ `-O0` でコンパイルして
 段 9 を `-O2` でビルドした版は 36.6 秒でした(よく通る外部イテレーターを直す前)。
 どちらの段でも、Spinel のバイナリーは CRuby と同じ行を出し、Steep と同じ診断を出します。
 
-## 動かし方
+## 実行方法
 
 ```sh
 spinel/build.sh "$WORK/spinel"      # パッチを当てた Spinel
