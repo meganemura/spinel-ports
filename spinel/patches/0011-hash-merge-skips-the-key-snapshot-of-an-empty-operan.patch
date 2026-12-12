@@ -1,0 +1,30 @@
+From 366a6f84dce431f6ccbaebfa6ba63f3e5b3dda30 Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 15:36:10 +0000
+Subject: [PATCH 1/2] hash: merge skips the key snapshot of an empty operand
+
+Hash#merge copied the keys of each operand into a new array before it
+added them, even when the operand was empty. A keyword default of {}
+merged into another hash is common, so most of these arrays held
+nothing.
+---
+ lib/sp_poly_cold.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/lib/sp_poly_cold.c b/lib/sp_poly_cold.c
+index 30058c7d..d76b8934 100644
+--- a/lib/sp_poly_cold.c
++++ b/lib/sp_poly_cold.c
+@@ -2720,6 +2720,9 @@ sp_PolyPolyHash *sp_poly_hash_merge(sp_RbVal a, sp_RbVal b)
+   SP_GC_ROOT_RBVAL(v);
+   for (int h = start_h; h < 2; h++) {
+     if (hs[h].tag != SP_TAG_OBJ || !hs[h].v.p || !sp_poly_is_hash_kind(hs[h].cls_id)) continue;
++    /* an empty operand adds nothing: skip the key snapshot, an array per
++       call (`h.merge({})`, a keyword's `{}` default, is common) */
++    if (sp_poly_length(hs[h]) == 0) continue;
+     sp_PolyArray *ks = sp_poly_hash_snapshot_keys(hs[h]);
+     SP_GC_ROOT(ks);
+     for (sp_int i = 0; i < ks->len; i++) {
+-- 
+2.43.0
+

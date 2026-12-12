@@ -1,0 +1,77 @@
+From 761dba2192505fa512ef3002db0a73c994fa264d Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 15:36:10 +0000
+Subject: [PATCH 2/2] kwargs: check keyword names as Symbols when the check
+ passes
+
+sp_kwargs_verify_at read every pair of the hash once per required name
+and compared names with strcmp. A fast path now reads the hash's Symbol
+keys once and compares Symbols. The Symbol of each listed name is cached
+by its string's address. When the fast path cannot say yes, the full
+check runs as before and words the error.
+---
+ lib/sp_poly_cold.c | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 46 insertions(+)
+
+diff --git a/lib/sp_poly_cold.c b/lib/sp_poly_cold.c
+index d76b8934..b2472289 100644
+--- a/lib/sp_poly_cold.c
++++ b/lib/sp_poly_cold.c
+@@ -2530,8 +2530,54 @@ sp_RbVal sp_poly_to_h_m(sp_RbVal v)
+   return sp_raise_nomethod(sp_nomethod_msg("to_h", v));  /* "for true", "for an instance of String", as CRuby words it */
+ }
+ 
++/* The Symbol of a keyword's name as the generated lists spell it. The lists
++   hold string literals, so the pointer stands for the name: a small cache by
++   pointer saves interning the same name on every call. */
++static sp_sym sp_kwargs_sym_of(const char *nm) {
++  static struct { const char *s; sp_sym y; } cache[512];
++  unsigned i = (unsigned)(((uintptr_t)nm >> 3) & 511);
++  if (cache[i].s != nm) { cache[i].y = sp_sym_intern(nm); cache[i].s = nm; }
++  return cache[i].y;
++}
++/* The check below when it passes, as it nearly always does: the hash's
++   Symbol keys read once and compared as Symbols, where the full check reads
++   each pair once per required name and compares names as strings. 1 only
++   when the full check would raise nothing; 0 sends the call to it, which
++   also words the error. */
++static int sp_kwargs_verify_fast(sp_RbVal h, const char *const *allowed, const char *const *required, const char *const *lit, const char *const *unk, int check_unknown)
++{
++  if (unk && *unk) return 0;
++  int is_hash = (h.tag == SP_TAG_OBJ && h.v.p && sp_poly_is_hash_kind(h.cls_id));
++  sp_int n = is_hash ? sp_poly_length(h) : 0;
++  if (n > 32) return 0;
++  sp_sym keys[32];
++  for (sp_int i = 0; i < n; i++) {
++    sp_RbVal key, val;
++    sp_poly_hash_pair(h, i, &key, &val);
++    if (key.tag != SP_TAG_SYM) return 0;
++    keys[i] = (sp_sym)key.v.i;
++  }
++  for (const char *const *r = required; *r; r++) {
++    if (sp_kwargs_name_in(*r, lit)) continue;
++    sp_sym y = sp_kwargs_sym_of(*r);
++    sp_int i = 0;
++    while (i < n && keys[i] != y) i++;
++    if (i == n) return 0;
++  }
++  if (!check_unknown) return 1;
++  for (const char *const *l = lit; *l; l++)
++    if (!sp_kwargs_name_in(*l, allowed)) return 0;
++  for (sp_int i = 0; i < n; i++) {
++    const char *const *a = allowed;
++    while (*a && sp_kwargs_sym_of(*a) != keys[i]) a++;
++    if (!*a && !sp_kwargs_name_in(sp_sym_to_s(keys[i]), lit)) return 0;
++  }
++  return 1;
++}
++
+ void sp_kwargs_verify_at(sp_RbVal h, const char *const *allowed, const char *const *required, const char *const *lit, const char *const *unk, int nbefore, int check_unknown)
+ {
++  if (sp_kwargs_verify_fast(h, allowed, required, lit, unk, check_unknown)) return;
+   SP_GC_ROOT_RBVAL(h);
+   int is_hash = (h.tag == SP_TAG_OBJ && h.v.p && sp_poly_is_hash_kind(h.cls_id));
+   char list[256]; int n = 0, cnt = 0;
+-- 
+2.43.0
+
