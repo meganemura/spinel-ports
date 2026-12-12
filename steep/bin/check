@@ -1,0 +1,38 @@
+#!/bin/bash
+# Runs one rung under CRuby (the twin) and as the Spinel binary, and fails
+# when the two outputs differ. With EXPECT=FILE it also compares both with
+# FILE, after numbering type variables the same way (Steep numbers them per
+# worker process).
+# Usage: steep/bin/check N WORK ARGS...
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+n=${1:?usage: steep/bin/check N WORK ARGS...}
+work=${2:?usage: steep/bin/check N WORK ARGS...}
+shift 2
+g=$work/gems
+out=$work/out$n
+mkdir -p "$out"
+export LANG=C.UTF-8
+# The twin reads the patched Ruby of rbs and steep, and the installed gems'
+# C extensions (rbs_extension, prism).
+/usr/bin/time -f "cruby %e s %M KB" -o "$out/cruby.time" \
+  ruby -I"$g/rbs-4.2.0/lib" -I"$g/steep-2.1.0/lib" "$here/rungs/rung$n.rb" "$@" > "$out/cruby.txt"
+/usr/bin/time -f "spinel %e s %M KB" -o "$out/spinel.time" \
+  "$work/rung$n" "$@" > "$out/spinel.txt"
+cat "$out/cruby.time" "$out/spinel.time"
+echo "lines: cruby $(wc -l < "$out/cruby.txt"), spinel $(wc -l < "$out/spinel.txt")"
+status=0
+if ! cmp -s "$out/cruby.txt" "$out/spinel.txt"; then
+  echo "spinel differs from cruby:"; diff "$out/cruby.txt" "$out/spinel.txt" | head -20; status=1
+fi
+if [ -n "${EXPECT:-}" ]; then
+  # A directory whose RBS does not load prints one env-error line. Steep
+  # reports those as signature diagnostics, which the expectations of Ruby
+  # diagnostics leave out.
+  if ! diff <(grep -v " env-error " "$out/spinel.txt" | sh "$here/rungs/norm.sh" /dev/stdin) <(sh "$here/rungs/norm.sh" "$EXPECT") > "$out/expect.diff"; then
+    echo "spinel differs from $EXPECT:"; head -20 "$out/expect.diff"; status=1
+  else
+    echo "matches $EXPECT"
+  fi
+fi
+exit $status

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Builds one rung with Spinel into WORK/rungN.
+# Usage: steep/bin/build N WORK [spinel flags...]
+# SPINEL names the compiler (default WORK/spinel/spinel). OPT=2 keeps -O2.
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+n=${1:?usage: steep/bin/build N WORK}
+work=${2:?usage: steep/bin/build N WORK}
+shift 2
+spinel=${SPINEL:-$work/spinel/spinel}
+g=$work/gems
+cc=$here/tools/cc-o0.sh
+[ "${OPT:-0}" = 2 ] && cc=cc
+# Rung 9 holds signature validation code that the check never runs, and
+# Spinel refuses four closures in it; --defer-refusals turns those into
+# run-time errors.
+extra=""
+[ "$n" = 9 ] && extra=--defer-refusals
+# The gems' inline RBS comments are for Steep, not for Spinel.
+# shellcheck disable=SC2086
+LANG=C.UTF-8 "$spinel" --no-inline-rbs --timing --incremental \
+  --jobs="$(nproc)" --cc="$cc" $extra "$@" \
+  -I"$g/rbs-4.2.0/lib" -I"$g/steep-2.1.0/lib" -I"$g/prism-2.1.0/lib" \
+  -I"$g/parser-3.3.14.0/lib" -I"$g/ast-2.4.3/lib" -I"$g/racc-1.8.1/lib" \
+  "$here/rungs/rung$n.rb" -o "$work/rung$n"

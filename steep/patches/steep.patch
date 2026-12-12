@@ -1,0 +1,2289 @@
+diff --git a/lib/steep.rb b/lib/steep.rb
+index 75cc9a0..ee320c6 100644
+--- a/lib/steep.rb
++++ b/lib/steep.rb
+@@ -28,6 +28,7 @@ require "steep/thread_waiter"
+ require "steep/equatable"
+ require "steep/method_name"
+ require "steep/node_helper"
++require "steep/identity_map"
+ require "steep/ast/types/shared_instance"
+ require "steep/ast/types/helper"
+ require "steep/ast/types/any"
+diff --git a/lib/steep/ast/types/proc.rb b/lib/steep/ast/types/proc.rb
+index 64f5e96..e27029c 100644
+--- a/lib/steep/ast/types/proc.rb
++++ b/lib/steep/ast/types/proc.rb
+@@ -44,20 +44,24 @@ module Steep
+         end
+ 
+         def free_variables()
+-          @fvs ||= Set[].tap do |fvs|
+-            fvs.merge(type.free_variables)
++          @fvs ||= begin
++fvs = Set[]
++fvs.merge(type.free_variables)
+             fvs.merge(block.free_variables) if block
+             fvs.merge(self_type.free_variables) if self_type
+-          end
++fvs
++end
+         end
+ 
+         include Helper::ChildrenLevel
+ 
+         def level
+-          children = type.params&.each_type.to_a + [type.return_type]
++          children = []
++          type.params&.each_type {|t| children << t }
++          children << type.return_type
+           if block
+             if block.type.params
+-              children.push(*block.type.params.each_type.to_a)
++              block.type.params.each_type {|t| children << t }
+             end
+             children.push(block.type.return_type)
+           end
+diff --git a/lib/steep/diagnostic/ruby.rb b/lib/steep/diagnostic/ruby.rb
+index 3de9adb..4f3d619 100644
+--- a/lib/steep/diagnostic/ruby.rb
++++ b/lib/steep/diagnostic/ruby.rb
+@@ -627,8 +627,6 @@ module Steep
+         end
+       end
+ 
+-      autoload :UnknownConstantAssigned, "steep/diagnostic/deprecated/unknown_constant_assigned"
+-      autoload :ElseOnExhaustiveCase, "steep/diagnostic/deprecated/else_on_exhaustive_case"
+ 
+       class UnknownInstanceVariable < Base
+         attr_reader :name
+@@ -1294,3 +1292,19 @@ module Steep
+     end
+   end
+ end
++
++# Spinel has no autoload, so it loads the two deprecated diagnostics up front.
++# CRuby keeps the autoload: each file logs a warning when it loads.
++if RUBY_ENGINE == "spinel"
++  require "steep/diagnostic/deprecated/unknown_constant_assigned"
++  require "steep/diagnostic/deprecated/else_on_exhaustive_case"
++else
++  module Steep
++    module Diagnostic
++      module Ruby
++        autoload :UnknownConstantAssigned, "steep/diagnostic/deprecated/unknown_constant_assigned"
++        autoload :ElseOnExhaustiveCase, "steep/diagnostic/deprecated/else_on_exhaustive_case"
++      end
++    end
++  end
++end
+diff --git a/lib/steep/identity_map.rb b/lib/steep/identity_map.rb
+new file mode 100644
+index 0000000..40cee21
+--- /dev/null
++++ b/lib/steep/identity_map.rb
+@@ -0,0 +1,43 @@
++module Steep
++  # A Hash keyed by object identity. The Hash stays in one instance variable
++  # and is used only as a receiver, because Spinel follows an identity Hash
++  # only there; it refuses one that is passed as an argument.
++  class IdentityMap
++    def initialize
++      @hash = {}
++      @hash.compare_by_identity
++    end
++
++    def [](key)
++      @hash[key]
++    end
++
++    def []=(key, value)
++      @hash[key] = value
++    end
++
++    def key?(key)
++      @hash.key?(key)
++    end
++
++    def fetch(key)
++      @hash.fetch(key)
++    end
++
++    def fetch_or(key, default)
++      @hash.fetch(key, default)
++    end
++
++    def each
++      @hash.each {|key, value| yield key, value }
++    end
++
++    def values
++      @hash.values
++    end
++
++    def size
++      @hash.size
++    end
++  end
++end
+diff --git a/lib/steep/interface/function.rb b/lib/steep/interface/function.rb
+index a21815a..62b8140 100644
+--- a/lib/steep/interface/function.rb
++++ b/lib/steep/interface/function.rb
+@@ -472,8 +472,9 @@ module Steep
+ 
+           def each(&block)
+             if block
+-              requireds.each(&block)
+-              optionals.each(&block)
++              # Spinel fails to compile the &block forward to Hash#each here.
++              requireds.each {|pair| yield pair }
++              optionals.each {|pair| yield pair }
+               if rest
+                 yield [nil, rest]
+               end
+@@ -822,7 +823,10 @@ module Steep
+ 
+         def flat_unnamed_params
+           if positional_params
+-            positional_params.each.with_object([]) do |param, types|
++            # Spinel turns `each.with_object` into each_with_object, which
++            # PositionalParams does not have: collect with a plain each.
++            types = [] #: Array[[Symbol, AST::Types::t]]
++            positional_params.each do |param|
+               case param
+               when PositionalParams::Required
+                 types << [:required, param.type]
+@@ -830,6 +834,7 @@ module Steep
+                 types << [:optional, param.type]
+               end
+             end
++            types
+           else
+             []
+           end
+@@ -890,29 +895,39 @@ module Steep
+         end
+ 
+         def free_variables()
+-          @fvs ||= Set.new.tap do |set|
+-            each_type do |type|
++          @fvs ||= begin
++set = Set.new
++each_type do |type|
+               set.merge(type.free_variables)
+             end
+-          end
++set
++end
+         end
+ 
+         def closed?
+-          each_type.all? { _1.free_variables.empty? }
++          closed = true
++          each_type {|t| closed &&= t.free_variables.empty? }
++          closed
+         end
+ 
+         def subst(s)
+           return self if s.empty?
+           return self if empty?
+-          return self if each_type.none? {|t| s.apply?(t) }
++          hit = false
++          each_type {|t| hit ||= s.apply?(t) }
++          return self unless hit
+ 
+           pp = positional_params
+           kp = keyword_params
+ 
+-          if positional_params && positional_params.each_type.any? {|t| s.apply?(t) }
++          pp_hit = false
++          positional_params&.each_type {|t| pp_hit ||= s.apply?(t) }
++          if pp_hit
+             pp = positional_params.subst(s)
+           end
+-          if keyword_params && keyword_params.each_type.any? {|t| s.apply?(t) }
++          kp_hit = false
++          keyword_params&.each_type {|t| kp_hit ||= s.apply?(t) }
++          if kp_hit
+             kp = keyword_params.subst(s)
+           end
+ 
+@@ -966,7 +981,14 @@ module Steep
+         # `self & other` accept `arg` if `arg` is acceptable for both of `self` and `other`.
+         #
+         def &(other)
+-          pp = PositionalParams.merge_for_intersection(positional_params, other.positional_params) rescue return
++          failed = false
++          pp = begin
++            PositionalParams.merge_for_intersection(positional_params, other.positional_params)
++          rescue
++            failed = true
++            nil
++          end
++          return if failed
+           kp = keyword_params & other.keyword_params or return
+           Params.new(positional_params: pp, keyword_params: kp)
+         end
+@@ -979,7 +1001,14 @@ module Steep
+         # `self | other` accept `arg` if `self` accepts `arg` or `other` accepts `arg`.
+         #
+         def |(other)
+-          pp = PositionalParams.merge_for_union(positional_params, other.positional_params) rescue return
++          failed = false
++          pp = begin
++            PositionalParams.merge_for_union(positional_params, other.positional_params)
++          rescue
++            failed = true
++            nil
++          end
++          return if failed
+           kp = keyword_params | other.keyword_params or return
+           Params.new(positional_params: pp, keyword_params: kp)
+         end
+@@ -1006,11 +1035,12 @@ module Steep
+       end
+ 
+       def free_variables
+-        @fvs ||= Set[].tap do |fvs|
+-          # @type var fvs: Set[AST::Types::variable]
+-          fvs.merge(params.free_variables) if params
++        @fvs ||= begin
++fvs = Set[]
++fvs.merge(params.free_variables) if params
+           fvs.merge(return_type.free_variables)
+-        end
++fvs
++end
+       end
+ 
+       def subst(s)
+diff --git a/lib/steep/interface/method_type.rb b/lib/steep/interface/method_type.rb
+index 8bce930..b85013a 100644
+--- a/lib/steep/interface/method_type.rb
++++ b/lib/steep/interface/method_type.rb
+@@ -36,7 +36,9 @@ module Steep
+ 
+       def subst(s)
+         return self if s.empty?
+-        return self if each_type.none? {|t| s.apply?(t) }
++        hit = false
++        each_type {|t| hit ||= s.apply?(t) }
++        return self unless hit
+ 
+         if type_params.any? {|param| s.key?(param.name) }
+           s_ = s.except(type_params.map(&:name))
+diff --git a/lib/steep/interface/substitution.rb b/lib/steep/interface/substitution.rb
+index 5530437..9f77a2d 100644
+--- a/lib/steep/interface/substitution.rb
++++ b/lib/steep/interface/substitution.rb
+@@ -85,7 +85,9 @@ module Steep
+         when AST::Types::Name::Applying
+           type.args.any? {|ty| apply?(ty) }
+         else
+-          type.each_child.any? {|t| apply?(t) }
++          hit = false
++          type.each_child {|t| hit ||= apply?(t) }
++          hit
+         end
+       end
+ 
+diff --git a/lib/steep/node_helper.rb b/lib/steep/node_helper.rb
+index 580902b..30c3a5c 100644
+--- a/lib/steep/node_helper.rb
++++ b/lib/steep/node_helper.rb
+@@ -8,7 +8,9 @@ module Steep
+           end
+         end
+       else
+-        enum_for :each_child_node, node
++        list = [] #: Array[Parser::AST::Node]
++        each_child_node(node) {|child| list << child }
++        list
+       end
+     end
+ 
+@@ -19,7 +21,9 @@ module Steep
+           each_descendant_node(child, &block)
+         end
+       else
+-        enum_for :each_descendant_node, node
++        list = [] #: Array[Parser::AST::Node]
++        each_descendant_node(node) {|child| list << child }
++        list
+       end
+     end
+ 
+diff --git a/lib/steep/server/target_group_files.rb b/lib/steep/server/target_group_files.rb
+index 9de2cec..d4c234e 100644
+--- a/lib/steep/server/target_group_files.rb
++++ b/lib/steep/server/target_group_files.rb
+@@ -35,7 +35,7 @@ module Steep
+               yield [path, target, group]
+             end
+           else
+-            enum_for(_ = __method__)
++            enum_for(:each)
+           end
+         end
+ 
+@@ -64,7 +64,7 @@ module Steep
+               yield [path, target, group, group || target]
+             end
+           else
+-            enum_for(_ = __method__, except: except)
++            enum_for(:each_project_path, except: except)
+           end
+         end
+ 
+@@ -82,7 +82,7 @@ module Steep
+               yield [path, t, g, g || t]
+             end
+           else
+-            enum_for(_ = __method__, target, except: except)
++            enum_for(:each_target_path, target, except: except)
+           end
+         end
+ 
+@@ -100,7 +100,7 @@ module Steep
+               end
+             end
+           else
+-            enum_for(_ = __method__, target_group, include_sub_groups: include_sub_groups)
++            enum_for(:each_group_path, target_group, include_sub_groups: include_sub_groups)
+           end
+         end
+ 
+@@ -166,7 +166,7 @@ module Steep
+         if block
+           library_paths.fetch(target.name).each(&block)
+         else
+-          enum_for(_ = __method__, target)
++          enum_for(:each_library_path, target)
+         end
+       end
+ 
+diff --git a/lib/steep/server/type_check_controller.rb b/lib/steep/server/type_check_controller.rb
+index af30f5b..199bd41 100644
+--- a/lib/steep/server/type_check_controller.rb
++++ b/lib/steep/server/type_check_controller.rb
+@@ -320,7 +320,7 @@ module Steep
+         if block
+           active_groups.each(&block)
+         else
+-          enum_for(_ = __method__)
++          enum_for(:each_active_group)
+         end
+       end
+ 
+diff --git a/lib/steep/source.rb b/lib/steep/source.rb
+index 1bbada6..a640acd 100644
+--- a/lib/steep/source.rb
++++ b/lib/steep/source.rb
+@@ -24,10 +24,12 @@ module Steep
+         value(token)
+       end
+ 
+-      self.emit_lambda = true
+-      self.emit_procarg0 = true
+-      self.emit_kwargs = true
+-      self.emit_forward_arg = true
++      # Readers in place of the class-level setters: Spinel refuses
++      # `self.emit_lambda = true` in this class body.
++      def self.emit_lambda = true
++      def self.emit_procarg0 = true
++      def self.emit_kwargs = true
++      def self.emit_forward_arg = true
+     end
+ 
+     def self.new_parser
+@@ -78,8 +80,7 @@ module Steep
+         end
+       end
+ 
+-      map = {} #: Hash[Parser::AST::Node, Array[AST::Annotation::t]]
+-      map.compare_by_identity
++      map = IdentityMap.new
+ 
+       if node
+         node = insert_type_node(node, type_comments)
+@@ -298,7 +299,7 @@ module Steep
+     def annotations(block:, factory:, context:)
+       annotations =
+         if block
+-          mapping.fetch(block, [])
++          mapping.fetch_or(block, [])
+         else
+           []
+         end #: Array[AST::Annotation::t]
+@@ -321,11 +322,13 @@ module Steep
+ 
+     def each_block_annotation(node, &block)
+       if block
+-        if annots = mapping.fetch(node, nil)
++        if annots = mapping.fetch_or(node, nil)
+           annots.each(&block)
+         end
+       else
+-        enum_for :each_block_annotation, node
++        list = [] #: Array[AST::Annotation::t]
++        each_block_annotation(node) {|annot| list << annot }
++        list
+       end
+     end
+ 
+@@ -350,7 +353,9 @@ module Steep
+         end
+         parents.shift()
+       else
+-        enum_for :each_heredoc_node, node
++        list = [] #: Array[[Array[Parser::AST::Node], untyped]]
++        each_heredoc_node(node, parents) {|pair| list << pair }
++        list
+       end
+     end
+ 
+@@ -447,8 +452,7 @@ module Steep
+         node_ = Source.delete_defs(node, defs)
+ 
+         # @type var mapping: Hash[Parser::AST::Node, Array[AST::Annotation::t]]
+-        mapping = {}
+-        mapping.compare_by_identity
++        mapping = IdentityMap.new
+ 
+         annotations = self.mapping.values.flatten
+         Source.construct_mapping(node: node_, annotations: annotations, mapping: mapping)
+diff --git a/lib/steep/subtyping/check.rb b/lib/steep/subtyping/check.rb
+index 09c13da..177ef45 100644
+--- a/lib/steep/subtyping/check.rb
++++ b/lib/steep/subtyping/check.rb
+@@ -103,7 +103,9 @@ module Steep
+           ancestors.each_extended_module(&block)
+           ancestors.each_extended_interface(&block)
+         else
+-          enum_for :each_ancestor, ancestors
++          list = []
++          each_ancestor(ancestors) {|a| list << a }
++          list
+         end
+       end
+ 
+@@ -248,6 +250,22 @@ module Steep
+ 
+       include Result::Helper
+ 
++      # Spinel refuses the block in check_type0 that closes over the upper
++      # bound local, so this branch is its own method.
++      def check_super_var(relation)
++          super_ub = variable_upper_bound(relation.super_type.name)
++          if super_ub
++            ExpandTo(relation, check_type(Relation.new(sub_type: relation.sub_type, super_type: super_ub))).tap do |result|
++              if result.success?
++                constraints.add(relation.super_type.name, sub_type: relation.sub_type)
++              end
++            end
++          else
++            constraints.add(relation.super_type.name, sub_type: relation.sub_type)
++            Success(relation)
++          end
++      end
++
+       def check_type0(relation)
+         case
+         when same_type?(relation)
+@@ -266,29 +284,29 @@ module Steep
+           success(relation)
+ 
+         when relation.super_type.is_a?(AST::Types::Boolean)
+-          Expand(relation) do
+-            check_type(
++          ExpandTo(relation, begin
++check_type(
+               Relation.new(
+                 sub_type: relation.sub_type,
+                 super_type: AST::Types::Union.build(types: [AST::Builtin.true_type, AST::Builtin.false_type])
+               )
+             )
+-          end
++end)
+ 
+         when relation.sub_type.is_a?(AST::Types::Boolean) || relation.sub_type.is_a?(AST::Types::Logic::Base)
+-          Expand(relation) do
+-            check_type(
++          ExpandTo(relation, begin
++check_type(
+               Relation.new(
+                 sub_type: AST::Types::Union.build(types: [AST::Builtin.true_type, AST::Builtin.false_type]),
+                 super_type: relation.super_type
+               )
+             )
+-          end
++end)
+ 
+         when relation.sub_type.is_a?(AST::Types::Instance) && !instance_type.is_a?(AST::Types::Instance)
+-          Expand(relation) do
+-            check_type(Relation.new(sub_type: instance_type, super_type: relation.super_type))
+-          end
++          ExpandTo(relation, begin
++check_type(Relation.new(sub_type: instance_type, super_type: relation.super_type))
++end)
+ 
+         when relation.super_type.is_a?(AST::Types::Instance) && !instance_type.is_a?(AST::Types::Instance)
+           All(relation) do |result|
+@@ -301,9 +319,9 @@ module Steep
+           end
+ 
+         when relation.sub_type.is_a?(AST::Types::Class) && !instance_type.is_a?(AST::Types::Class)
+-          Expand(relation) do
+-            check_type(Relation.new(sub_type: class_type, super_type: relation.super_type))
+-          end
++          ExpandTo(relation, begin
++check_type(Relation.new(sub_type: class_type, super_type: relation.super_type))
++end)
+ 
+         when relation.super_type.is_a?(AST::Types::Class) && !instance_type.is_a?(AST::Types::Class)
+           All(relation) do |result|
+@@ -316,37 +334,24 @@ module Steep
+           end
+ 
+         when alias?(relation.sub_type)
+-          Expand(relation) do
+-            check_type(Relation.new(sub_type: expand_alias(relation.sub_type), super_type: relation.super_type))
+-          end
++          ExpandTo(relation, begin
++check_type(Relation.new(sub_type: expand_alias(relation.sub_type), super_type: relation.super_type))
++end)
+ 
+         when alias?(relation.super_type)
+-          Expand(relation) do
+-            check_type(Relation.new(super_type: expand_alias(relation.super_type), sub_type: relation.sub_type))
+-          end
++          ExpandTo(relation, begin
++check_type(Relation.new(super_type: expand_alias(relation.super_type), sub_type: relation.sub_type))
++end)
+ 
+         when relation.super_type.is_a?(AST::Types::Var) && constraints.unknown?(relation.super_type.name)
+-          if ub = variable_upper_bound(relation.super_type.name)
+-            Expand(relation) do
+-              check_type(Relation.new(sub_type: relation.sub_type, super_type: ub))
+-            end.tap do |result|
+-              if result.success?
+-                constraints.add(relation.super_type.name, sub_type: relation.sub_type)
+-              end
+-            end
+-          else
+-            constraints.add(relation.super_type.name, sub_type: relation.sub_type)
+-            Success(relation)
+-          end
++          check_super_var(relation)
+ 
+         when relation.sub_type.is_a?(AST::Types::Var) && constraints.unknown?(relation.sub_type.name)
+           constraints.add(relation.sub_type.name, super_type: relation.super_type)
+           Success(relation)
+ 
+         when relation.sub_type.is_a?(AST::Types::Var) && ub = variable_upper_bound(relation.sub_type.name)
+-          Expand(relation) do
+-            check_type(Relation.new(sub_type: ub, super_type: relation.super_type))
+-          end
++          ExpandTo(relation, check_type(Relation.new(sub_type: ub, super_type: relation.super_type)))
+ 
+         when relation.sub_type.is_a?(AST::Types::Intersection) && relation.super_type.is_a?(AST::Types::Union)
+           Any(relation) do |base_result|
+@@ -415,13 +420,13 @@ module Steep
+           end
+ 
+         when relation.sub_type.is_a?(AST::Types::Self) && !self_type.is_a?(AST::Types::Self)
+-          Expand(relation) do
+-            check_type(Relation.new(sub_type: self_type, super_type: relation.super_type))
+-          end
++          ExpandTo(relation, begin
++check_type(Relation.new(sub_type: self_type, super_type: relation.super_type))
++end)
+ 
+         when relation.super_type.is_a?(AST::Types::Name::Interface)
+-          Expand(relation) do
+-            check_interface(
++          ExpandTo(relation, begin
++check_interface(
+               relation.map {|type|
+                 builder.shape(
+                   type,
+@@ -429,7 +434,7 @@ module Steep
+                 )&.public_shape() or return Failure(relation, Result::Failure::UnknownPairError.new(relation: relation))
+               }
+             )
+-          end
++end)
+ 
+         when relation.sub_type.is_a?(AST::Types::Name::Base) && relation.super_type.is_a?(AST::Types::Name::Base)
+           if relation.sub_type.name == relation.super_type.name && relation.sub_type.class == relation.super_type.class
+@@ -463,8 +468,8 @@ module Steep
+           end
+ 
+         when relation.sub_type.is_a?(AST::Types::Proc) && relation.super_type.is_a?(AST::Types::Proc)
+-          yield_self do
+-            name = :__proc__
++          begin
++name = :__proc__
+ 
+             sub_type = relation.sub_type
+             super_type = relation.super_type
+@@ -490,7 +495,7 @@ module Steep
+                 end
+               end
+             end
+-          end
++end
+ 
+         when relation.sub_type.is_a?(AST::Types::Tuple) && relation.super_type.is_a?(AST::Types::Tuple)
+           if relation.sub_type.types.size == relation.super_type.types.size
+@@ -509,14 +514,14 @@ module Steep
+           end
+ 
+         when relation.sub_type.is_a?(AST::Types::Tuple) && (super_type = AST::Builtin::Array.instance_type?(relation.super_type))
+-          Expand(relation) do
+-            tuple_element_type =
++          ExpandTo(relation, begin
++tuple_element_type =
+               AST::Types::Union.build(
+                 types: relation.sub_type.types
+               )
+ 
+             check_type(Relation.new(sub_type: tuple_element_type, super_type: super_type.args.fetch(0)))
+-          end
++end)
+ 
+         when relation.sub_type.is_a?(AST::Types::Tuple)
+           Any(relation) do |result|
+@@ -605,9 +610,9 @@ module Steep
+           Success(relation)
+ 
+         when relation.sub_type.is_a?(AST::Types::Literal)
+-          Expand(relation) do
+-            check_type(Relation.new(sub_type: relation.sub_type.back_type, super_type: relation.super_type))
+-          end
++          ExpandTo(relation, begin
++check_type(Relation.new(sub_type: relation.sub_type.back_type, super_type: relation.super_type))
++end)
+         else
+           Failure(relation, Result::Failure::UnknownPairError.new(relation: relation))
+         end
+@@ -677,7 +682,9 @@ module Steep
+       def check_interface(relation)
+         relation.interface!
+ 
+-        sub_interface, super_interface = relation
++        # Spinel does not call to_ary here: read the two sides by name.
++        sub_interface = relation.sub_type
++        super_interface = relation.super_type
+ 
+         method_pairs = super_interface.methods.each_with_object({}) do |(method_name, sup_method), hash| #$ Hash[Symbol, Relation[Interface::Shape::Entry]]
+           if sub_method = sub_interface.methods[method_name]
+@@ -699,7 +706,9 @@ module Steep
+       def check_method(name, relation)
+         relation.method!
+ 
+-        sub_method, super_method = relation
++        # Spinel does not call to_ary here: read the two sides by name.
++        sub_method = relation.sub_type
++        super_method = relation.super_type
+ 
+         All(relation) do |all|
+           super_method.method_types.each do |super_type|
+@@ -719,7 +728,9 @@ module Steep
+       def check_generic_method_type(name, relation)
+         relation.method!
+ 
+-        sub_type, super_type = relation
++        # Spinel does not call to_ary here: read the two sides by name.
++        sub_type = relation.sub_type
++        super_type = relation.super_type
+ 
+         case
+         when sub_type.type_params.empty? && super_type.type_params.empty?
+@@ -727,8 +738,8 @@ module Steep
+ 
+         when !sub_type.type_params.empty? && super_type.type_params.empty?
+           # Check if super_type is an instance of sub_type.
+-          Expand(relation) do
+-            sub_args = sub_type.type_params.map {|param| AST::Types::Var.fresh(param.name) }
++          ExpandTo(relation, begin
++sub_args = sub_type.type_params.map {|param| AST::Types::Var.fresh(param.name) }
+             sub_type_ = sub_type.instantiate(Interface::Substitution.build(sub_type.type_params.map(&:name), sub_args))
+ 
+             sub_args.each do |s|
+@@ -761,7 +772,7 @@ module Steep
+                 )
+               end
+             end
+-          end
++end)
+ 
+         when sub_type.type_params.empty? && !super_type.type_params.empty?
+           # Check if sub_type is an instance of super_type && no constraints on type variables (any).
+@@ -860,7 +871,9 @@ module Steep
+         Steep.logger.tagged(-> { "#{name} : #{relation.sub_type} <: #{relation.super_type}" }) do
+           relation.method!
+ 
+-          sub_type, super_type = relation
++          # Spinel does not call to_ary here: read the two sides by name.
++          sub_type = relation.sub_type
++          super_type = relation.super_type
+ 
+           sub_type.type_params.empty? or raise "Expected monomorphic method type: #{sub_type}"
+           super_type.type_params.empty? or raise "Expected monomorphic method type: #{super_type}"
+@@ -895,7 +908,9 @@ module Steep
+       def expand_block_given(name, relation, &block)
+         relation.block!
+ 
+-        sub_block, super_block = relation
++        # Spinel does not call to_ary here: read the two sides by name.
++        sub_block = relation.sub_type
++        super_block = relation.super_type
+ 
+         case
+         when !super_block && !sub_block
+@@ -997,7 +1012,9 @@ module Steep
+       def match_params(name, relation)
+         relation.params!
+ 
+-        sub_params, super_params = relation
++        # Spinel does not call to_ary here: read the two sides by name.
++        sub_params = relation.sub_type
++        super_params = relation.super_type
+ 
+         pairs = [] #: Array[[AST::Types::t, AST::Types::t]]
+ 
+diff --git a/lib/steep/subtyping/constraints.rb b/lib/steep/subtyping/constraints.rb
+index ad8eae2..b705dc3 100644
+--- a/lib/steep/subtyping/constraints.rb
++++ b/lib/steep/subtyping/constraints.rb
+@@ -230,7 +230,7 @@ module Steep
+         end
+       end
+ 
+-      Context = _ = Struct.new(:variance, :self_type, :instance_type, :class_type, keyword_init: true)
++      Context = Struct.new(:variance, :self_type, :instance_type, :class_type, keyword_init: true)
+ 
+       def solution(checker, variance: nil, variables:, self_type: nil, instance_type: nil, class_type: nil, context: nil)
+         if context
+diff --git a/lib/steep/subtyping/result.rb b/lib/steep/subtyping/result.rb
+index 7421b15..10df690 100644
+--- a/lib/steep/subtyping/result.rb
++++ b/lib/steep/subtyping/result.rb
+@@ -52,9 +52,10 @@ module Steep
+       class Expand < Base
+         attr_reader :child
+ 
+-        def initialize(relation, &block)
++        def initialize(relation, ready = nil, &block)
+           super relation
+-          @child = yield relation
++          # A child already computed: Spinel refuses some blocks here.
++          @child = block ? yield(relation) : ready
+ 
+           raise if @child == true
+         end
+@@ -89,8 +90,11 @@ module Steep
+                 branches << result
+               end
+             else
+-              # Already failed.
+-              branches << Skip.new(relation)
++              # Already failed. Spinel types the branches by this Skip alone
++              # when the block result comes through a recursive check, so no
++              # Skip is kept. Skip answers false to success? and failure?, so
++              # no answer changes.
++              nil
+             end
+           end
+ 
+@@ -139,8 +143,8 @@ module Steep
+               result = yield(relation)
+               branches << result
+             else
+-              # Already succeeded.
+-              branches << Skip.new(relation)
++              # Already succeeded. No Skip is kept, as in All#add.
++              nil
+             end
+           end
+ 
+@@ -301,6 +305,10 @@ module Steep
+           Expand.new(relation, &block)
+         end
+ 
++        def ExpandTo(relation, child)
++          Expand.new(relation, child)
++        end
++
+         def All(relation, &block)
+           All.new(relation).tap(&block)
+         end
+diff --git a/lib/steep/type_construction.rb b/lib/steep/type_construction.rb
+index 733b3d1..f34a1e3 100644
+--- a/lib/steep/type_construction.rb
++++ b/lib/steep/type_construction.rb
+@@ -729,12 +729,177 @@ module Steep
+     end
+ 
+     def synthesize(node, hint: nil, condition: false)
+-      Steep.logger.tagged(-> { "synthesize:(#{node.location&.yield_self {|loc| loc.expression.to_s.split(/:/, 2).last } || "-"})" }) do
++      begin
+         Steep.logger.debug node.type
+         case node.type
+         when :begin, :kwbegin
+-          yield_self do
+-            end_pos = node.loc.expression.end_pos
++          synthesize_arm_0(node, hint, condition)
++        when :lvasgn
++          synthesize_arm_1(node, hint, condition)
++        when :lvar
++          synthesize_arm_2(node, hint, condition)
++        when :ivasgn
++          synthesize_arm_3(node, hint, condition)
++        when :ivar
++          synthesize_arm_4(node, hint, condition)
++        when :match_with_lvasgn
++          synthesize_arm_5(node, hint, condition)
++        when :op_asgn
++          synthesize_arm_6(node, hint, condition)
++        when :super
++          synthesize_arm_7(node, hint, condition)
++        when :def
++          synthesize_arm_8(node, hint, condition)
++        when :defs
++          synthesize_arm_9(node, hint, condition)
++        when :return
++          synthesize_arm_10(node, hint, condition)
++        when :break
++          synthesize_arm_11(node, hint, condition)
++        when :next
++          synthesize_arm_12(node, hint, condition)
++        when :retry
++          synthesize_arm_13(node, hint, condition)
++        when :procarg0
++          synthesize_arm_14(node, hint, condition)
++        when :mlhs
++          synthesize_arm_15(node, hint, condition)
++        when :arg, :kwarg
++          synthesize_arm_16(node, hint, condition)
++        when :optarg, :kwoptarg
++          synthesize_arm_17(node, hint, condition)
++        when :restarg
++          synthesize_arm_18(node, hint, condition)
++        when :kwrestarg
++          synthesize_arm_19(node, hint, condition)
++        when :float
++          synthesize_arm_20(node, hint, condition)
++        when :rational
++          synthesize_arm_21(node, hint, condition)
++        when :complex
++          synthesize_arm_22(node, hint, condition)
++        when :nil
++          synthesize_arm_23(node, hint, condition)
++        when :int
++          synthesize_arm_24(node, hint, condition)
++        when :sym
++          synthesize_arm_25(node, hint, condition)
++        when :str
++          synthesize_arm_26(node, hint, condition)
++        when :true, :false
++          synthesize_arm_27(node, hint, condition)
++        when :hash, :kwargs
++          synthesize_arm_28(node, hint, condition)
++        when :dstr, :xstr
++          synthesize_arm_29(node, hint, condition)
++        when :dsym
++          synthesize_arm_30(node, hint, condition)
++        when :class
++          synthesize_arm_31(node, hint, condition)
++        when :module
++          synthesize_arm_32(node, hint, condition)
++        when :sclass
++          synthesize_arm_33(node, hint, condition)
++        when :self
++          synthesize_arm_34(node, hint, condition)
++        when :cbase
++          synthesize_arm_35(node, hint, condition)
++        when :const
++          synthesize_arm_36(node, hint, condition)
++        when :casgn
++          synthesize_arm_37(node, hint, condition)
++        when :yield
++          synthesize_arm_38(node, hint, condition)
++        when :zsuper
++          synthesize_arm_39(node, hint, condition)
++        when :array
++          synthesize_arm_40(node, hint, condition)
++        when :and
++          synthesize_arm_41(node, hint, condition)
++        when :or
++          synthesize_arm_42(node, hint, condition)
++        when :if
++          synthesize_arm_43(node, hint, condition)
++        when :case
++          synthesize_arm_44(node, hint, condition)
++        when :rescue
++          synthesize_arm_45(node, hint, condition)
++        when :resbody
++          synthesize_arm_46(node, hint, condition)
++        when :ensure
++          synthesize_arm_47(node, hint, condition)
++        when :masgn
++          synthesize_arm_48(node, hint, condition)
++        when :for
++          synthesize_arm_49(node, hint, condition)
++        when :while, :until
++          synthesize_arm_50(node, hint, condition)
++        when :while_post, :until_post
++          synthesize_arm_51(node, hint, condition)
++        when :irange, :erange
++          synthesize_arm_52(node, hint, condition)
++        when :regexp
++          synthesize_arm_53(node, hint, condition)
++        when :regopt
++          synthesize_arm_54(node, hint, condition)
++        when :nth_ref
++          synthesize_arm_55(node, hint, condition)
++        when :back_ref
++          synthesize_arm_56(node, hint, condition)
++        when :or_asgn, :and_asgn
++          synthesize_arm_57(node, hint, condition)
++        when :defined?
++          synthesize_arm_58(node, hint, condition)
++        when :gvasgn
++          synthesize_arm_59(node, hint, condition)
++        when :gvar
++          synthesize_arm_60(node, hint, condition)
++        when :block_pass
++          synthesize_arm_61(node, hint, condition)
++        when :blockarg
++          synthesize_arm_62(node, hint, condition)
++        when :cvasgn
++          synthesize_arm_63(node, hint, condition)
++        when :cvar
++          synthesize_arm_64(node, hint, condition)
++        when :alias
++          synthesize_arm_65(node, hint, condition)
++        when :splat
++          synthesize_arm_66(node, hint, condition)
++        when :args
++          synthesize_arm_67(node, hint, condition)
++        when :assertion
++          synthesize_arm_68(node, hint, condition)
++        when :tapp
++          synthesize_arm_69(node, hint, condition)
++        when :block, :numblock, :itblock, :send, :csend
++          synthesize_arm_70(node, hint, condition)
++        when :forwarded_args, :forward_arg
++          synthesize_arm_71(node, hint, condition)
++        else
++          synthesize_arm_else(node, hint, condition)
++        end.tap do |pair|
++          unless pair.is_a?(Pair) && !pair.type.is_a?(Pair)
++            # Steep.logger.error { "result = #{pair.inspect}" }
++            # Steep.logger.error { "node = #{node.type}" }
++            raise "#synthesize should return an instance of Pair: #{pair.class}, node=#{node.inspect}"
++          end
++        end
++      rescue RBS::BaseError => exn
++        Steep.logger.warn { "Unexpected RBS error: #{exn.message}" }
++        exn.backtrace&.each {|loc| Steep.logger.warn "  #{loc}" }
++        typing.add_error(Diagnostic::Ruby::UnexpectedError.new(node: node, error: exn))
++        type_any_rec(node)
++      rescue StandardError => exn
++        Steep.log_error exn
++        typing.add_error(Diagnostic::Ruby::UnexpectedError.new(node: node, error: exn))
++        type_any_rec(node)
++      end
++    end
++
++    def synthesize_arm_0(node, hint, condition)
++      begin
++end_pos = node.loc.expression.end_pos
+ 
+             *mid_nodes, last_node = each_child_node(node).to_a
+             if last_node
+@@ -754,11 +919,12 @@ module Steep
+             else
+               add_typing(node, type: AST::Builtin.nil_type)
+             end
+-          end
++end
++    end
+ 
+-        when :lvasgn
+-          yield_self do
+-            name, rhs = node.children
++    def synthesize_arm_1(node, hint, condition)
++      begin
++name, rhs = node.children
+ 
+             case name
+             when :_, :__any__
+@@ -812,11 +978,12 @@ module Steep
+                 add_typing(node, type: enforced_type || AST::Builtin.any_type)
+               end
+             end
+-          end
++end
++    end
+ 
+-        when :lvar
+-          yield_self do
+-            var = node.children[0]
++    def synthesize_arm_2(node, hint, condition)
++      begin
++var = node.children[0]
+ 
+             if SPECIAL_LVAR_NAMES.include?(var)
+               add_typing node, type: AST::Builtin.any_type
+@@ -827,36 +994,40 @@ module Steep
+                 fallback_to_any(node)
+               end
+             end
+-          end
++end
++    end
+ 
+-        when :ivasgn
+-          name = node.children[0]
++    def synthesize_arm_3(node, hint, condition)
++      name = node.children[0]
+           rhs = node.children[1]
+ 
+           rhs_type, constr = synthesize(rhs, hint: context.type_env[name])
+ 
+           constr.ivasgn(node, rhs_type)
++    end
+ 
+-        when :ivar
+-          yield_self do
+-            name = node.children[0]
++    def synthesize_arm_4(node, hint, condition)
++      begin
++name = node.children[0]
+ 
+             if type = context.type_env[name]
+               add_typing(node, type: type)
+             else
+               fallback_to_any node
+             end
+-          end
++end
++    end
+ 
+-        when :match_with_lvasgn
+-          each_child_node(node) do |child|
++    def synthesize_arm_5(node, hint, condition)
++      each_child_node(node) do |child|
+             synthesize(child)
+           end
+           add_typing(node, type: AST::Builtin.any_type)
++    end
+ 
+-        when :op_asgn
+-          yield_self do
+-            lhs, op, rhs = node.children
++    def synthesize_arm_6(node, hint, condition)
++      begin
++lhs, op, rhs = node.children
+ 
+             case lhs.type
+             when :lvasgn
+@@ -909,11 +1080,12 @@ module Steep
+               _, constr = synthesize(rhs)
+               constr.add_typing(node, type: AST::Builtin.any_type)
+             end
+-          end
++end
++    end
+ 
+-        when :super
+-          yield_self do
+-            if self_type && method_context!.method
++    def synthesize_arm_7(node, hint, condition)
++      begin
++if self_type && method_context!.method
+               if super_def = method_context!.super_method
+                 super_method = Interface::Shape::Entry.new(
+                   method_name: method_context!.name,
+@@ -965,13 +1137,12 @@ module Steep
+             else
+               type_check_untyped_args(node.children).fallback_to_any(node)
+             end
+-          end
+-
+-        when :def
+-          yield_self do
+-            # @type var node: Parser::AST::Node & Parser::AST::_DefNode
++end
++    end
+ 
+-            name, args_node, body_node = node.children
++    def synthesize_arm_8(node, hint, condition)
++      begin
++name, args_node, body_node = node.children
+ 
+             with_method_constr(
+               name,
+@@ -1071,10 +1242,11 @@ module Steep
+ 
+               add_typing(node, type: AST::Builtin::Symbol.instance_type)
+             end
+-          end
++end
++    end
+ 
+-        when :defs
+-          synthesize(node.children[0]).type.tap do |self_type|
++    def synthesize_arm_9(node, hint, condition)
++      synthesize(node.children[0]).type.tap do |self_type|
+             self_type = expand_self(self_type)
+             definition =
+               case self_type
+@@ -1143,10 +1315,11 @@ module Steep
+           end
+ 
+           add_typing(node, type: AST::Builtin::Symbol.instance_type)
++    end
+ 
+-        when :return
+-          yield_self do
+-            method_return_type =
++    def synthesize_arm_10(node, hint, condition)
++      begin
++method_return_type =
+               if method_context
+                 expand_alias(method_context.return_type)
+               end
+@@ -1194,10 +1367,11 @@ module Steep
+             end
+ 
+             constr.add_typing(node, type: AST::Builtin.bottom_type)
+-          end
++end
++    end
+ 
+-        when :break
+-          value = node.children[0]
++    def synthesize_arm_11(node, hint, condition)
++      value = node.children[0]
+ 
+           if break_context
+             break_type = break_context.break_type
+@@ -1232,9 +1406,10 @@ module Steep
+           end
+ 
+           add_typing(node, type: AST::Builtin.bottom_type)
++    end
+ 
+-        when :next
+-          value = node.children[0]
++    def synthesize_arm_12(node, hint, condition)
++      value = node.children[0]
+ 
+           if break_context
+             if next_type = break_context.next_type
+@@ -1275,13 +1450,15 @@ module Steep
+           end
+ 
+           add_typing(node, type: AST::Builtin.bottom_type)
++    end
+ 
+-        when :retry
+-          add_typing(node, type: AST::Builtin.bottom_type)
++    def synthesize_arm_13(node, hint, condition)
++      add_typing(node, type: AST::Builtin.bottom_type)
++    end
+ 
+-        when :procarg0
+-          yield_self do
+-            constr = self #: TypeConstruction
++    def synthesize_arm_14(node, hint, condition)
++      begin
++constr = self #: TypeConstruction
+ 
+             node.children.each do |arg|
+               if arg.is_a?(Symbol)
+@@ -1303,22 +1480,24 @@ module Steep
+             end
+ 
+             Pair.new(constr: constr, type: AST::Builtin.any_type)
+-          end
++end
++    end
+ 
+-        when :mlhs
+-          yield_self do
+-            constr = self #: TypeConstruction
++    def synthesize_arm_15(node, hint, condition)
++      begin
++constr = self #: TypeConstruction
+ 
+             node.children.each do |arg|
+               _, constr = constr.synthesize(arg)
+             end
+ 
+             Pair.new(constr: constr, type: AST::Builtin.any_type)
+-          end
++end
++    end
+ 
+-        when :arg, :kwarg
+-          yield_self do
+-            var = node.children[0]
++    def synthesize_arm_16(node, hint, condition)
++      begin
++var = node.children[0]
+ 
+             if SPECIAL_LVAR_NAMES.include?(var)
+               add_typing(node, type: AST::Builtin.any_type)
+@@ -1332,11 +1511,12 @@ module Steep
+                 lvasgn(node, type)
+               end
+             end
+-          end
++end
++    end
+ 
+-        when :optarg, :kwoptarg
+-          yield_self do
+-            var = node.children[0]
++    def synthesize_arm_17(node, hint, condition)
++      begin
++var = node.children[0]
+             rhs = node.children[1]
+ 
+             if SPECIAL_LVAR_NAMES.include?(var)
+@@ -1362,11 +1542,12 @@ module Steep
+ 
+               constr.add_typing(node, type: type)
+             end
+-          end
++end
++    end
+ 
+-        when :restarg
+-          yield_self do
+-            var = node.children[0]
++    def synthesize_arm_18(node, hint, condition)
++      begin
++var = node.children[0]
+ 
+             if !var || SPECIAL_LVAR_NAMES.include?(var)
+               return add_typing(node, type: AST::Builtin.any_type)
+@@ -1383,11 +1564,12 @@ module Steep
+             end
+ 
+             add_typing(node, type: type)
+-          end
++end
++    end
+ 
+-        when :kwrestarg
+-          yield_self do
+-            var = node.children[0]
++    def synthesize_arm_19(node, hint, condition)
++      begin
++var = node.children[0]
+ 
+             if !var || SPECIAL_LVAR_NAMES.include?(var)
+               return add_typing(node, type: AST::Builtin.any_type)
+@@ -1403,55 +1585,63 @@ module Steep
+             end
+ 
+             add_typing(node, type: type)
+-          end
++end
++    end
+ 
+-        when :float
+-          add_typing(node, type: AST::Builtin::Float.instance_type)
++    def synthesize_arm_20(node, hint, condition)
++      add_typing(node, type: AST::Builtin::Float.instance_type)
++    end
+ 
+-        when :rational
+-          add_typing(node, type: AST::Types::Name::Instance.new(name: RBS::TypeName.parse("::Rational"), args: []))
++    def synthesize_arm_21(node, hint, condition)
++      add_typing(node, type: AST::Types::Name::Instance.new(name: RBS::TypeName.parse("::Rational"), args: []))
++    end
+ 
+-        when :complex
+-          add_typing(node, type: AST::Types::Name::Instance.new(name: RBS::TypeName.parse("::Complex"), args: []))
++    def synthesize_arm_22(node, hint, condition)
++      add_typing(node, type: AST::Types::Name::Instance.new(name: RBS::TypeName.parse("::Complex"), args: []))
++    end
+ 
+-        when :nil
+-          add_typing(node, type: AST::Builtin.nil_type)
++    def synthesize_arm_23(node, hint, condition)
++      add_typing(node, type: AST::Builtin.nil_type)
++    end
+ 
+-        when :int
+-          yield_self do
+-            literal_type = test_literal_type(node.children[0], hint)
++    def synthesize_arm_24(node, hint, condition)
++      begin
++literal_type = test_literal_type(node.children[0], hint)
+ 
+             if literal_type
+               add_typing(node, type: literal_type)
+             else
+               add_typing(node, type: AST::Builtin::Integer.instance_type)
+             end
+-          end
++end
++    end
+ 
+-        when :sym
+-          yield_self do
+-            literal_type = test_literal_type(node.children[0], hint)
++    def synthesize_arm_25(node, hint, condition)
++      begin
++literal_type = test_literal_type(node.children[0], hint)
+ 
+             if literal_type
+               add_typing(node, type: literal_type)
+             else
+               add_typing(node, type: AST::Builtin::Symbol.instance_type)
+             end
+-          end
++end
++    end
+ 
+-        when :str
+-          yield_self do
+-            literal_type = test_literal_type(node.children[0], hint)
++    def synthesize_arm_26(node, hint, condition)
++      begin
++literal_type = test_literal_type(node.children[0], hint)
+ 
+             if literal_type
+               add_typing(node, type: literal_type)
+             else
+               add_typing(node, type: AST::Builtin::String.instance_type)
+             end
+-          end
++end
++    end
+ 
+-        when :true, :false
+-          ty = node.type == :true ? AST::Types::Literal.new(value: true) : AST::Types::Literal.new(value: false)
++    def synthesize_arm_27(node, hint, condition)
++      ty = node.type == :true ? AST::Types::Literal.new(value: true) : AST::Types::Literal.new(value: false)
+ 
+           case
+           when hint && check_relation(sub_type: ty, super_type: hint).success? && !hint.is_a?(AST::Types::Any) && !hint.is_a?(AST::Types::Top)
+@@ -1461,11 +1651,10 @@ module Steep
+           else
+             add_typing(node, type: AST::Types::Boolean.instance)
+           end
++    end
+ 
+-        when :hash, :kwargs
+-          # :kwargs happens for method calls with keyword argument, but the method doesn't have keyword params.
+-          # Conversion from kwargs to hash happens, and this when-clause is to support it.
+-          type_hash(node, hint: hint).tap do |pair|
++    def synthesize_arm_28(node, hint, condition)
++      type_hash(node, hint: hint).tap do |pair|
+             if pair.type == AST::Builtin::Hash.instance_type(fill_untyped: true)
+               case hint
+               when AST::Types::Any, AST::Types::Top, AST::Types::Void
+@@ -1477,24 +1666,27 @@ module Steep
+               end
+             end
+           end
++    end
+ 
+-        when :dstr, :xstr
+-          each_child_node(node) do |child|
++    def synthesize_arm_29(node, hint, condition)
++      each_child_node(node) do |child|
+             synthesize(child)
+           end
+ 
+           add_typing(node, type: AST::Builtin::String.instance_type)
++    end
+ 
+-        when :dsym
+-          each_child_node(node) do |child|
++    def synthesize_arm_30(node, hint, condition)
++      each_child_node(node) do |child|
+             synthesize(child)
+           end
+ 
+           add_typing(node, type: AST::Builtin::Symbol.instance_type)
++    end
+ 
+-        when :class
+-          yield_self do
+-            constr = self
++    def synthesize_arm_31(node, hint, condition)
++      begin
++constr = self
+ 
+             # @type var name_node: Parser::AST::Node
+             # @type var super_node: Parser::AST::Node?
+@@ -1553,11 +1745,12 @@ module Steep
+             end
+ 
+             add_typing(node, type: AST::Builtin.nil_type)
+-          end
++end
++    end
+ 
+-        when :module
+-          yield_self do
+-            constr = self
++    def synthesize_arm_32(node, hint, condition)
++      begin
++constr = self
+ 
+             # @type var name_node: Parser::AST::Node
+             name_node, _ = node.children
+@@ -1596,11 +1789,12 @@ module Steep
+             end
+ 
+             add_typing(node, type: AST::Builtin.nil_type)
+-          end
++end
++    end
+ 
+-        when :sclass
+-          yield_self do
+-            type, constr = synthesize(node.children[0]).to_ary
++    def synthesize_arm_33(node, hint, condition)
++      begin
++type, constr = synthesize(node.children[0]).to_ary
+ 
+             with_sclass_constr(node, type) do |constructor|
+               unless constructor
+@@ -1626,17 +1820,20 @@ module Steep
+             end
+ 
+             constr.add_typing(node, type: AST::Builtin.nil_type)
+-          end
++end
++    end
+ 
+-        when :self
+-          add_typing node, type: AST::Types::Self.instance
++    def synthesize_arm_34(node, hint, condition)
++      add_typing node, type: AST::Types::Self.instance
++    end
+ 
+-        when :cbase
+-          add_typing node, type: AST::Types::Void.instance
++    def synthesize_arm_35(node, hint, condition)
++      add_typing node, type: AST::Types::Void.instance
++    end
+ 
+-        when :const
+-          yield_self do
+-            type, constr, name = synthesize_constant(node, node.children[0], node.children[1])
++    def synthesize_arm_36(node, hint, condition)
++      begin
++type, constr, name = synthesize_constant(node, node.children[0], node.children[1])
+ 
+             if name
+               typing.source_index.add_reference(constant: name, ref: node)
+@@ -1644,11 +1841,12 @@ module Steep
+             end
+ 
+             Pair.new(type: type, constr: constr)
+-          end
++end
++    end
+ 
+-        when :casgn
+-          yield_self do
+-            constant_type, constr, constant_name = synthesize_constant_decl(nil, node.children[0], node.children[1]) do
++    def synthesize_arm_37(node, hint, condition)
++      begin
++constant_type, constr, constant_name = synthesize_constant_decl(nil, node.children[0], node.children[1]) do
+               typing.add_error(
+                 Diagnostic::Ruby::UnknownConstant.new(
+                   node: node,
+@@ -1680,10 +1878,11 @@ module Steep
+             else
+               constr.add_typing(node, type: value_type)
+             end
+-          end
++end
++    end
+ 
+-        when :yield
+-          if method_context && (method_type = method_context.method_type)
++    def synthesize_arm_38(node, hint, condition)
++      if method_context && (method_type = method_context.method_type)
+             if block_type = method_context.block_type
+               if block_type.type.params
+                 type = AST::Types::Proc.new(
+@@ -1724,10 +1923,11 @@ module Steep
+           else
+             fallback_to_any node
+           end
++    end
+ 
+-        when :zsuper
+-          yield_self do
+-            if method_context && method_context.method
++    def synthesize_arm_39(node, hint, condition)
++      begin
++if method_context && method_context.method
+               if method_context.super_method
+                 types = method_context.super_method.method_types.map {|method_type|
+                   checker.factory.method_type(method_type).type.return_type
+@@ -1741,11 +1941,12 @@ module Steep
+             else
+               fallback_to_any node
+             end
+-          end
++end
++    end
+ 
+-        when :array
+-          yield_self do
+-            if node.children.empty?
++    def synthesize_arm_40(node, hint, condition)
++      begin
++if node.children.empty?
+               if hint
+                 array = AST::Builtin::Array.instance_type(AST::Builtin.any_type)
+                 if check_relation(sub_type: array, super_type: hint).success?
+@@ -1797,11 +1998,12 @@ module Steep
+ 
+               try_array_type(node, nil)
+             end
+-          end
++end
++    end
+ 
+-        when :and
+-          yield_self do
+-            left_node, right_node = node.children
++    def synthesize_arm_41(node, hint, condition)
++      begin
++left_node, right_node = node.children
+ 
+             left_type, constr, left_context = synthesize(left_node, hint: hint, condition: true).to_ary
+ 
+@@ -1853,11 +2055,12 @@ module Steep
+             end
+ 
+             constr.update_type_env { env }.add_typing(node, type: type)
+-          end
++end
++    end
+ 
+-        when :or
+-          yield_self do
+-            left_node, right_node = node.children
++    def synthesize_arm_42(node, hint, condition)
++      begin
++left_node, right_node = node.children
+ 
+             if hint
+               left_hint = union_type_unify(hint, AST::Builtin.nil_type, AST::Builtin.false_type)
+@@ -1911,11 +2114,12 @@ module Steep
+             end
+ 
+             constr.update_type_env { env }.add_typing(node, type: type)
+-          end
++end
++    end
+ 
+-        when :if
+-          yield_self do
+-            cond, true_clause, false_clause = node.children
++    def synthesize_arm_43(node, hint, condition)
++      begin
++cond, true_clause, false_clause = node.children
+ 
+             _, constr = synthesize(cond, condition: true).to_ary
+             interpreter = TypeInference::LogicTypeInterpreter.new(subtyping: checker, typing: constr.typing, config: builder_config)
+@@ -1962,7 +2166,7 @@ module Steep
+                 envs << falsy.env
+               end
+ 
+-              env.join(*envs)
++              env.join_all(envs)
+             end
+ 
+             if truthy.unreachable
+@@ -2020,13 +2224,12 @@ module Steep
+ 
+             node_type = union_type_unify(true_pair&.type || AST::Builtin.nil_type, false_pair&.type || AST::Builtin.nil_type)
+             add_typing(node, type: node_type, constr: constr)
+-          end
+-
+-        when :case
+-          yield_self do
+-            # @type var node: Parser::AST::Node & Parser::AST::_CaseNode
++end
++    end
+ 
+-            cond, *whens, els = node.children
++    def synthesize_arm_44(node, hint, condition)
++      begin
++cond, *whens, els = node.children
+ 
+             constr = self #: TypeConstruction
+             interpreter = TypeInference::LogicTypeInterpreter.new(subtyping: checker, typing: typing, config: builder_config)
+@@ -2063,7 +2266,7 @@ module Steep
+                 branch_result =
+                   if body
+                     when_clause_constr
+-                      .update_type_env {|env| env.join(*body_envs) }
++                      .update_type_env {|env| env.join_all(body_envs) }
+                       .for_branch(body)
+                       .tap {|constr| typing.cursor_context.set_node_context(body, constr.context) }
+                       .synthesize(body, hint: hint)
+@@ -2101,15 +2304,16 @@ module Steep
+             end
+ 
+             constr = constr.update_type_env do |env|
+-              env.join(*envs)
++              env.join_all(envs)
+             end
+ 
+             add_typing(node, type: union_type_unify(*types), constr: constr)
+-          end
++end
++    end
+ 
+-        when :rescue
+-          yield_self do
+-            body, *resbodies, else_node = node.children
++    def synthesize_arm_45(node, hint, condition)
++      begin
++body, *resbodies, else_node = node.children
+             body_pair = synthesize(body, hint: hint) if body
+ 
+             # @type var body_constr: TypeConstruction
+@@ -2188,22 +2392,23 @@ module Steep
+             if else_node
+               else_type, else_constr = else_constr.for_branch(else_node).synthesize(else_node, hint: hint)
+               else_constr
+-                .update_type_env {|env| env.join(*resbody_envs, env) }
++                .update_type_env {|env| env.join_all(resbody_envs + [env]) }
+                 .add_typing(node, type: union_type(else_type, *resbody_types))
+             else
+               if resbody_types.empty?
+                 constr = body_pair ? body_pair.constr : self
+                 constr.add_typing(node, type: body_pair&.type || AST::Builtin.nil_type)
+               else
+-                update_type_env {|env| env.join(*resbody_envs, else_constr.context.type_env) }
++                update_type_env {|env| env.join_all(resbody_envs + [else_constr.context.type_env]) }
+                   .add_typing(node, type: union_type(*[body_pair&.type, *resbody_types].compact))
+               end
+             end
+-          end
++end
++    end
+ 
+-        when :resbody
+-          yield_self do
+-            klasses, asgn, body = node.children
++    def synthesize_arm_46(node, hint, condition)
++      begin
++klasses, asgn, body = node.children
+             synthesize(klasses) if klasses
+             synthesize(asgn) if asgn
+             if body
+@@ -2212,11 +2417,12 @@ module Steep
+             else
+               add_typing(node, type: AST::Builtin.nil_type)
+             end
+-          end
++end
++    end
+ 
+-        when :ensure
+-          yield_self do
+-            body, ensure_body = node.children
++    def synthesize_arm_47(node, hint, condition)
++      begin
++body, ensure_body = node.children
+             body_type = synthesize(body).type if body
+             if ensure_body
+               ensure_constr = for_branch(node)
+@@ -2227,14 +2433,16 @@ module Steep
+             else
+               add_typing(node, type: AST::Builtin.nil_type)
+             end
+-          end
++end
++    end
+ 
+-        when :masgn
+-          type_masgn(node)
++    def synthesize_arm_48(node, hint, condition)
++      type_masgn(node)
++    end
+ 
+-        when :for
+-          yield_self do
+-            asgn, collection, body = node.children
++    def synthesize_arm_49(node, hint, condition)
++      begin
++asgn, collection, body = node.children
+ 
+             collection_type, constr, collection_context = synthesize(collection).to_ary
+             collection_type = expand_self(collection_type)
+@@ -2295,10 +2503,12 @@ module Steep
+                 )
+               end
+             end
+-          end
+-        when :while, :until
+-          yield_self do
+-            cond, body = node.children
++end
++    end
++
++    def synthesize_arm_50(node, hint, condition)
++      begin
++cond, body = node.children
+             _, constr = synthesize(cond, condition: true).to_ary
+ 
+             interpreter = TypeInference::LogicTypeInterpreter.new(subtyping: checker, typing: typing, config: builder_config)
+@@ -2336,11 +2546,12 @@ module Steep
+             end
+ 
+             add_typing(node, type: AST::Builtin.nil_type, constr: constr)
+-          end
++end
++    end
+ 
+-        when :while_post, :until_post
+-          yield_self do
+-            cond, body = node.children
++    def synthesize_arm_51(node, hint, condition)
++      begin
++cond, body = node.children
+ 
+             _, cond_constr, = synthesize(cond)
+ 
+@@ -2359,10 +2570,11 @@ module Steep
+             else
+               add_typing(node, type: AST::Builtin.nil_type, constr: cond_constr)
+             end
+-          end
++end
++    end
+ 
+-        when :irange, :erange
+-          begin_node, end_node = node.children
++    def synthesize_arm_52(node, hint, condition)
++      begin_node, end_node = node.children
+ 
+           constr = self
+           begin_type, constr = if begin_node
+@@ -2378,27 +2590,31 @@ module Steep
+ 
+           type = AST::Builtin::Range.instance_type(union_type(begin_type, end_type))
+           add_typing(node, type: type, constr: constr)
++    end
+ 
+-        when :regexp
+-          each_child_node(node) do |child|
++    def synthesize_arm_53(node, hint, condition)
++      each_child_node(node) do |child|
+             synthesize(child)
+           end
+ 
+           add_typing(node, type: AST::Builtin::Regexp.instance_type)
++    end
+ 
+-        when :regopt
+-          # ignore
+-          add_typing(node, type: AST::Builtin.any_type)
++    def synthesize_arm_54(node, hint, condition)
++      add_typing(node, type: AST::Builtin.any_type)
++    end
+ 
+-        when :nth_ref
+-          add_typing(node, type: union_type(AST::Builtin::String.instance_type, AST::Builtin.nil_type))
++    def synthesize_arm_55(node, hint, condition)
++      add_typing(node, type: union_type(AST::Builtin::String.instance_type, AST::Builtin.nil_type))
++    end
+ 
+-        when :back_ref
+-          synthesize(node.updated(:gvar), hint: hint)
++    def synthesize_arm_56(node, hint, condition)
++      synthesize(node.updated(:gvar), hint: hint)
++    end
+ 
+-        when :or_asgn, :and_asgn
+-          yield_self do
+-            asgn, rhs = node.children
++    def synthesize_arm_57(node, hint, condition)
++      begin
++asgn, rhs = node.children
+ 
+             case asgn.type
+             when :lvasgn
+@@ -2428,15 +2644,17 @@ module Steep
+               Steep.logger.error { "#{node.type} with #{asgn.type} lhs is not supported"}
+               fallback_to_any(node)
+             end
+-          end
++end
++    end
+ 
+-        when :defined?
+-          type_any_rec(node, only_children: true)
++    def synthesize_arm_58(node, hint, condition)
++      type_any_rec(node, only_children: true)
+           add_typing(node, type: AST::Builtin.optional(AST::Builtin::String.instance_type))
++    end
+ 
+-        when :gvasgn
+-          yield_self do
+-            name, rhs = node.children
++    def synthesize_arm_59(node, hint, condition)
++      begin
++name, rhs = node.children
+             lhs_type = context.type_env[name]
+             rhs_type, constr = synthesize(rhs, hint: lhs_type).to_ary
+ 
+@@ -2446,11 +2664,12 @@ module Steep
+             type, constr = constr.gvasgn(node, rhs_type)
+ 
+             constr.add_typing(node, type: type)
+-          end
++end
++    end
+ 
+-        when :gvar
+-          yield_self do
+-            name = node.children.first
++    def synthesize_arm_60(node, hint, condition)
++      begin
++name = node.children.first
+ 
+             check_deprecation_global(name, node, node.location.expression)
+ 
+@@ -2461,11 +2680,12 @@ module Steep
+                 Diagnostic::Ruby::UnknownGlobalVariable.new(node: node, name: name)
+               end
+             end
+-          end
++end
++    end
+ 
+-        when :block_pass
+-          yield_self do
+-            value_node = node.children[0]
++    def synthesize_arm_61(node, hint, condition)
++      begin
++value_node = node.children[0]
+ 
+             constr = self #: TypeConstruction
+ 
+@@ -2497,9 +2717,10 @@ module Steep
+                       type = AST::Types::Any.instance
+                     else
+                       if method = calculate_interface(param_type, private: true)&.methods&.[](value_node.children[0])
+-                        return_types = method.method_types.filter_map do |method_type|
++                        return_types = [] #: Array[AST::Types::t]
++                        method.method_types.each do |method_type|
+                           if method_type.type.params.nil? || method_type.type.params.optional?
+-                            method_type.type.return_type
++                            return_types << method_type.type.return_type
+                           end
+                         end
+ 
+@@ -2552,19 +2773,21 @@ module Steep
+             end
+ 
+             add_typing node, type: type
+-          end
++end
++    end
+ 
+-        when :blockarg
+-          yield_self do
+-            each_child_node node do |child|
++    def synthesize_arm_62(node, hint, condition)
++      begin
++each_child_node node do |child|
+               synthesize(child)
+             end
+ 
+             add_typing node, type: AST::Builtin.any_type
+-          end
++end
++    end
+ 
+-        when :cvasgn
+-          name, rhs = node.children
++    def synthesize_arm_63(node, hint, condition)
++      name, rhs = node.children
+ 
+           type, constr = synthesize(rhs, hint: hint)
+ 
+@@ -2593,9 +2816,10 @@ module Steep
+           else
+             fallback_to_any(node)
+           end
++    end
+ 
+-        when :cvar
+-          name = node.children[0] #: Symbol
++    def synthesize_arm_64(node, hint, condition)
++      name = node.children[0] #: Symbol
+           var_type =
+             if cvs = module_context.class_variables
+               if ty = cvs[name]
+@@ -2608,13 +2832,15 @@ module Steep
+           else
+             fallback_to_any node
+           end
++    end
+ 
+-        when :alias
+-          add_typing node, type: AST::Builtin.nil_type
++    def synthesize_arm_65(node, hint, condition)
++      add_typing node, type: AST::Builtin.nil_type
++    end
+ 
+-        when :splat
+-          yield_self do
+-            typing.add_error(
++    def synthesize_arm_66(node, hint, condition)
++      begin
++typing.add_error(
+               Diagnostic::Ruby::UnsupportedSyntax.new(
+                 node: node,
+                 message: "Unsupported splat node occurrence"
+@@ -2626,21 +2852,22 @@ module Steep
+             end
+ 
+             add_typing node, type: AST::Builtin.any_type
+-          end
++end
++    end
+ 
+-        when :args
+-          constr = self #: TypeConstruction
++    def synthesize_arm_67(node, hint, condition)
++      constr = self #: TypeConstruction
+ 
+           each_child_node(node) do |child|
+             _, constr = constr.synthesize(child)
+           end
+ 
+           add_typing node, type: AST::Builtin.any_type, constr: constr
++    end
+ 
+-        when :assertion
+-          yield_self do
+-            # @type var as_type: AST::Node::TypeAssertion
+-            asserted_node, as_type = node.children
++    def synthesize_arm_68(node, hint, condition)
++      begin
++asserted_node, as_type = node.children
+ 
+             type = as_type.type(module_context.nesting, checker, [])
+ 
+@@ -2676,12 +2903,12 @@ module Steep
+ 
+               constr.add_typing(node, type: type)
+             end
+-          end
++end
++    end
+ 
+-        when :tapp
+-          yield_self do
+-            # @type var tapp: AST::Node::TypeApplication
+-            sendish, tapp = node.children
++    def synthesize_arm_69(node, hint, condition)
++      begin
++sendish, tapp = node.children
+ 
+             if (array = tapp.types(module_context.nesting, checker, [])).is_a?(Enumerator)
+               array.each do |error|
+@@ -2698,37 +2925,23 @@ module Steep
+             type, constr = synthesize_sendish(sendish, hint: hint, tapp: tapp)
+ 
+             constr.add_typing(node, type: type)
+-          end
++end
++    end
+ 
+-        when :block, :numblock, :itblock, :send, :csend
+-          synthesize_sendish(node, hint: hint, tapp: nil)
++    def synthesize_arm_70(node, hint, condition)
++      synthesize_sendish(node, hint: hint, tapp: nil)
++    end
+ 
+-        when :forwarded_args, :forward_arg
+-          add_typing(node, type: AST::Builtin.any_type)
++    def synthesize_arm_71(node, hint, condition)
++      add_typing(node, type: AST::Builtin.any_type)
++    end
+ 
+-        else
+-          typing.add_error(Diagnostic::Ruby::UnsupportedSyntax.new(node: node))
++    def synthesize_arm_else(node, hint, condition)
++      typing.add_error(Diagnostic::Ruby::UnsupportedSyntax.new(node: node))
+           add_typing(node, type: AST::Builtin.any_type)
+-
+-        end.tap do |pair|
+-          unless pair.is_a?(Pair) && !pair.type.is_a?(Pair)
+-            # Steep.logger.error { "result = #{pair.inspect}" }
+-            # Steep.logger.error { "node = #{node.type}" }
+-            raise "#synthesize should return an instance of Pair: #{pair.class}, node=#{node.inspect}"
+-          end
+-        end
+-      rescue RBS::BaseError => exn
+-        Steep.logger.warn { "Unexpected RBS error: #{exn.message}" }
+-        exn.backtrace&.each {|loc| Steep.logger.warn "  #{loc}" }
+-        typing.add_error(Diagnostic::Ruby::UnexpectedError.new(node: node, error: exn))
+-        type_any_rec(node)
+-      rescue StandardError => exn
+-        Steep.log_error exn
+-        typing.add_error(Diagnostic::Ruby::UnexpectedError.new(node: node, error: exn))
+-        type_any_rec(node)
+-      end
+     end
+ 
++
+     def check(node, type, constraints: Subtyping::Constraints.empty)
+       pair = synthesize(node, hint: type)
+ 
+@@ -2746,27 +2959,27 @@ module Steep
+       when :send
+         type_send(node, send_node: node, block_params: nil, block_body: nil, tapp: tapp, hint: hint)
+       when :csend
+-        yield_self do
+-          send_type, constr =
++        begin
++send_type, constr =
+             type_send(node, send_node: node, block_params: nil, block_body: nil, unwrap: true, tapp: tapp, hint: hint).to_ary
+ 
+           constr
+             .update_type_env { context.type_env.join(constr.context.type_env, context.type_env) }
+             .add_typing(node, type: union_type(send_type, AST::Builtin.nil_type))
+-        end
++end
+       when :block
+-        yield_self do
+-          send_node, params, body = node.children
++        begin
++send_node, params, body = node.children
+           if send_node.type == :lambda
+             # @type var node: Parser::AST::Node & Parser::AST::_BlockNode
+             type_lambda(node, params_node: params, body_node: body, type_hint: hint)
+           else
+             type_send(node, send_node: send_node, block_params: params, block_body: body, unwrap: send_node.type == :csend, tapp: tapp, hint: hint)
+           end
+-        end
++end
+       when :numblock
+-        yield_self do
+-          send_node, max_num, body = node.children
++        begin
++send_node, max_num, body = node.children
+ 
+           if max_num == 1
+             arg_nodes = [Parser::AST::Node.new(:procarg0, [:_1])]
+@@ -2782,10 +2995,10 @@ module Steep
+           else
+             type_send(node, send_node: send_node, block_params: params, block_body: body, unwrap: send_node.type == :csend, tapp: tapp, hint: hint)
+           end
+-        end
++end
+       when :itblock
+-        yield_self do
+-          send_node, _name, body = node.children
++        begin
++send_node, _name, body = node.children
+ 
+           arg_nodes = [Parser::AST::Node.new(:procarg0, [:it])]
+           params = Parser::AST::Node.new(:args, arg_nodes)
+@@ -2796,7 +3009,7 @@ module Steep
+           else
+             type_send(node, send_node: send_node, block_params: params, block_body: body, unwrap: send_node.type == :csend, tapp: tapp, hint: hint)
+           end
+-        end
++end
+       else
+         raise "Unexpected node is given to `#synthesize_sendish` (#{node.type}, #{node.location.first_line})"
+       end
+@@ -4888,13 +5101,17 @@ module Steep
+       nodes =
+         case node.type
+         when :class, :module
+-          node.children.last&.yield_self {|child|
++          # A plain if in place of `&.yield_self { } || []`: Spinel's C for
++          # it assigned a boxed value to an Array slot.
++          if child = node.children.last
+             if child.type == :begin
+               child.children
+             else
+               [child]
+             end
+-          } || []
++          else
++            []
++          end
+         else
+           return false
+         end
+@@ -4931,7 +5148,10 @@ module Steep
+ 
+     def partition_flatten_types(type, &block)
+       types = flatten_union(deep_expand_alias(type) || type)
+-      types.partition(&block)
++      yes = [] #: Array[AST::Types::t]
++      no = [] #: Array[AST::Types::t]
++      types.each {|t| (block.call(t) ? yes : no) << t }
++      [yes, no]
+     end
+ 
+     def flatten_array_elements(type)
+diff --git a/lib/steep/type_inference/case_when.rb b/lib/steep/type_inference/case_when.rb
+index 17c9d4c..c142f7f 100644
+--- a/lib/steep/type_inference/case_when.rb
++++ b/lib/steep/type_inference/case_when.rb
+@@ -41,7 +41,7 @@ module Steep
+           raise if pattern_results.empty?
+ 
+           type_envs = pattern_results.map {|_, truthy, _| truthy.env }
+-          env = initial_constr.context.type_env.join(*type_envs)
++          env = initial_constr.context.type_env.join_all(type_envs)
+ 
+           env = yield(env) || env
+ 
+@@ -129,7 +129,9 @@ module Steep
+         @logic = logic
+         @clause_results = []
+ 
+-        type, constr = yield(condition_node)
++        pair = yield(condition_node)
++        type = pair.type
++        constr = pair.constr
+ 
+         @var_name = "__case_when:#{SecureRandom.alphanumeric(5)}__".to_sym
+         @value_node, @assignment_node = rewrite_condition_node(var_name, condition_node)
+diff --git a/lib/steep/type_inference/logic_type_interpreter.rb b/lib/steep/type_inference/logic_type_interpreter.rb
+index b51d92e..318409f 100644
+--- a/lib/steep/type_inference/logic_type_interpreter.rb
++++ b/lib/steep/type_inference/logic_type_interpreter.rb
+@@ -1,7 +1,18 @@
+ module Steep
+   module TypeInference
+     class LogicTypeInterpreter
+-      class Result < Struct.new(:env, :type, :unreachable, keyword_init: true)
++      # A plain class in place of `Struct.new(...)` as the superclass:
++      # Spinel has no class object for an anonymous superclass, and refuses
++      # every `ancestors` call that could reach it.
++      class Result
++        attr_accessor :env, :type, :unreachable
++
++        def initialize(env:, type:, unreachable:)
++          @env = env
++          @type = type
++          @unreachable = unreachable
++        end
++
+         def update_env
+           env = yield()
+           Result.new(type: type, env: env, unreachable: unreachable)
+diff --git a/lib/steep/type_inference/method_call.rb b/lib/steep/type_inference/method_call.rb
+index bf66843..df140ef 100644
+--- a/lib/steep/type_inference/method_call.rb
++++ b/lib/steep/type_inference/method_call.rb
+@@ -25,7 +25,7 @@ module Steep
+         end
+       end
+ 
+-      MethodContext = _ = Struct.new(:method_name, keyword_init: true) do
++      MethodContext = Struct.new(:method_name, keyword_init: true) do
+         # @implements MethodContext
+ 
+         def to_s
+@@ -33,7 +33,7 @@ module Steep
+         end
+       end
+ 
+-      ModuleContext = _ = Struct.new(:type_name, keyword_init: true) do
++      ModuleContext = Struct.new(:type_name, keyword_init: true) do
+         # @implements ModuleContext
+ 
+         def to_s
+@@ -41,7 +41,7 @@ module Steep
+         end
+       end
+ 
+-      TopLevelContext = _ = Class.new() do
++      TopLevelContext = Class.new() do
+         # @implements TopLevelContext
+ 
+         def to_s
+@@ -59,7 +59,7 @@ module Steep
+         end
+       end
+ 
+-      UnknownContext = _ = Class.new() do
++      UnknownContext = Class.new() do
+         # @implements UnknownContext
+ 
+         def to_s
+diff --git a/lib/steep/type_inference/type_env.rb b/lib/steep/type_inference/type_env.rb
+index 15e3414..8543a6f 100644
+--- a/lib/steep/type_inference/type_env.rb
++++ b/lib/steep/type_inference/type_env.rb
+@@ -222,6 +222,10 @@ module Steep
+       end
+ 
+       def join(*envs)
++        join_all(envs)
++      end
++
++      def join_all(envs)
+         # @type var all_lvar_types: Hash[Symbol, Array[AST::Types::t]]
+         all_lvar_types = envs.each_with_object({}) do |env, hash| #$ Hash[Symbol, Array[AST::Types::t]]
+           env.local_variable_types.each_key do |name|
+diff --git a/lib/steep/typing.rb b/lib/steep/typing.rb
+index 2ea87cf..4bd71ea 100644
+--- a/lib/steep/typing.rb
++++ b/lib/steep/typing.rb
+@@ -174,9 +174,9 @@ module Steep
+       @should_update = false
+ 
+       @errors = []
+-      (@typing = {}).compare_by_identity
++      @typing = IdentityMap.new
+       @root_context = root_context
+-      (@method_calls = {}).compare_by_identity
++      @method_calls = IdentityMap.new
+ 
+       @cursor_context = CursorContext.new(cursor)
+       if root_context
+@@ -294,7 +294,7 @@ module Steep
+     end
+ 
+     def each_typing(&block)
+-      typing.each(&block)
++      typing.each {|node, type| yield node, type }
+     end
+ 
+     def save!
+@@ -305,7 +305,7 @@ module Steep
+         parent.add_typing(node, type, nil)
+       end
+ 
+-      parent.method_calls.merge!(method_calls)
++      method_calls.each {|node, call| parent.method_calls[node] = call }
+ 
+       errors.each do |error|
+         parent.add_error error

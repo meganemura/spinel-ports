@@ -1,0 +1,82 @@
+# Builds the Steep port with the patched Spinel and checks that the binary
+# reports what Steep reports. A cold run takes about 30 minutes, so it runs
+# every night and on demand, not on every push.
+name: steep
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: steep
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  WORK: ${{ github.workspace }}/work
+  LANG: C.UTF-8
+  BUNDLE_GEMFILE: ${{ github.workspace }}/steep/Gemfile
+  CCACHE_DIR: ${{ github.workspace }}/work/ccache
+  SPINEL_CACHE_DIR: ${{ github.workspace }}/work/spinel-cache
+
+jobs:
+  steep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: soutaro/steep
+          ref: v2.1.0
+          path: work/steep-src
+
+      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - run: sudo apt-get install -y ccache
+
+      # The compiled units of each rung. A key per run, restored from the
+      # newest one, so a run after a small change compiles only what changed.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            work/ccache
+            work/spinel-cache
+          key: steep-units-${{ github.run_id }}
+          restore-keys: steep-units-
+
+      - name: Build Spinel
+        run: spinel/build.sh "$WORK/spinel"
+
+      - name: Unpack and patch the gems
+        run: steep/bin/setup "$WORK"
+
+      - name: Rung 8, Steep's smoke tests
+        run: |
+          ruby steep/rungs/expect.rb "$WORK"/steep-src/smoke/*/ > "$WORK/expect8.txt"
+          steep/bin/build 8 "$WORK"
+          EXPECT="$WORK/expect8.txt" RUBYOPT=-rbundler/setup \
+            steep/bin/check 8 "$WORK" "$WORK/gems/rbs-4.2.0" "$WORK"/steep-src/smoke/*/
+
+      - name: Plan and expectations of Steep's own app target
+        working-directory: work/steep-src
+        run: |
+          bundle exec rbs --collection rbs_collection.steep.yaml collection install --frozen
+          bundle exec ruby "$GITHUB_WORKSPACE/steep/rungs/plan9.rb" . app > "$WORK/app.plan"
+          bundle exec steep check --group=app --severity-level=hint \
+            --save-expectations="$WORK/app_expectations.yml" || true
+          ruby "$GITHUB_WORKSPACE/steep/rungs/expect9.rb" "$WORK/app_expectations.yml" > "$WORK/expect9.txt"
+          wc -l "$WORK/expect9.txt"
+
+      - name: Rung 9, Steep checks itself
+        run: |
+          steep/bin/build 9 "$WORK"
+          EXPECT="$WORK/expect9.txt" RUBYOPT=-rbundler/setup \
+            steep/bin/check 9 "$WORK" "$WORK/app.plan"

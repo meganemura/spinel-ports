@@ -1,0 +1,7 @@
+# The CRuby side of the Steep port: the released Steep and rbs that the
+# Spinel build is compared with, and the plan and expectations rung 9 reads.
+source "https://rubygems.org"
+
+gem "steep", "2.1.0"
+gem "rbs", "4.2.0"
+gem "prism", "2.1.0"

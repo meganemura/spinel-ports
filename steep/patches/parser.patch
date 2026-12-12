@@ -1,0 +1,436 @@
+diff --git a/lib/parser.rb b/lib/parser.rb
+index d8969e2..cbc33d7 100644
+--- a/lib/parser.rb
++++ b/lib/parser.rb
+@@ -11,7 +11,14 @@ end
+ require 'set'
+ require 'racc/parser'
+ 
+-require 'ast'
++# Spinel: the parser gem is only the tree and the builder behind prism's
++# translation, so the lexer, the processors and the rewriters stay out.
++if RUBY_ENGINE == 'spinel'
++  require 'ast/node'
++  require 'ast/sexp'
++else
++  require 'ast'
++end
+ 
+ ##
+ # @api public
+@@ -23,7 +30,7 @@ module Parser
+ 
+   module AST
+     require_relative 'parser/ast/node'
+-    require_relative 'parser/ast/processor'
++    require_relative 'parser/ast/processor' unless RUBY_ENGINE == 'spinel'
+     require_relative 'parser/meta'
+   end
+ 
+@@ -32,12 +39,12 @@ module Parser
+     require_relative 'parser/source/range'
+ 
+     require_relative 'parser/source/comment'
+-    require_relative 'parser/source/comment/associator'
++    require_relative 'parser/source/comment/associator' unless RUBY_ENGINE == 'spinel'
+ 
+-    require_relative 'parser/source/rewriter'
+-    require_relative 'parser/source/rewriter/action'
+-    require_relative 'parser/source/tree_rewriter'
+-    require_relative 'parser/source/tree_rewriter/action'
++    require_relative 'parser/source/rewriter' unless RUBY_ENGINE == 'spinel'
++    require_relative 'parser/source/rewriter/action' unless RUBY_ENGINE == 'spinel'
++    require_relative 'parser/source/tree_rewriter' unless RUBY_ENGINE == 'spinel'
++    require_relative 'parser/source/tree_rewriter/action' unless RUBY_ENGINE == 'spinel'
+ 
+     require_relative 'parser/source/map'
+     require_relative 'parser/source/map/operator'
+@@ -65,14 +72,29 @@ module Parser
+ 
+   require_relative 'parser/static_environment'
+ 
+-  if RUBY_ENGINE == 'truffleruby'
+-    require_relative 'parser/lexer-F0'
++  if RUBY_ENGINE == 'spinel'
++    # prism lexes: Base only makes a lexer and resets it.
++    class Lexer
++      attr_accessor :diagnostics, :static_env, :context, :source_buffer
++
++      def initialize(version)
++        @version = version
++      end
++
++      def reset(reset_state = true)
++        nil
++      end
++    end
+   else
+-    require_relative 'parser/lexer-F1'
++    if RUBY_ENGINE == 'truffleruby'
++      require_relative 'parser/lexer-F0'
++    else
++      require_relative 'parser/lexer-F1'
++    end
++    require_relative 'parser/lexer-strings'
++    require_relative 'parser/lexer/literal'
++    require_relative 'parser/lexer/stack_state'
+   end
+-  require_relative 'parser/lexer-strings'
+-  require_relative 'parser/lexer/literal'
+-  require_relative 'parser/lexer/stack_state'
+   require_relative 'parser/lexer/dedenter'
+ 
+   module Builders
+@@ -86,6 +108,8 @@ module Parser
+ 
+   require_relative 'parser/base'
+ 
+-  require_relative 'parser/rewriter'
+-  require_relative 'parser/tree_rewriter'
++  unless RUBY_ENGINE == 'spinel'
++    require_relative 'parser/rewriter'
++    require_relative 'parser/tree_rewriter'
++  end
+ end
+diff --git a/lib/parser/ast/processor.rb b/lib/parser/ast/processor.rb
+index 9636c43..d8150a8 100644
+--- a/lib/parser/ast/processor.rb
++++ b/lib/parser/ast/processor.rb
+@@ -43,7 +43,7 @@ module Parser
+       alias on_nth_ref  process_variable_node
+ 
+       def on_vasgn(node)
+-        name, value_node = *node
++        name, value_node = node.to_a
+ 
+         if !value_node.nil?
+           node.updated(nil, [
+@@ -68,7 +68,7 @@ module Parser
+       alias on_or_asgn  process_regular_node
+ 
+       def on_op_asgn(node)
+-        var_node, method_name, value_node = *node
++        var_node, method_name, value_node = node.to_a
+ 
+         node.updated(nil, [
+           process(var_node), method_name, process(value_node)
+@@ -79,7 +79,7 @@ module Parser
+       alias on_masgn    process_regular_node
+ 
+       def on_const(node)
+-        scope_node, name = *node
++        scope_node, name = node.to_a
+ 
+         node.updated(nil, [
+           process(scope_node), name
+@@ -87,7 +87,7 @@ module Parser
+       end
+ 
+       def on_casgn(node)
+-        scope_node, name, value_node = *node
++        scope_node, name, value_node = node.to_a
+ 
+         if !value_node.nil?
+           node.updated(nil, [
+@@ -103,7 +103,7 @@ module Parser
+       alias on_args     process_regular_node
+ 
+       def on_argument(node)
+-        arg_name, value_node = *node
++        arg_name, value_node = node.to_a
+ 
+         if !value_node.nil?
+           node.updated(nil, [
+@@ -158,7 +158,7 @@ module Parser
+       alias on_sclass         process_regular_node
+ 
+       def on_def(node)
+-        name, args_node, body_node = *node
++        name, args_node, body_node = node.to_a
+ 
+         node.updated(nil, [
+           name,
+@@ -167,7 +167,7 @@ module Parser
+       end
+ 
+       def on_defs(node)
+-        definee_node, name, args_node, body_node = *node
++        definee_node, name, args_node, body_node = node.to_a
+ 
+         node.updated(nil, [
+           process(definee_node), name,
+@@ -179,12 +179,10 @@ module Parser
+       alias on_alias    process_regular_node
+ 
+       def on_send(node)
+-        receiver_node, method_name, *arg_nodes = *node
++        receiver_node, method_name, *arg_nodes = node.to_a
+ 
+         receiver_node = process(receiver_node) if receiver_node
+-        node.updated(nil, [
+-          receiver_node, method_name, *process_all(arg_nodes)
+-        ])
++        node.updated(nil, [receiver_node, method_name] + process_all(arg_nodes))
+       end
+ 
+       alias on_csend on_send
+@@ -196,7 +194,7 @@ module Parser
+       alias on_lambda   process_regular_node
+ 
+       def on_numblock(node)
+-        method_call, max_numparam, body = *node
++        method_call, max_numparam, body = node.to_a
+ 
+         node.updated(nil, [
+           process(method_call), max_numparam, process(body)
+diff --git a/lib/parser/builders/default.rb b/lib/parser/builders/default.rb
+index 2609765..f91b62b 100644
+--- a/lib/parser/builders/default.rb
++++ b/lib/parser/builders/default.rb
+@@ -292,7 +292,7 @@ module Parser
+     private :numeric
+ 
+     def unary_num(unary_t, numeric)
+-      value, = *numeric
++      value = numeric.children[0] # Spinel: `value, = *numeric` gave a wrong value here
+       operator_loc = loc(unary_t)
+ 
+       case value(unary_t)
+@@ -646,7 +646,7 @@ module Parser
+         end
+ 
+       when :ident
+-        name, = *node
++        name, = node.to_a
+ 
+         if %w[? !].any? { |c| name.to_s.end_with?(c) }
+           diagnostic :error, :invalid_id_to_get,
+@@ -728,7 +728,7 @@ module Parser
+         node.updated(:casgn)
+ 
+       when :ident
+-        name, = *node
++        name, = node.to_a
+ 
+         var_name = node.children[0].to_s
+         name_loc = node.loc.expression
+@@ -741,7 +741,7 @@ module Parser
+         node.updated(:lvasgn)
+ 
+       when :match_var
+-        name, = *node
++        name, = node.to_a
+ 
+         var_name = node.children[0].to_s
+         name_loc = node.loc.expression
+@@ -1747,7 +1747,13 @@ module Parser
+       end
+     end
+ 
+-    def check_duplicate_args(args, map={})
++    # Spinel: the default `map={}` made the map two types, and the C did not
++    # compile; the map is passed always.
++    def check_duplicate_args(args)
++      check_duplicate_args_in(args, {})
++    end
++
++    def check_duplicate_args_in(args, map)
+       args.each do |this_arg|
+         case this_arg.type
+         when :arg, :optarg, :restarg, :blockarg,
+@@ -1763,16 +1769,16 @@ module Parser
+             check_duplicate_arg(this_arg, map)
+           else
+             # s(:procarg0, s(:arg, :a), ...)
+-            check_duplicate_args(this_arg.children, map)
++            check_duplicate_args_in(this_arg.children, map)
+           end
+ 
+         when :mlhs
+-          check_duplicate_args(this_arg.children, map)
++          check_duplicate_args_in(this_arg.children, map)
+         end
+       end
+     end
+ 
+-    def check_duplicate_arg(this_arg, map={})
++    def check_duplicate_arg(this_arg, map)
+       this_name, = *this_arg
+ 
+       that_arg   = map[this_name]
+@@ -2238,20 +2244,21 @@ module Parser
+     # honoring the fact that MRI expands interpolations like #{""}
+     # at parse time.
+     def static_string(nodes)
+-      nodes.map do |node|
++      # Spinel refuses `return` inside the map block: a plain loop.
++      parts = []
++      nodes.each do |node|
+         case node.type
+         when :str
+-          node.children[0]
++          parts << node.children[0]
+         when :begin
+-          if (string = static_string(node.children))
+-            string
+-          else
+-            return nil
+-          end
++          string = static_string(node.children)
++          return nil unless string
++          parts << string
+         else
+           return nil
+         end
+-      end.join
++      end
++      parts.join
+     end
+ 
+     def static_regexp(parts, options)
+diff --git a/lib/parser/source/buffer.rb b/lib/parser/source/buffer.rb
+index ea9c7cf..c75e671 100644
+--- a/lib/parser/source/buffer.rb
++++ b/lib/parser/source/buffer.rb
+@@ -189,7 +189,8 @@ module Parser
+ 
+         @source = input.gsub("\r\n".freeze, "\n".freeze).freeze
+ 
+-        if !@source.ascii_only? &&
++        # Spinel has no UTF-32LE: slice reads @source by characters instead.
++        if RUBY_ENGINE != "spinel" && !@source.ascii_only? &&
+            @source.encoding != Encoding::UTF_32LE &&
+            @source.encoding != Encoding::BINARY
+           @slice_source = @source.encode(Encoding::UTF_32LE)
+@@ -349,19 +350,13 @@ module Parser
+         end
+       end
+ 
+-      if Array.method_defined?(:bsearch_index) # RUBY_VERSION >= 2.3
+-        def bsearch(line_begins, position)
+-          line_begins.bsearch_index do |line_begin|
+-            position < line_begin
+-          end || line_begins.size - 1 # || only for out of bound values
+-        end
+-      else
+-        def bsearch(line_begins, position)
+-          @line_range ||= 0...line_begins.size
+-          @line_range.bsearch do |i|
+-            position < line_begins[i]
+-          end || line_begins.size - 1 # || only for out of bound values
++      # Spinel: one def, with no definition decided at run time, and the
++      # `|| size - 1` written out so the index stays an Integer.
++      def bsearch(line_begins, position)
++        index = line_begins.bsearch_index do |line_begin|
++          position < line_begin
+         end
++        index.nil? ? line_begins.size - 1 : index
+       end
+     end
+ 
+diff --git a/lib/parser/source/map.rb b/lib/parser/source/map.rb
+index 456e11f..ca4fe1b 100644
+--- a/lib/parser/source/map.rb
++++ b/lib/parser/source/map.rb
+@@ -130,7 +130,10 @@ module Parser
+       # @api private
+       #
+       def with_expression(expression_l)
+-        with { |map| map.update_expression(expression_l) }
++        # Spinel: the block through `with` did not compile for the subclasses.
++        copy = dup
++        copy.update_expression(expression_l)
++        copy
+       end
+ 
+       ##
+@@ -173,8 +176,11 @@ module Parser
+ 
+       protected
+ 
+-      def with(&block)
+-        dup.tap(&block)
++      # Spinel: a subclass instance through dup.tap did not compile.
++      def with
++        copy = dup
++        yield copy
++        copy
+       end
+ 
+       def update_expression(expression_l)
+diff --git a/lib/parser/source/map/constant.rb b/lib/parser/source/map/constant.rb
+index d22b345..0a3ce98 100644
+--- a/lib/parser/source/map/constant.rb
++++ b/lib/parser/source/map/constant.rb
+@@ -18,7 +18,9 @@ module Parser
+       # @api private
+       #
+       def with_operator(operator_l)
+-        with { |map| map.update_operator(operator_l) }
++        copy = dup # Spinel: see Map#with_expression
++        copy.update_operator(operator_l)
++        copy
+       end
+ 
+       protected
+diff --git a/lib/parser/source/map/index.rb b/lib/parser/source/map/index.rb
+index 62cf9b0..2069ab0 100644
+--- a/lib/parser/source/map/index.rb
++++ b/lib/parser/source/map/index.rb
+@@ -19,7 +19,9 @@ module Parser
+       # @api private
+       #
+       def with_operator(operator_l)
+-        with { |map| map.update_operator(operator_l) }
++        copy = dup # Spinel: see Map#with_expression
++        copy.update_operator(operator_l)
++        copy
+       end
+ 
+       protected
+diff --git a/lib/parser/source/map/send.rb b/lib/parser/source/map/send.rb
+index 659d6d4..6f45f3b 100644
+--- a/lib/parser/source/map/send.rb
++++ b/lib/parser/source/map/send.rb
+@@ -22,7 +22,9 @@ module Parser
+       # @api private
+       #
+       def with_operator(operator_l)
+-        with { |map| map.update_operator(operator_l) }
++        copy = dup # Spinel: see Map#with_expression
++        copy.update_operator(operator_l)
++        copy
+       end
+ 
+       protected
+diff --git a/lib/parser/source/map/variable.rb b/lib/parser/source/map/variable.rb
+index 479f704..1c29a60 100644
+--- a/lib/parser/source/map/variable.rb
++++ b/lib/parser/source/map/variable.rb
+@@ -17,7 +17,9 @@ module Parser
+       # @api private
+       #
+       def with_operator(operator_l)
+-        with { |map| map.update_operator(operator_l) }
++        copy = dup # Spinel: see Map#with_expression
++        copy.update_operator(operator_l)
++        copy
+       end
+ 
+       protected
+diff --git a/lib/parser/source/range.rb b/lib/parser/source/range.rb
+index 60264b1..f7d99f1 100644
+--- a/lib/parser/source/range.rb
++++ b/lib/parser/source/range.rb
+@@ -145,7 +145,10 @@ module Parser
+       ##
+       # @return [Array<Integer>] a set of character indexes contained in this range.
+       #
+-      def to_a
++      # Spinel experiment: Spinel reads a to_a on a class named Range as a
++      # redefinition of the core Range#to_a and refuses every splat of an
++      # untyped value. Nothing on the check path calls this one.
++      def char_indexes
+         (@begin_pos...@end_pos).to_a
+       end
+ 

@@ -1,0 +1,37 @@
+From 86a78fa0b26cacaac020e52ac200ad795a9447e8 Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 21:00:03 +0000
+Subject: [PATCH 2/3] pathname: read takes length, offset and encoding:
+
+---
+ packages/pathname/pathname.rb | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/packages/pathname/pathname.rb b/packages/pathname/pathname.rb
+index 45c42034..21079daa 100644
+--- a/packages/pathname/pathname.rb
++++ b/packages/pathname/pathname.rb
+@@ -440,8 +440,18 @@ class Pathname
+ 
+   # ---- reading and writing ----
+ 
+-  def read
+-    File.read(@path)
++  # encoding: is what CRuby callers pass most (rbs reads signatures with it).
++  # Spinel strings are UTF-8 or binary, and File.read takes the encoding only
++  # as a literal, so the two are chosen here.
++  def read(length = nil, offset = nil, encoding: nil)
++    binary = encoding && (encoding.to_s == "BINARY" || encoding.to_s == "ASCII-8BIT")
++    if length
++      binary ? File.binread(@path, length, offset || 0) : File.read(@path, length, offset || 0)
++    elsif binary
++      File.binread(@path)
++    else
++      File.read(@path)
++    end
+   end
+ 
+   def binread
+-- 
+2.43.0
+

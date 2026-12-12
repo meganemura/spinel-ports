@@ -1,0 +1,362 @@
+diff --git a/lib/prism.rb b/lib/prism.rb
+index e2918f5..b3650a8 100644
+--- a/lib/prism.rb
++++ b/lib/prism.rb
+@@ -14,23 +14,6 @@ module Prism
+   # our require speed faster since consuming libraries are unlikely to use all
+   # of these features.
+ 
+-  autoload :BasicVisitor, "prism/visitor"
+-  autoload :Compiler, "prism/compiler"
+-  autoload :DesugarCompiler, "prism/desugar_compiler"
+-  autoload :Dispatcher, "prism/dispatcher"
+-  autoload :DotVisitor, "prism/dot_visitor"
+-  autoload :DSL, "prism/dsl"
+-  autoload :InspectVisitor, "prism/inspect_visitor"
+-  autoload :LexCompat, "prism/lex_compat"
+-  autoload :MutationCompiler, "prism/mutation_compiler"
+-  autoload :NodeFind, "prism/node_find"
+-  autoload :Pattern, "prism/pattern"
+-  autoload :Reflection, "prism/reflection"
+-  autoload :Relocation, "prism/relocation"
+-  autoload :Serialize, "prism/serialize"
+-  autoload :StringQuery, "prism/string_query"
+-  autoload :Translation, "prism/translation"
+-  autoload :Visitor, "prism/visitor"
+ 
+   # Some of these constants are not meant to be exposed, so marking them as
+   # private here.
+@@ -122,17 +105,20 @@ module Prism
+   #    def self.parse_file_failure?: (path filepath,                     ?attach_comments: bool, ?command_line: String, ?encoding: Encoding | false, ?freeze: bool, ?frozen_string_literal: bool, ?line: Integer, ?main_script: bool, ?partial_script: bool, ?raise_error: Symbol | true, ?scopes: Array[Array[Symbol]], ?version: String) -> bool
+ end
+ 
+-require_relative "prism/polyfill/byteindex"
+-require_relative "prism/polyfill/warn"
++require_relative "prism/polyfill/byteindex" unless RUBY_ENGINE == "spinel" # Spinel: no reopening through a receiver
++require_relative "prism/polyfill/warn" unless RUBY_ENGINE == "spinel" # Spinel: no reopening through a receiver
+ require_relative "prism/node"
+ require_relative "prism/node_ext"
++require_relative "prism/visitor" # parse_result/newlines subclasses Visitor (it was autoloaded)
+ require_relative "prism/parse_result"
+ 
+ # This is a Ruby implementation of the prism parser. If we're running on CRuby
+ # and we haven't explicitly set the PRISM_FFI_BACKEND environment variable, then
+ # it's going to require the built library. Otherwise, it's going to require a
+ # module that uses FFI to call into the library.
+-if RUBY_ENGINE == "ruby" and !ENV["PRISM_FFI_BACKEND"]
++if RUBY_ENGINE == "spinel"
++  require_relative "prism/spinel"
++elsif RUBY_ENGINE == "ruby" and !ENV["PRISM_FFI_BACKEND"]
+   # The C extension is the default backend on CRuby.
+   Prism::BACKEND = :CEXT
+ 
+@@ -166,3 +152,7 @@ else
+ 
+   require_relative "prism/ffi"
+ end
++
++require "prism/visitor"
++require "prism/compiler"
++require "prism/translation"
+diff --git a/lib/prism/parse_result.rb b/lib/prism/parse_result.rb
+index 5509b2d..f6a0bee 100644
+--- a/lib/prism/parse_result.rb
++++ b/lib/prism/parse_result.rb
+@@ -1012,8 +1012,6 @@ module Prism
+ 
+   # This is a result specific to the `parse` and `parse_file` methods.
+   class ParseResult < Result
+-    autoload :Errors, "prism/parse_result/errors"
+-    autoload :Newlines, "prism/parse_result/newlines"
+ 
+     private_constant :Errors
+     private_constant :Newlines
+@@ -1234,3 +1232,6 @@ module Prism
+     Scope.new(locals, forwarding)
+   end
+ end
++
++require "prism/parse_result/errors"
++require "prism/parse_result/newlines"
+diff --git a/lib/prism/serialize.rb b/lib/prism/serialize.rb
+index f0c23ba..9777992 100644
+--- a/lib/prism/serialize.rb
++++ b/lib/prism/serialize.rb
+@@ -13,7 +13,7 @@ if you are looking to modify the template
+ # rbs_inline: enabled
+ 
+ require "stringio"
+-require_relative "polyfill/unpack1"
++require_relative "polyfill/unpack1" unless RUBY_ENGINE == "spinel" # Spinel: no reopening through a receiver
+ 
+ module Prism
+   # A module responsible for deserializing parse results.
+diff --git a/lib/prism/spinel.rb b/lib/prism/spinel.rb
+new file mode 100644
+index 0000000..8b08bfd
+--- /dev/null
++++ b/lib/prism/spinel.rb
+@@ -0,0 +1,104 @@
++# frozen_string_literal: true
++
++# The backend of prism for a Spinel program. CRuby loads the C extension and
++# other engines load ffi.rb; Spinel links the C library (libprism_spinel.a
++# beside this file, src/*.c of this gem and a small glue) through its own FFI,
++# and reads the serialized result with Prism::Serialize, as ffi.rb does.
++require_relative "serialize"
++
++module Prism
++  BACKEND = :FFI
++  VERSION = "2.1.0"
++
++  module SpinelNative
++    ffi_lib File.expand_path("libprism_spinel.a", __dir__)
++    ffi_source <<~C
++      int spinel_prism_result_length(void);
++      const char *spinel_prism_result_bytes(void);
++      const char *spinel_prism_take(void) {
++        sp_ffi_bin_len = spinel_prism_result_length();
++        return spinel_prism_result_bytes();
++      }
++    C
++    ffi_func :spinel_prism_parse, [:binstr, :int, :binstr], :int
++    ffi_func :spinel_prism_parse_lex, [:binstr, :int, :binstr], :int
++    ffi_func :spinel_prism_parse_comments, [:binstr, :int, :binstr], :int
++    ffi_func :spinel_prism_take, [], :binstr
++  end
++
++  class << self
++    def parse(code, **options)
++      SpinelNative.spinel_prism_parse(code, code.bytesize, spinel_options(options))
++      Serialize.load_parse(code, SpinelNative.spinel_prism_take, options.fetch(:freeze, false))
++    end
++
++    def parse_lex(code, **options)
++      SpinelNative.spinel_prism_parse_lex(code, code.bytesize, spinel_options(options))
++      Serialize.load_parse_lex(code, SpinelNative.spinel_prism_take, options.fetch(:freeze, false))
++    end
++
++    def parse_comments(code, **options)
++      SpinelNative.spinel_prism_parse_comments(code, code.bytesize, spinel_options(options))
++      Serialize.load_parse_comments(code, SpinelNative.spinel_prism_take, options.fetch(:freeze, false))
++    end
++
++    private
++
++    # The options in the layout pm_options_read expects, as ffi.rb's
++    # dump_options writes them with pack (little-endian on the hosts here).
++    def spinel_options(options)
++      bytes = [] #: Array[Integer]
++      filepath = options[:filepath]
++      if filepath
++        spinel_u32(bytes, filepath.bytesize)
++        filepath.each_byte { |b| bytes << b }
++      else
++        spinel_u32(bytes, 0)
++      end
++      spinel_u32(bytes, options.fetch(:line, 1))
++      encoding = options[:encoding]
++      if encoding
++        name = encoding.is_a?(Encoding) ? encoding.name : encoding.to_s
++        spinel_u32(bytes, name.bytesize)
++        name.each_byte { |b| bytes << b }
++      else
++        spinel_u32(bytes, 0)
++      end
++      bytes << (options.fetch(:frozen_string_literal, false) ? 1 : 0)
++      bytes << 0 # command_line
++      bytes << spinel_version(options[:version])
++      bytes << (options[:encoding] == false ? 1 : 0)
++      bytes << (options.fetch(:main_script, false) ? 1 : 0)
++      bytes << (options.fetch(:partial_script, false) ? 1 : 0)
++      bytes << (options.fetch(:freeze, false) ? 1 : 0)
++      bytes << (options.fetch(:attach_comments, false) ? 1 : 0)
++      scopes = options[:scopes] || []
++      spinel_u32(bytes, scopes.length)
++      scopes.each do |scope|
++        spinel_u32(bytes, scope.length)
++        bytes << 0
++        scope.each do |local|
++          name = local.to_s
++          spinel_u32(bytes, name.bytesize)
++          name.each_byte { |b| bytes << b }
++        end
++      end
++      bytes.pack("C*")
++    end
++
++    def spinel_u32(bytes, n)
++      bytes << (n & 0xff) << ((n >> 8) & 0xff) << ((n >> 16) & 0xff) << ((n >> 24) & 0xff)
++    end
++
++    def spinel_version(version)
++      case version
++      when nil, "latest", "nearest" then 0
++      when /\A3\.3/ then 1
++      when /\A3\.4/ then 2
++      when /\A3\.5/, /\A4\.0/ then 3
++      when /\A4\.1/ then 4
++      else 0
++      end
++    end
++  end
++end
+diff --git a/lib/prism/translation.rb b/lib/prism/translation.rb
+index 5a086a7..ed6df90 100644
+--- a/lib/prism/translation.rb
++++ b/lib/prism/translation.rb
+@@ -7,14 +7,8 @@ module Prism
+   # This module is responsible for converting the prism syntax tree into other
+   # syntax trees.
+   module Translation # steep:ignore
+-    autoload :Parser, "prism/translation/parser"
+-    autoload :ParserCurrent, "prism/translation/parser_current"
+-    autoload :Parser33, "prism/translation/parser_versions"
+-    autoload :Parser34, "prism/translation/parser_versions"
+-    autoload :Parser35, "prism/translation/parser_versions"
+-    autoload :Parser40, "prism/translation/parser_versions"
+-    autoload :Parser41, "prism/translation/parser_versions"
+-    autoload :Ripper, "prism/translation/ripper"
+-    autoload :RubyParser, "prism/translation/ruby_parser"
+   end
+ end
++
++require "prism/translation/parser"
++require "prism/translation/parser_versions"
+diff --git a/lib/prism/translation/parser.rb b/lib/prism/translation/parser.rb
+index 70031f1..b10bb0a 100644
+--- a/lib/prism/translation/parser.rb
++++ b/lib/prism/translation/parser.rb
+@@ -3,7 +3,7 @@
+ 
+ begin
+   required_version = ">= 3.3.7.2"
+-  gem "parser", required_version
++  gem "parser", required_version unless RUBY_ENGINE == "spinel"
+   require "parser"
+ rescue LoadError
+   warn(<<~MSG)
+@@ -101,7 +101,8 @@ module Prism
+         source = source_buffer.source
+ 
+         offset_cache = build_offset_cache(source)
+-        result = unwrap(@parser.parse(source, **prism_options), offset_cache)
++        # Spinel calls no method on a module kept in an ivar; Prism is the default.
++        result = unwrap(Prism.parse(source, **prism_options), offset_cache)
+ 
+         build_ast(result.value, offset_cache)
+       ensure
+@@ -114,7 +115,8 @@ module Prism
+         source = source_buffer.source
+ 
+         offset_cache = build_offset_cache(source)
+-        result = unwrap(@parser.parse(source, **prism_options), offset_cache)
++        # Spinel calls no method on a module kept in an ivar; Prism is the default.
++        result = unwrap(Prism.parse(source, **prism_options), offset_cache)
+ 
+         [
+           build_ast(result.value, offset_cache),
+diff --git a/lib/prism/translation/parser/compiler.rb b/lib/prism/translation/parser/compiler.rb
+index b62b1da..a6f1681 100644
+--- a/lib/prism/translation/parser/compiler.rb
++++ b/lib/prism/translation/parser/compiler.rb
+@@ -1996,12 +1996,12 @@ module Prism
+ 
+         # Constructs a new source range from the given start and end offsets.
+         def srange(location)
+-          Range.new(source_buffer, offset_cache[location.start_offset], offset_cache[location.end_offset]) if location
++          ::Parser::Source::Range.new(source_buffer, offset_cache[location.start_offset], offset_cache[location.end_offset]) if location
+         end
+ 
+         # Constructs a new source range from the given start and end offsets.
+         def srange_offsets(start_offset, end_offset)
+-          Range.new(source_buffer, offset_cache[start_offset], offset_cache[end_offset])
++          ::Parser::Source::Range.new(source_buffer, offset_cache[start_offset], offset_cache[end_offset])
+         end
+ 
+         # Constructs a new source range by finding a semicolon between the given
+@@ -2013,13 +2013,13 @@ module Prism
+         def srange_semicolon(start_offset, end_offset)
+           if (match = source_buffer.source.byteslice(start_offset...end_offset)[/\A\s*;/])
+             final_offset = start_offset + match.bytesize
+-            [";", Range.new(source_buffer, offset_cache[final_offset - 1], offset_cache[final_offset])]
++            [";", ::Parser::Source::Range.new(source_buffer, offset_cache[final_offset - 1], offset_cache[final_offset])]
+           end
+         end
+ 
+         # Transform a location into a token that the parser gem expects.
+         def token(location)
+-          [location.slice, Range.new(source_buffer, offset_cache[location.start_offset], offset_cache[location.end_offset])] if location
++          [location.slice, ::Parser::Source::Range.new(source_buffer, offset_cache[location.start_offset], offset_cache[location.end_offset])] if location
+         end
+ 
+         # Visit a block node on a call.
+@@ -2150,7 +2150,9 @@ module Prism
+             current_length = 0
+             current_line = +""
+ 
+-            escaped.filter_map.with_index do |escaped_line, index|
++            # Spinel: no filter_map.with_index chain; walk the indexes.
++            (0...escaped.size).filter_map do |index|
++              escaped_line = escaped[index]
+               unescaped_line = unescaped.fetch(index, "")
+               current_length += escaped_line.bytesize
+               current_line << unescaped_line
+@@ -2203,7 +2205,9 @@ module Prism
+             current_normalized_length = 0
+ 
+             emitted_count = 0
+-            unescaped.filter_map.with_index do |unescaped_line, index|
++            # Spinel: no filter_map.with_index chain; walk the indexes.
++            (0...unescaped.size).filter_map do |index|
++              unescaped_line = unescaped[index]
+               current_line << unescaped_line
+               current_normalized_length += normalized_lengths.fetch(index, 0)
+ 
+diff --git a/lib/prism/translation/parser/lexer.rb b/lib/prism/translation/parser/lexer.rb
+index 226128c..ff73e01 100644
+--- a/lib/prism/translation/parser/lexer.rb
++++ b/lib/prism/translation/parser/lexer.rb
+@@ -2,8 +2,8 @@
+ # :markup: markdown
+ 
+ require "strscan"
+-require_relative "../../polyfill/append_as_bytes"
+-require_relative "../../polyfill/scan_byte"
++require_relative "../../polyfill/append_as_bytes" unless RUBY_ENGINE == "spinel" # Spinel: no reopening through a receiver
++require_relative "../../polyfill/scan_byte" unless RUBY_ENGINE == "spinel" # Spinel: no reopening through a receiver
+ 
+ module Prism
+   module Translation
+@@ -492,7 +492,7 @@ module Prism
+ 
+         # Creates a new parser range, taking prisms byte offsets into account
+         def range(start_offset, end_offset)
+-          Range.new(source_buffer, offset_cache[start_offset], offset_cache[end_offset])
++          ::Parser::Source::Range.new(source_buffer, offset_cache[start_offset], offset_cache[end_offset])
+         end
+ 
+         # Parse an integer from the string representation.
+diff --git a/lib/prism/translation/ripper.rb b/lib/prism/translation/ripper.rb
+index b47df74..032ae5b 100644
+--- a/lib/prism/translation/ripper.rb
++++ b/lib/prism/translation/ripper.rb
+@@ -441,10 +441,6 @@ module Prism
+         end
+       end
+ 
+-      autoload :Filter, "prism/translation/ripper/filter"
+-      autoload :Lexer, "prism/translation/ripper/lexer"
+-      autoload :SexpBuilder, "prism/translation/ripper/sexp"
+-      autoload :SexpBuilderPP, "prism/translation/ripper/sexp"
+ 
+       # Provides optimized access to line and column information.
+       # Ripper bounds are mostly accessed in a linear fashion, so
+@@ -4276,3 +4272,7 @@ module Prism
+     end
+   end
+ end
++
++require "prism/translation/ripper/filter"
++require "prism/translation/ripper/lexer"
++require "prism/translation/ripper/sexp"

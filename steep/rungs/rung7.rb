@@ -1,0 +1,188 @@
+# Rung 7: Steep's TypeConstruction on the Ruby files of one directory,
+# with core signatures plus the directory's own .rbs files. Prints every
+# diagnostic, then the type Steep gave each node, so the CRuby and Spinel
+# runs can be compared line by line.
+require_relative "steep_prelude"
+require "rbs/constant"
+require "securerandom"
+require "parser"
+require "prism"
+require "prism/translation/parser_versions"
+require "steep/ast/annotation"
+require "steep/ast/annotation/collection"
+require "steep/ast/node/type_assertion"
+require "steep/ast/node/type_application"
+require "steep/ast/ignore"
+require "steep/range_extension"
+require "steep/diagnostic/helper"
+require "steep/diagnostic/result_printer2"
+require "steep/diagnostic/ruby"
+require "steep/diagnostic/signature"
+require "steep/module_helper"
+require "steep/annotations_helper"
+require "steep/source"
+require "steep/source/ignore_ranges"
+require "steep/annotation_parser"
+require "steep/index/source_index"
+require "steep/typing"
+require "steep/type_construction"
+require "steep/type_inference/context"
+require "steep/type_inference/send_args"
+require "steep/type_inference/block_params"
+require "steep/type_inference/method_params"
+require "steep/type_inference/constant_env"
+require "steep/type_inference/type_env"
+require "steep/type_inference/type_env_builder"
+require "steep/type_inference/logic_type_interpreter"
+require "steep/type_inference/multiple_assignment"
+require "steep/type_inference/method_call"
+require "steep/type_inference/case_when"
+
+# Arguments: the rbs gem's root, then directories. Each directory is one
+# project: core signatures, the libraries its Steepfile names, and its own
+# .rbs files, then every .rb file in it.
+rbs_root = ARGV[0]
+dirs = ARGV.drop(1)
+
+def parse_rbs(path)
+  buffer = RBS::Buffer.new(name: path, content: path.read(encoding: "UTF-8"))
+  _, ds, decls = RBS::Parser.parse_signature(buffer)
+  RBS::Source::RBS.new(buffer, ds, decls)
+end
+
+core_sources = [] #: Array[RBS::Source::RBS]
+RBS::FileFinder.each_file(Pathname.new(rbs_root + "/core"), skip_hidden: true) do |path|
+  core_sources << parse_rbs(path)
+end
+
+def loc_s(loc)
+  if loc.is_a?(RBS::Location)
+    "#{loc.start_line}:#{loc.start_column}-#{loc.end_line}:#{loc.end_column}"
+  elsif loc
+    "#{loc.line}:#{loc.column}-#{loc.last_line}:#{loc.last_column}"
+  else
+    "-"
+  end
+end
+
+def dump_types(node, typing, out, depth)
+  return unless node.is_a?(Parser::AST::Node)
+  t = typing.has_type?(node) ? typing.type_of(node: node).to_s : "-"
+  out << ("  " * depth) << "#{node.type} #{loc_s(node.location.expression)} #{t}\n"
+  node.children.each do |c|
+    dump_types(c, typing, out, depth + 1)
+  end
+end
+
+def type_check(source:, subtyping:, constant_resolver:, cursor:)
+  annotations = source.annotations(block: source.node, factory: subtyping.factory, context: nil)
+
+  case annotations.self_type
+  when Steep::AST::Types::Name::Instance
+    module_name = annotations.self_type.name
+    module_type = Steep::AST::Types::Name::Singleton.new(name: module_name)
+    instance_type = annotations.self_type
+  when Steep::AST::Types::Name::Singleton
+    module_name = annotations.self_type.name
+    module_type = annotations.self_type
+    instance_type = annotations.self_type
+  else
+    module_name = Steep::AST::Builtin::Object.module_name
+    module_type = Steep::AST::Builtin::Object.module_type
+    instance_type = Steep::AST::Builtin::Object.instance_type
+  end
+
+  definition = subtyping.factory.definition_builder.build_instance(module_name)
+
+  const_env = Steep::TypeInference::ConstantEnv.new(
+    factory: subtyping.factory,
+    context: nil,
+    resolver: constant_resolver
+  )
+  type_env = Steep::TypeInference::TypeEnv.new(const_env)
+  type_env = Steep::TypeInference::TypeEnvBuilder.new(
+    Steep::TypeInference::TypeEnvBuilder::Command::ImportConstantAnnotations.new(annotations),
+    Steep::TypeInference::TypeEnvBuilder::Command::ImportGlobalDeclarations.new(subtyping.factory),
+    Steep::TypeInference::TypeEnvBuilder::Command::ImportInstanceVariableDefinition.new(definition, subtyping.factory),
+    Steep::TypeInference::TypeEnvBuilder::Command::ImportInstanceVariableAnnotations.new(annotations),
+    Steep::TypeInference::TypeEnvBuilder::Command::ImportLocalVariableAnnotations.new(annotations)
+  ).build(type_env)
+
+  context = Steep::TypeInference::Context.new(
+    block_context: nil,
+    module_context: Steep::TypeInference::Context::ModuleContext.new(
+      instance_type: instance_type,
+      module_type: module_type,
+      implement_name: nil,
+      nesting: nil,
+      class_name: module_name,
+      instance_definition: subtyping.factory.definition_builder.build_instance(module_name),
+      module_definition: subtyping.factory.definition_builder.build_singleton(module_name)
+    ),
+    method_context: nil,
+    break_context: nil,
+    self_type: instance_type,
+    type_env: type_env,
+    call_context: Steep::TypeInference::MethodCall::TopLevelContext.new,
+    variable_context: Steep::TypeInference::Context::TypeVariableContext.empty
+  )
+
+  typing = Steep::Typing.new(source: source, root_context: context, cursor: cursor)
+
+  construction = Steep::TypeConstruction.new(
+    checker: subtyping,
+    annotations: annotations,
+    source: source,
+    context: context,
+    typing: typing
+  )
+
+  construction.synthesize(source.node) if source.node
+
+  typing
+end
+
+out = +""
+dirs.each do |dir|
+  out << "project #{File.basename(dir)}\n"
+  env = RBS::Environment.new
+  core_sources.each {|source| env.add_source(source) }
+  steepfile = File.exist?(dir + "/Steepfile") ? File.read(dir + "/Steepfile") : ""
+  steepfile.scan(/library "([a-z_]+)"/).each do |m|
+    RBS::FileFinder.each_file(Pathname.new(rbs_root + "/stdlib/" + m[0] + "/0"), skip_hidden: true) do |path|
+      env.add_source(parse_rbs(path))
+    end
+  end
+  begin
+    Dir.glob(dir + "/*.rbs").sort.each do |p|
+      env.add_source(parse_rbs(Pathname.new(p)))
+    end
+    env = env.resolve_type_names
+  rescue => ex
+    out << "env-error #{ex.class}\n"
+    next
+  end
+  builder = RBS::DefinitionBuilder.new(env: env)
+  factory = Steep::AST::Types::Factory.new(builder: builder)
+  interface_builder = Steep::Interface::Builder.new(factory, implicitly_returns_nil: true)
+  subtyping = Steep::Subtyping::Check.new(builder: interface_builder)
+  resolver = RBS::Resolver::ConstantResolver.new(builder: builder)
+
+  Dir.glob(dir + "/*.rb").sort.each do |p|
+    text = File.read(p, encoding: "UTF-8")
+    out << "file #{File.basename(p)}\n"
+    begin
+      source = Steep::Source.parse(text, path: Pathname.new(p), factory: factory)
+      typing = type_check(source: source, subtyping: subtyping, constant_resolver: resolver, cursor: nil)
+      typing.errors.each do |e|
+        out << "diag #{loc_s(e.location)} #{e.diagnostic_code} #{e.header_line}\n"
+        d = e.detail_lines
+        out << d << "\n" if d
+      end
+      dump_types(source.node, typing, out, 1) if source.node
+    rescue => ex
+      out << "error #{ex.class} #{ex.message}\n"
+    end
+  end
+end
+print out

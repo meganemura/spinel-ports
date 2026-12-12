@@ -1,0 +1,1603 @@
+diff --git a/ext/rbs_extension/ast_translation.c b/ext/rbs_extension/ast_translation.c
+index d9f4a2d..4dd2d76 100644
+--- a/ext/rbs_extension/ast_translation.c
++++ b/ext/rbs_extension/ast_translation.c
+@@ -82,7 +82,7 @@ VALUE rbs_attr_ivar_name_to_ruby(rbs_translation_context_t ctx, rbs_attr_ivar_na
+         assert(constant != NULL && "constant is NULL");
+         assert(constant->start != NULL && "constant->start is NULL");
+ 
+-        return ID2SYM(rb_intern3((const char *) constant->start, constant->length, ctx.encoding));
++        return rb_funcall(rb_enc_str_new((const char *) constant->start, constant->length, ctx.encoding), rb_intern("to_sym"), 0) /* Spinel experiment: no runtime-computed IDs */;
+     }
+     case RBS_ATTR_IVAR_NAME_TAG_UNSPECIFIED:
+         return Qnil;
+@@ -1862,7 +1862,7 @@ VALUE rbs_struct_to_ruby_value(rbs_translation_context_t ctx, rbs_node_t *instan
+         assert(constant != NULL && "constant is NULL");
+         assert(constant->start != NULL && "constant->start is NULL");
+ 
+-        return ID2SYM(rb_intern3((const char *) constant->start, constant->length, ctx.encoding));
++        return rb_funcall(rb_enc_str_new((const char *) constant->start, constant->length, ctx.encoding), rb_intern("to_sym"), 0) /* Spinel experiment: no runtime-computed IDs */;
+     }
+     }
+ 
+diff --git a/ext/rbs_extension/legacy_location.c b/ext/rbs_extension/legacy_location.c
+index ef263fb..217f6c1 100644
+--- a/ext/rbs_extension/legacy_location.c
++++ b/ext/rbs_extension/legacy_location.c
+@@ -157,6 +157,41 @@ static VALUE location_end_pos(VALUE self) {
+     return INT2FIX(loc->rg.end);
+ }
+ 
++/* Spinel experiment: the C extension layer refuses rb_sym2id (a runtime-computed ID), so a child name maps through the literal names the parser writes. */
++static ID rbs_loc_child_id(VALUE sym) {
++    if (sym == ID2SYM(rb_intern("args"))) return rb_intern("args");
++    if (sym == ID2SYM(rb_intern("colon"))) return rb_intern("colon");
++    if (sym == ID2SYM(rb_intern("default"))) return rb_intern("default");
++    if (sym == ID2SYM(rb_intern("end"))) return rb_intern("end");
++    if (sym == ID2SYM(rb_intern("eq"))) return rb_intern("eq");
++    if (sym == ID2SYM(rb_intern("ivar"))) return rb_intern("ivar");
++    if (sym == ID2SYM(rb_intern("ivar_name"))) return rb_intern("ivar_name");
++    if (sym == ID2SYM(rb_intern("keyword"))) return rb_intern("keyword");
++    if (sym == ID2SYM(rb_intern("kind"))) return rb_intern("kind");
++    if (sym == ID2SYM(rb_intern("lower_bound"))) return rb_intern("lower_bound");
++    if (sym == ID2SYM(rb_intern("lt"))) return rb_intern("lt");
++    if (sym == ID2SYM(rb_intern("name"))) return rb_intern("name");
++    if (sym == ID2SYM(rb_intern("namespace"))) return rb_intern("namespace");
++    if (sym == ID2SYM(rb_intern("new_kind"))) return rb_intern("new_kind");
++    if (sym == ID2SYM(rb_intern("new_name"))) return rb_intern("new_name");
++    if (sym == ID2SYM(rb_intern("old_kind"))) return rb_intern("old_kind");
++    if (sym == ID2SYM(rb_intern("old_name"))) return rb_intern("old_name");
++    if (sym == ID2SYM(rb_intern("overloading"))) return rb_intern("overloading");
++    if (sym == ID2SYM(rb_intern("self_types"))) return rb_intern("self_types");
++    if (sym == ID2SYM(rb_intern("star"))) return rb_intern("star");
++    if (sym == ID2SYM(rb_intern("type"))) return rb_intern("type");
++    if (sym == ID2SYM(rb_intern("type_name"))) return rb_intern("type_name");
++    if (sym == ID2SYM(rb_intern("type_params"))) return rb_intern("type_params");
++    if (sym == ID2SYM(rb_intern("unchecked"))) return rb_intern("unchecked");
++    if (sym == ID2SYM(rb_intern("upper_bound"))) return rb_intern("upper_bound");
++    if (sym == ID2SYM(rb_intern("variance"))) return rb_intern("variance");
++    if (sym == ID2SYM(rb_intern("visibility"))) return rb_intern("visibility");
++    if (sym == ID2SYM(rb_intern("value"))) return rb_intern("value");
++    if (sym == ID2SYM(rb_intern("operator"))) return rb_intern("operator");
++    rb_raise(rb_eArgError, "unknown location child");
++    return 0;
++}
++
+ static VALUE location_add_required_child(VALUE self, VALUE name, VALUE start, VALUE end) {
+     rbs_loc *loc = rbs_check_location(self);
+ 
+@@ -165,7 +200,7 @@ static VALUE location_add_required_child(VALUE self, VALUE name, VALUE start, VA
+         .end = FIX2INT(end),
+     };
+ 
+-    rbs_loc_legacy_add_required_child(loc, rb_sym2id(name), rg);
++    rbs_loc_legacy_add_required_child(loc, rbs_loc_child_id(name), rg);
+ 
+     return Qnil;
+ }
+@@ -178,7 +213,7 @@ static VALUE location_add_optional_child(VALUE self, VALUE name, VALUE start, VA
+         .end = FIX2INT(end),
+     };
+ 
+-    rbs_loc_legacy_add_optional_child(loc, rb_sym2id(name), rg);
++    rbs_loc_legacy_add_optional_child(loc, rbs_loc_child_id(name), rg);
+ 
+     return Qnil;
+ }
+@@ -186,7 +221,7 @@ static VALUE location_add_optional_child(VALUE self, VALUE name, VALUE start, VA
+ static VALUE location_add_optional_no_child(VALUE self, VALUE name) {
+     rbs_loc *loc = rbs_check_location(self);
+ 
+-    rbs_loc_legacy_add_optional_child(loc, rb_sym2id(name), RBS_LOC_NULL_RANGE);
++    rbs_loc_legacy_add_optional_child(loc, rbs_loc_child_id(name), RBS_LOC_NULL_RANGE);
+ 
+     return Qnil;
+ }
+@@ -224,7 +259,7 @@ static VALUE rbs_new_location_from_loc_range(VALUE buffer, rbs_loc_range rg) {
+ static VALUE location_aref(VALUE self, VALUE name) {
+     rbs_loc *loc = rbs_check_location(self);
+ 
+-    ID id = rb_sym2id(name);
++    ID id = rbs_loc_child_id(name);
+ 
+     if (loc->children != NULL) {
+         for (unsigned short i = 0; i < loc->children->len; i++) {
+diff --git a/ext/rbs_extension/main.c b/ext/rbs_extension/main.c
+index 2d2a40f..6356124 100644
+--- a/ext/rbs_extension/main.c
++++ b/ext/rbs_extension/main.c
+@@ -7,7 +7,7 @@
+ #include "legacy_location.h"
+ #include "rbs_string_bridging.h"
+ 
+-#include "ruby/vm.h"
++/* Spinel experiment: no ruby/vm.h; the process frees the parser memory at exit. */
+ 
+ /**
+  * Raises `RBS::ParsingError` or `RuntimeError` on `tok` with message constructed with given `fmt`.
+@@ -600,7 +600,7 @@ static VALUE rbsparser_lex(VALUE self, VALUE buffer, VALUE end_pos) {
+     rbs_token_t token = NullToken;
+     while (token.type != pEOF) {
+         token = rbs_lexer_next_token(lexer);
+-        VALUE type = ID2SYM(rb_intern(rbs_token_type_str(token.type)));
++        VALUE type = rb_funcall(rb_str_new_cstr(rbs_token_type_str(token.type)), rb_intern("to_sym"), 0); /* Spinel experiment: no runtime-computed IDs */
+         VALUE location = rbs_new_location(buffer, token.range);
+         VALUE pair = rb_ary_new3(2, type, location);
+         rb_ary_push(results, pair);
+@@ -634,7 +634,7 @@ void rbs__init_parser(void) {
+     rb_define_singleton_method(RBS_Parser, "_lex", rbsparser_lex, 2);
+ }
+ 
+-static void Deinit_rbs_extension(ruby_vm_t *_) {
++static void Deinit_rbs_extension(void *_) {
+ }
+ 
+ void Init_rbs_extension(void) {
+@@ -645,5 +645,5 @@ void Init_rbs_extension(void) {
+     rbs__init_location();
+     rbs__init_parser();
+ 
+-    ruby_vm_at_exit(Deinit_rbs_extension);
++    (void)Deinit_rbs_extension;
+ }
+diff --git a/lib/rbs/ast/ruby/comment_block.rb b/lib/rbs/ast/ruby/comment_block.rb
+index 1eaaa4a..1f70ee8 100644
+--- a/lib/rbs/ast/ruby/comment_block.rb
++++ b/lib/rbs/ast/ruby/comment_block.rb
+@@ -95,7 +95,16 @@ module RBS
+           blocks
+         end
+ 
+-        AnnotationSyntaxError = _ = Struct.new(:location, :error)
++        # A plain class in place of `Struct.new(:location, :error)`: Spinel
++        # typed the struct's error slot as an Array and refused the ParsingError.
++        class AnnotationSyntaxError
++          attr_reader :location, :error
++
++          def initialize(location, error)
++            @location = location
++            @error = error
++          end
++        end
+ 
+         def each_paragraph(variables, &block)
+           if block
+@@ -105,7 +114,9 @@ module RBS
+               yield_paragraph(0, 0, variables, &block)
+             end
+           else
+-            enum_for :each_paragraph, variables
++            paragraphs = []
++            each_paragraph(variables) {|p| paragraphs << p }
++            paragraphs.each
+           end
+         end
+ 
+diff --git a/lib/rbs/cli.rb b/lib/rbs/cli.rb
+index bf3a3c2..61cae4f 100644
+--- a/lib/rbs/cli.rb
++++ b/lib/rbs/cli.rb
+@@ -7,9 +7,6 @@ require "stringio"
+ 
+ module RBS
+   class CLI
+-    autoload :ColoredIO, 'rbs/cli/colored_io'
+-    autoload :Diff, 'rbs/cli/diff'
+-    autoload :Validate, 'rbs/cli/validate'
+ 
+     class LibraryOptions
+       attr_accessor :core_root
+@@ -1251,3 +1248,7 @@ EOB
+     end
+   end
+ end
++
++require "rbs/cli/colored_io"
++require "rbs/cli/diff"
++require "rbs/cli/validate"
+diff --git a/lib/rbs/definition_builder.rb b/lib/rbs/definition_builder.rb
+index 715b417..cd0b981 100644
+--- a/lib/rbs/definition_builder.rb
++++ b/lib/rbs/definition_builder.rb
+@@ -46,7 +46,7 @@ module RBS
+         declaration = entry.decl
+         ensure_namespace!(type_name.namespace, location: declaration.location)
+ 
+-        type_params = declaration.type_params.each.map(&:name)
++        type_params = declaration.type_params.map(&:name)
+         type_args = Types::Variable.build(type_params)
+         self_type = Types::Interface.new(name: type_name, args: type_args, location: nil)
+ 
+@@ -505,7 +505,7 @@ module RBS
+       type_params = definition.type_params_decl
+ 
+       calculator = VarianceCalculator.new(builder: self)
+-      param_names = type_params.each.map(&:name)
++      param_names = type_params.map(&:name)
+ 
+       ancestors.each_ancestor do |ancestor|
+         case ancestor
+@@ -990,7 +990,7 @@ module RBS
+     def expand_alias1(type_name)
+       type_name = env.normalize_type_name(type_name)
+       entry = env.type_alias_decls[type_name] or raise "Unknown alias name: #{type_name}"
+-      as = entry.decl.type_params.each.map { Types::Bases::Any.new(location: nil) }
++      as = entry.decl.type_params.map { Types::Bases::Any.new(location: nil) }
+       expand_alias2(type_name, as)
+     end
+ 
+@@ -999,7 +999,7 @@ module RBS
+       entry = env.type_alias_decls[type_name] or raise "Unknown alias name: #{type_name}"
+ 
+       ensure_namespace!(type_name.namespace, location: entry.decl.location)
+-      params = entry.decl.type_params.each.map(&:name)
++      params = entry.decl.type_params.map(&:name)
+ 
+       unless params.size == args.size
+         as = "[#{args.join(", ")}]" unless args.empty?
+diff --git a/lib/rbs/definition_builder/ancestor_builder.rb b/lib/rbs/definition_builder/ancestor_builder.rb
+index 7cc2c75..dd2c6fa 100644
+--- a/lib/rbs/definition_builder/ancestor_builder.rb
++++ b/lib/rbs/definition_builder/ancestor_builder.rb
+@@ -201,7 +201,7 @@ module RBS
+         as = one_instance_ancestors_cache[type_name] and return as
+ 
+         entry = env.class_decls[type_name] or raise "Unknown name for one_instance_ancestors: #{type_name}"
+-        params = entry.type_params.each.map(&:name)
++        params = entry.type_params.map(&:name)
+ 
+         case entry
+         when Environment::ClassEntry
+@@ -338,7 +338,7 @@ module RBS
+         one_interface_ancestors_cache[type_name] ||=
+           begin
+             entry = env.interface_decls[type_name] or raise "Unknown name for one_interface_ancestors: #{type_name}"
+-            params = entry.decl.type_params.each.map(&:name)
++            params = entry.decl.type_params.map(&:name)
+ 
+             OneAncestors.interface(type_name: type_name, params: params).tap do |ancestors|
+               mixin_ancestors0(entry.decl,
+@@ -496,7 +496,7 @@ module RBS
+         as = instance_ancestors_cache[type_name] and return as
+ 
+         entry = env.class_decls[type_name] or raise "Unknown name for instance_ancestors: #{type_name}"
+-        params = entry.type_params.each.map(&:name)
++        params = entry.type_params.map(&:name)
+         args = entry.type_params.map do |type_param|
+           Types::Variable.new(name: type_param.name, location: type_param.location)
+         end
+@@ -632,7 +632,7 @@ module RBS
+         as = interface_ancestors_cache[type_name] and return as
+ 
+         entry = env.interface_decls[type_name] or raise "Unknown name for interface_ancestors: #{type_name}"
+-        params = entry.decl.type_params.each.map(&:name)
++        params = entry.decl.type_params.map(&:name)
+         args = Types::Variable.build(params)
+         self_ancestor = Definition::Ancestor::Instance.new(name: type_name, args: args, source: nil)
+ 
+diff --git a/lib/rbs/definition_builder/method_builder.rb b/lib/rbs/definition_builder/method_builder.rb
+index 530a9d2..ae9af6d 100644
+--- a/lib/rbs/definition_builder/method_builder.rb
++++ b/lib/rbs/definition_builder/method_builder.rb
+@@ -4,8 +4,29 @@ module RBS
+   class DefinitionBuilder
+     class MethodBuilder
+       class Methods
+-        class Definition < Struct.new(:name, :type, :originals, :overloads, :accessibilities, keyword_init: true)
+-          # @implements Definition
++        # Spinel: a Struct.new superclass has no class object there, so the
++        # Struct is written out, with the same keyword new and value equality.
++        class Definition
++          attr_accessor :name, :type, :originals, :overloads, :accessibilities
++
++          def initialize(name: nil, type: nil, originals: nil, overloads: nil, accessibilities: nil)
++            @name = name
++            @type = type
++            @originals = originals
++            @overloads = overloads
++            @accessibilities = accessibilities
++          end
++
++          def ==(other)
++            other.is_a?(Definition) && other.name == name && other.type == type &&
++              other.originals == originals && other.overloads == overloads && other.accessibilities == accessibilities
++          end
++
++          alias eql? ==
++
++          def hash
++            [name, type, originals, overloads, accessibilities].hash
++          end
+ 
+           def original
+             originals.first
+@@ -48,7 +69,9 @@ module RBS
+ 
+         def each
+           if block_given?
+-            Sorter.new(methods).each_strongly_connected_component do |scc|
++            # Spinel: the components are taken as an array (same order), so no
++            # block is called from inside a block handed to TSort.
++            Sorter.new(methods).strongly_connected_components.each do |scc|
+               if scc.size > 1
+                 raise RecursiveAliasDefinitionError.new(type: type, defs: scc)
+               end
+@@ -198,7 +221,7 @@ module RBS
+         interface_methods[type_name] ||=
+           begin
+             entry = env.interface_decls[type_name]
+-            args = Types::Variable.build(entry.decl.type_params.each.map(&:name))
++            args = Types::Variable.build(entry.decl.type_params.map(&:name))
+             type = Types::Interface.new(name: type_name, args: args, location: nil)
+ 
+             Methods.new(type: type).tap do |methods|
+diff --git a/lib/rbs/environment/class_entry.rb b/lib/rbs/environment/class_entry.rb
+index 7376233..2747f3f 100644
+--- a/lib/rbs/environment/class_entry.rb
++++ b/lib/rbs/environment/class_entry.rb
+@@ -24,7 +24,7 @@ module RBS
+             yield decl
+           end
+         else
+-          enum_for(__method__ || raise)
++          enum_for(:each_decl)
+         end
+       end
+ 
+diff --git a/lib/rbs/environment/module_entry.rb b/lib/rbs/environment/module_entry.rb
+index 1f65cf4..1370370 100644
+--- a/lib/rbs/environment/module_entry.rb
++++ b/lib/rbs/environment/module_entry.rb
+@@ -23,7 +23,7 @@ module RBS
+             yield decl
+           end
+         else
+-          enum_for(__method__ || raise)
++          enum_for(:each_decl)
+         end
+       end
+ 
+diff --git a/lib/rbs/file_finder.rb b/lib/rbs/file_finder.rb
+index 7b8199a..349fd3c 100644
+--- a/lib/rbs/file_finder.rb
++++ b/lib/rbs/file_finder.rb
+@@ -5,7 +5,7 @@ module RBS
+     module_function
+ 
+     def self.each_file(path, immediate: nil, skip_hidden:, &block)
+-      return enum_for((__method__ or raise), path, immediate: immediate, skip_hidden: skip_hidden) unless block
++      return enum_for(:each_file, path, immediate: immediate, skip_hidden: skip_hidden) unless block
+ 
+       case
+       when path.file?
+diff --git a/lib/rbs/parser_aux.rb b/lib/rbs/parser_aux.rb
+index 0cb81f3..816fbdc 100644
+--- a/lib/rbs/parser_aux.rb
++++ b/lib/rbs/parser_aux.rb
+@@ -79,7 +79,7 @@ module RBS
+     def self.buffer(source)
+       case source
+       when String
+-        Buffer.new(content: source, name: Pathname("a.rbs"))
++        Buffer.new(content: source, name: Pathname.new("a.rbs"))
+       when Buffer
+         source
+       end
+diff --git a/lib/rbs/resolver/constant_resolver.rb b/lib/rbs/resolver/constant_resolver.rb
+index 7bd0f12..95f1384 100644
+--- a/lib/rbs/resolver/constant_resolver.rb
++++ b/lib/rbs/resolver/constant_resolver.rb
+@@ -136,8 +136,8 @@ module RBS
+       end
+ 
+       def load_child_constants(name)
+-        # @type var constants: Hash[Symbol, Constant]
+-        constants = {}
++        # @type var constants: Hash[Symbol, Constant]?
++        constants = nil
+ 
+         if table.children(name)
+           builder.ancestor_builder.instance_ancestors(name).ancestors.reverse_each do |ancestor|
+@@ -151,13 +151,13 @@ module RBS
+               case ancestor.source
+               when AST::Members::Include, :super, nil
+                 consts = table.children(ancestor.name) or raise
+-                constants.merge!(consts)
++                constants = constants ? constants.merge(consts) : consts.dup
+               end
+             end
+           end
+         end
+ 
+-        child_constants_cache[name] = constants
++        child_constants_cache[name] = constants || {}
+       end
+ 
+       def constants_from_context(context, constants:)
+diff --git a/lib/rbs/resolver/type_name_resolver.rb b/lib/rbs/resolver/type_name_resolver.rb
+index 5c796d5..b832717 100644
+--- a/lib/rbs/resolver/type_name_resolver.rb
++++ b/lib/rbs/resolver/type_name_resolver.rb
+@@ -31,7 +31,13 @@ module RBS
+ 
+       def try_cache(type_name, context)
+         inner = cache[context] ||= {}
+-        inner.fetch(type_name) { inner[type_name] = yield }
++        # key? in place of fetch with a block: Spinel refuses the block that
++        # reads `inner` from the enclosing method.
++        if inner.key?(type_name)
++          inner[type_name]
++        else
++          inner[type_name] = yield
++        end
+       end
+ 
+       def resolve(type_name, context:)
+diff --git a/lib/rbs/spinel/deserializer.rb b/lib/rbs/spinel/deserializer.rb
+new file mode 100644
+index 0000000..d224539
+--- /dev/null
++++ b/lib/rbs/spinel/deserializer.rb
+@@ -0,0 +1,160 @@
++# frozen_string_literal: true
++# wasm/deserializer.rb without its table walk, for a Spinel build;
++# deserializer_nodes.rb holds one branch per node tag instead.
++
++
++module RBS
++  module WASM
++    # Rebuilds RBS::AST objects from the binary buffer produced by
++    # `rbs_serialize_node` (src/serialize.c), driven by the generated
++    # SerializationSchema. This is the pure-Ruby counterpart of the C extension's
++    # ast_translation.c, used when the parser runs inside WebAssembly (JRuby).
++    #
++    # All locations are reconstructed through the public RBS::Location API, so the
++    # same code works whether RBS::Location is backed by the C extension (CRuby)
++    # or by a pure-Ruby implementation (JRuby).
++    class Deserializer
++      # Deserialize a buffer produced for a whole signature, returning
++      # `[directives, declarations]` to match RBS::Parser._parse_signature.
++      def self.deserialize(bytes, buffer)
++        new(bytes, buffer).read_node
++      end
++
++      # Deserialize a bare node list (rbs_serialize_node_list), e.g. the result
++      # of RBS::Parser._parse_type_params.
++      def self.deserialize_node_list(bytes, buffer)
++        new(bytes, buffer).read_node_list
++      end
++
++      # Deserialize the token stream produced by rbs_wasm_lex into the
++      # [type, location] pairs RBS::Parser._lex returns.
++      def self.deserialize_tokens(bytes, buffer)
++        new(bytes, buffer).read_tokens
++      end
++
++      def initialize(bytes, buffer)
++        @bytes = bytes
++        @buffer = buffer
++        # Symbols and rbs_string fields (comments, annotations) inherit the
++        # source encoding, matching ast_translation.c. String/Integer literal
++        # nodes are always UTF-8 (see read_node).
++        @encoding = buffer.content.encoding
++        @pos = 0
++      end
++
++      def read_node_list
++        Array.new(read_count) { read_node }
++      end
++
++      # The lex stream has no leading count: read records until the buffer is
++      # exhausted. Each is a token type name followed by its character range.
++      def read_tokens
++        tokens = [] #: Array[[ Symbol, Location ]]
++        until @pos >= @bytes.bytesize
++          type = read_string(Encoding::UTF_8).to_sym
++          start_char = read_i32
++          end_char = read_i32
++          tokens << [type, RBS::Location.new(@buffer, start_char, end_char)]
++        end
++        tokens
++      end
++
++      private
++
++      def read_hash
++        hash = {} #: Hash[untyped, untyped]
++        read_count.times do
++          key = read_node
++          hash[key] = read_node
++        end
++        hash
++      end
++
++      # A count of nested items. Each item is at least one byte, so a count that
++      # exceeds the bytes remaining signals the cursor has drifted out of sync.
++      def read_count
++        count = read_u32
++        if count > @bytes.bytesize - @pos
++          raise "Corrupt buffer: count #{count} exceeds #{@bytes.bytesize - @pos} remaining bytes at offset #{@pos}"
++        end
++        count
++      end
++
++      # The base location of a node, followed by its named child ranges.
++      def read_location(loc_children)
++        base = read_range
++        children = (loc_children || []).map { |name, required| [name, required, read_range] }
++
++        return nil unless base
++
++        location = RBS::Location.new(@buffer, base[0], base[1])
++        children.each do |name, required, range|
++          if required
++            location.add_required_child(name, range[0]...range[1]) if range
++          else
++            location.add_optional_child(name, range ? (range[0]...range[1]) : nil)
++          end
++        end
++        location
++      end
++
++      # A standalone location range field: nil or an RBS::Location without children.
++      def read_location_value
++        range = read_range
++        range && RBS::Location.new(@buffer, range[0], range[1])
++      end
++
++      def read_location_value_list
++        Array.new(read_count) { read_location_value }
++      end
++
++      def read_attr_ivar_name
++        case read_u8
++        when 0 then nil   # inferred instance variable
++        when 1 then false # no instance variable
++        else read_string(@encoding).to_sym
++        end
++      end
++
++      # Reads a presence byte and, when present, the start/end character positions.
++      def read_range
++        return nil if read_u8 == 0
++
++        start_char = read_i32
++        end_char = read_i32
++        [start_char, end_char]
++      end
++
++      def read_u8
++        byte = @bytes.getbyte(@pos) or raise "Unexpected end of buffer"
++        @pos += 1
++        byte
++      end
++
++      def read_u32
++        value = @bytes.unpack1("L<", offset: @pos) #: Integer
++        @pos += 4
++        value
++      end
++
++      def read_i32
++        value = @bytes.unpack1("l<", offset: @pos) #: Integer
++        @pos += 4
++        value
++      end
++
++      def read_string(encoding)
++        length = read_u32
++        string = @bytes.byteslice(@pos, length) or raise "Unexpected end of buffer"
++        @pos += length
++        string.force_encoding(encoding)
++      end
++
++      def read_string_src = read_string(@encoding)
++
++      def read_string_utf8 = read_string(Encoding::UTF_8)
++    end
++  end
++end
++
++require_relative "deserializer_nodes"
+diff --git a/lib/rbs/spinel/deserializer_nodes.rb b/lib/rbs/spinel/deserializer_nodes.rb
+new file mode 100644
+index 0000000..c0a29af
+--- /dev/null
++++ b/lib/rbs/spinel/deserializer_nodes.rb
+@@ -0,0 +1,476 @@
++# frozen_string_literal: true
++# Generated by gen_deserializer.rb from rbs's SerializationSchema for a
++# Spinel build. Do not edit.
++module RBS
++  module WASM
++    class Deserializer
++      ENUM_0 = [:instance, :singleton].freeze
++      ENUM_1 = [:instance, :singleton].freeze
++      ENUM_2 = [nil, :public, :private].freeze
++      ENUM_3 = [:instance, :singleton].freeze
++      ENUM_4 = [nil, :public, :private].freeze
++      ENUM_5 = [:instance, :singleton].freeze
++      ENUM_6 = [nil, :public, :private].freeze
++      ENUM_7 = [:instance, :singleton, :singleton_instance].freeze
++      ENUM_8 = [nil, :public, :private].freeze
++      ENUM_9 = [:invariant, :covariant, :contravariant].freeze
++
++      def read_node
++        tag = read_u8
++        return nil if tag == 0
++        return read_string_src.to_sym if tag == 79
++
++        case tag
++        when 1
++          location = read_location([])
++          f_string = read_string_src
++          RBS::AST::Annotation.new(location: location, string: f_string)
++        when 2
++          read_u8 != 0
++        when 3
++          location = read_location([])
++          f_string = read_string_src
++          RBS::AST::Comment.new(location: location, string: f_string)
++        when 4
++          location = read_location([[:keyword, true], [:name, true], [:end, true], [:type_params, false], [:lt, false]])
++          f_name = read_node
++          f_type_params = read_node_list
++          f_super_class = read_node
++          f_members = read_node_list
++          f_annotations = read_node_list
++          f_comment = read_node
++          RBS::AST::TypeParam.resolve_variables(f_type_params)
++          RBS::AST::Declarations::Class.new(location: location, name: f_name, type_params: f_type_params, super_class: f_super_class, members: f_members, annotations: f_annotations, comment: f_comment)
++        when 5
++          location = read_location([[:name, true], [:args, false]])
++          f_name = read_node
++          f_args = read_node_list
++          RBS::AST::Declarations::Class::Super.new(location: location, name: f_name, args: f_args)
++        when 6
++          location = read_location([[:keyword, true], [:new_name, true], [:eq, true], [:old_name, true]])
++          f_new_name = read_node
++          f_old_name = read_node
++          f_comment = read_node
++          f_annotations = read_node_list
++          RBS::AST::Declarations::ClassAlias.new(location: location, new_name: f_new_name, old_name: f_old_name, comment: f_comment, annotations: f_annotations)
++        when 7
++          location = read_location([[:name, true], [:colon, true]])
++          f_name = read_node
++          f_type = read_node
++          f_comment = read_node
++          f_annotations = read_node_list
++          RBS::AST::Declarations::Constant.new(location: location, name: f_name, type: f_type, comment: f_comment, annotations: f_annotations)
++        when 8
++          location = read_location([[:name, true], [:colon, true]])
++          f_name = read_node
++          f_type = read_node
++          f_comment = read_node
++          f_annotations = read_node_list
++          RBS::AST::Declarations::Global.new(location: location, name: f_name, type: f_type, comment: f_comment, annotations: f_annotations)
++        when 9
++          location = read_location([[:keyword, true], [:name, true], [:end, true], [:type_params, false]])
++          f_name = read_node
++          f_type_params = read_node_list
++          f_members = read_node_list
++          f_annotations = read_node_list
++          f_comment = read_node
++          RBS::AST::TypeParam.resolve_variables(f_type_params)
++          RBS::AST::Declarations::Interface.new(location: location, name: f_name, type_params: f_type_params, members: f_members, annotations: f_annotations, comment: f_comment)
++        when 10
++          location = read_location([[:keyword, true], [:name, true], [:end, true], [:type_params, false], [:colon, false], [:self_types, false]])
++          f_name = read_node
++          f_type_params = read_node_list
++          f_self_types = read_node_list
++          f_members = read_node_list
++          f_annotations = read_node_list
++          f_comment = read_node
++          RBS::AST::TypeParam.resolve_variables(f_type_params)
++          RBS::AST::Declarations::Module.new(location: location, name: f_name, type_params: f_type_params, self_types: f_self_types, members: f_members, annotations: f_annotations, comment: f_comment)
++        when 11
++          location = read_location([[:name, true], [:args, false]])
++          f_name = read_node
++          f_args = read_node_list
++          RBS::AST::Declarations::Module::Self.new(location: location, name: f_name, args: f_args)
++        when 12
++          location = read_location([[:keyword, true], [:new_name, true], [:eq, true], [:old_name, true]])
++          f_new_name = read_node
++          f_old_name = read_node
++          f_comment = read_node
++          f_annotations = read_node_list
++          RBS::AST::Declarations::ModuleAlias.new(location: location, new_name: f_new_name, old_name: f_old_name, comment: f_comment, annotations: f_annotations)
++        when 13
++          location = read_location([[:keyword, true], [:name, true], [:eq, true], [:type_params, false]])
++          f_name = read_node
++          f_type_params = read_node_list
++          f_type = read_node
++          f_annotations = read_node_list
++          f_comment = read_node
++          RBS::AST::TypeParam.resolve_variables(f_type_params)
++          RBS::AST::Declarations::TypeAlias.new(location: location, name: f_name, type_params: f_type_params, type: f_type, annotations: f_annotations, comment: f_comment)
++        when 14
++          location = read_location([[:keyword, true]])
++          f_clauses = read_node_list
++          RBS::AST::Directives::Use.new(location: location, clauses: f_clauses)
++        when 15
++          location = read_location([[:type_name, true], [:keyword, false], [:new_name, false]])
++          f_type_name = read_node
++          f_new_name = read_node
++          RBS::AST::Directives::Use::SingleClause.new(location: location, type_name: f_type_name, new_name: f_new_name)
++        when 16
++          location = read_location([[:namespace, true], [:star, true]])
++          f_namespace = read_node
++          RBS::AST::Directives::Use::WildcardClause.new(location: location, namespace: f_namespace)
++        when 17
++          read_string_utf8.to_i
++        when 18
++          location = read_location([[:keyword, true], [:new_name, true], [:old_name, true], [:new_kind, false], [:old_kind, false]])
++          f_new_name = read_node
++          f_old_name = read_node
++          f_kind = ENUM_0[read_u8]
++          f_annotations = read_node_list
++          f_comment = read_node
++          RBS::AST::Members::Alias.new(location: location, new_name: f_new_name, old_name: f_old_name, kind: f_kind, annotations: f_annotations, comment: f_comment)
++        when 19
++          location = read_location([[:keyword, true], [:name, true], [:colon, true], [:kind, false], [:ivar, false], [:ivar_name, false], [:visibility, false]])
++          f_name = read_node
++          f_type = read_node
++          f_ivar_name = read_attr_ivar_name
++          f_kind = ENUM_1[read_u8]
++          f_annotations = read_node_list
++          f_comment = read_node
++          f_visibility = ENUM_2[read_u8]
++          RBS::AST::Members::AttrAccessor.new(location: location, name: f_name, type: f_type, ivar_name: f_ivar_name, kind: f_kind, annotations: f_annotations, comment: f_comment, visibility: f_visibility)
++        when 20
++          location = read_location([[:keyword, true], [:name, true], [:colon, true], [:kind, false], [:ivar, false], [:ivar_name, false], [:visibility, false]])
++          f_name = read_node
++          f_type = read_node
++          f_ivar_name = read_attr_ivar_name
++          f_kind = ENUM_3[read_u8]
++          f_annotations = read_node_list
++          f_comment = read_node
++          f_visibility = ENUM_4[read_u8]
++          RBS::AST::Members::AttrReader.new(location: location, name: f_name, type: f_type, ivar_name: f_ivar_name, kind: f_kind, annotations: f_annotations, comment: f_comment, visibility: f_visibility)
++        when 21
++          location = read_location([[:keyword, true], [:name, true], [:colon, true], [:kind, false], [:ivar, false], [:ivar_name, false], [:visibility, false]])
++          f_name = read_node
++          f_type = read_node
++          f_ivar_name = read_attr_ivar_name
++          f_kind = ENUM_5[read_u8]
++          f_annotations = read_node_list
++          f_comment = read_node
++          f_visibility = ENUM_6[read_u8]
++          RBS::AST::Members::AttrWriter.new(location: location, name: f_name, type: f_type, ivar_name: f_ivar_name, kind: f_kind, annotations: f_annotations, comment: f_comment, visibility: f_visibility)
++        when 22
++          location = read_location([[:name, true], [:colon, true], [:kind, false]])
++          f_name = read_node
++          f_type = read_node
++          f_comment = read_node
++          RBS::AST::Members::ClassInstanceVariable.new(location: location, name: f_name, type: f_type, comment: f_comment)
++        when 23
++          location = read_location([[:name, true], [:colon, true], [:kind, false]])
++          f_name = read_node
++          f_type = read_node
++          f_comment = read_node
++          RBS::AST::Members::ClassVariable.new(location: location, name: f_name, type: f_type, comment: f_comment)
++        when 24
++          location = read_location([[:name, true], [:keyword, true], [:args, false]])
++          f_name = read_node
++          f_args = read_node_list
++          f_annotations = read_node_list
++          f_comment = read_node
++          RBS::AST::Members::Extend.new(location: location, name: f_name, args: f_args, annotations: f_annotations, comment: f_comment)
++        when 25
++          location = read_location([[:name, true], [:keyword, true], [:args, false]])
++          f_name = read_node
++          f_args = read_node_list
++          f_annotations = read_node_list
++          f_comment = read_node
++          RBS::AST::Members::Include.new(location: location, name: f_name, args: f_args, annotations: f_annotations, comment: f_comment)
++        when 26
++          location = read_location([[:name, true], [:colon, true], [:kind, false]])
++          f_name = read_node
++          f_type = read_node
++          f_comment = read_node
++          RBS::AST::Members::InstanceVariable.new(location: location, name: f_name, type: f_type, comment: f_comment)
++        when 27
++          location = read_location([[:keyword, true], [:name, true], [:kind, false], [:overloading, false], [:visibility, false]])
++          f_name = read_node
++          f_kind = ENUM_7[read_u8]
++          f_overloads = read_node_list
++          f_annotations = read_node_list
++          f_comment = read_node
++          f_overloading = (read_u8 != 0)
++          f_visibility = ENUM_8[read_u8]
++          RBS::AST::Members::MethodDefinition.new(location: location, name: f_name, kind: f_kind, overloads: f_overloads, annotations: f_annotations, comment: f_comment, overloading: f_overloading, visibility: f_visibility)
++        when 28
++          f_annotations = read_node_list
++          f_method_type = read_node
++          RBS::AST::Members::MethodDefinition::Overload.new(annotations: f_annotations, method_type: f_method_type)
++        when 29
++          location = read_location([[:name, true], [:keyword, true], [:args, false]])
++          f_name = read_node
++          f_args = read_node_list
++          f_annotations = read_node_list
++          f_comment = read_node
++          RBS::AST::Members::Prepend.new(location: location, name: f_name, args: f_args, annotations: f_annotations, comment: f_comment)
++        when 30
++          location = read_location([])
++          RBS::AST::Members::Private.new(location: location)
++        when 31
++          location = read_location([])
++          RBS::AST::Members::Public.new(location: location)
++        when 32
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_ampersand_location = read_location_value
++          f_name_location = read_location_value
++          f_colon_location = read_location_value
++          f_question_location = read_location_value
++          f_type_location = read_location_value
++          f_type = read_node
++          f_comment_location = read_location_value
++          RBS::AST::Ruby::Annotations::BlockParamTypeAnnotation.new(location: location, prefix_location: f_prefix_location, ampersand_location: f_ampersand_location, name_location: f_name_location, colon_location: f_colon_location, question_location: f_question_location, type_location: f_type_location, type: f_type, comment_location: f_comment_location)
++        when 33
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_keyword_location = read_location_value
++          f_type_name = read_node
++          f_type_name_location = read_location_value
++          RBS::AST::Ruby::Annotations::ClassAliasAnnotation.new(location: location, prefix_location: f_prefix_location, keyword_location: f_keyword_location, type_name: f_type_name, type_name_location: f_type_name_location)
++        when 34
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_annotations = read_node_list
++          f_method_type = read_node
++          RBS::AST::Ruby::Annotations::ColonMethodTypeAnnotation.new(location: location, prefix_location: f_prefix_location, annotations: f_annotations, method_type: f_method_type)
++        when 35
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_star2_location = read_location_value
++          f_name_location = read_location_value
++          f_colon_location = read_location_value
++          f_param_type = read_node
++          f_comment_location = read_location_value
++          RBS::AST::Ruby::Annotations::DoubleSplatParamTypeAnnotation.new(location: location, prefix_location: f_prefix_location, star2_location: f_star2_location, name_location: f_name_location, colon_location: f_colon_location, param_type: f_param_type, comment_location: f_comment_location)
++        when 36
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_ivar_name = read_node
++          f_ivar_name_location = read_location_value
++          f_colon_location = read_location_value
++          f_type = read_node
++          f_comment_location = read_location_value
++          RBS::AST::Ruby::Annotations::InstanceVariableAnnotation.new(location: location, prefix_location: f_prefix_location, ivar_name: f_ivar_name, ivar_name_location: f_ivar_name_location, colon_location: f_colon_location, type: f_type, comment_location: f_comment_location)
++        when 37
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_overloads = read_node_list
++          f_vertical_bar_locations = read_location_value_list
++          f_dot3_location = read_location_value
++          RBS::AST::Ruby::Annotations::MethodTypesAnnotation.new(location: location, prefix_location: f_prefix_location, overloads: f_overloads, vertical_bar_locations: f_vertical_bar_locations, dot3_location: f_dot3_location)
++        when 38
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_keyword_location = read_location_value
++          f_type_name = read_node
++          f_type_name_location = read_location_value
++          RBS::AST::Ruby::Annotations::ModuleAliasAnnotation.new(location: location, prefix_location: f_prefix_location, keyword_location: f_keyword_location, type_name: f_type_name, type_name_location: f_type_name_location)
++        when 39
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_keyword_location = read_location_value
++          f_colon_location = read_location_value
++          f_name = read_node
++          f_args = read_node_list
++          f_open_bracket_location = read_location_value
++          f_close_bracket_location = read_location_value
++          f_args_comma_locations = read_location_value_list
++          f_comment_location = read_location_value
++          RBS::AST::Ruby::Annotations::ModuleSelfAnnotation.new(location: location, prefix_location: f_prefix_location, keyword_location: f_keyword_location, colon_location: f_colon_location, name: f_name, args: f_args, open_bracket_location: f_open_bracket_location, close_bracket_location: f_close_bracket_location, args_comma_locations: f_args_comma_locations, comment_location: f_comment_location)
++        when 40
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_type = read_node
++          RBS::AST::Ruby::Annotations::NodeTypeAssertion.new(location: location, prefix_location: f_prefix_location, type: f_type)
++        when 41
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_name_location = read_location_value
++          f_colon_location = read_location_value
++          f_param_type = read_node
++          f_comment_location = read_location_value
++          RBS::AST::Ruby::Annotations::ParamTypeAnnotation.new(location: location, prefix_location: f_prefix_location, name_location: f_name_location, colon_location: f_colon_location, param_type: f_param_type, comment_location: f_comment_location)
++        when 42
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_return_location = read_location_value
++          f_colon_location = read_location_value
++          f_return_type = read_node
++          f_comment_location = read_location_value
++          RBS::AST::Ruby::Annotations::ReturnTypeAnnotation.new(location: location, prefix_location: f_prefix_location, return_location: f_return_location, colon_location: f_colon_location, return_type: f_return_type, comment_location: f_comment_location)
++        when 43
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_skip_location = read_location_value
++          f_comment_location = read_location_value
++          RBS::AST::Ruby::Annotations::SkipAnnotation.new(location: location, prefix_location: f_prefix_location, skip_location: f_skip_location, comment_location: f_comment_location)
++        when 44
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_star_location = read_location_value
++          f_name_location = read_location_value
++          f_colon_location = read_location_value
++          f_param_type = read_node
++          f_comment_location = read_location_value
++          RBS::AST::Ruby::Annotations::SplatParamTypeAnnotation.new(location: location, prefix_location: f_prefix_location, star_location: f_star_location, name_location: f_name_location, colon_location: f_colon_location, param_type: f_param_type, comment_location: f_comment_location)
++        when 45
++          location = read_location([])
++          f_prefix_location = read_location_value
++          f_type_args = read_node_list
++          f_close_bracket_location = read_location_value
++          f_comma_locations = read_location_value_list
++          RBS::AST::Ruby::Annotations::TypeApplicationAnnotation.new(location: location, prefix_location: f_prefix_location, type_args: f_type_args, close_bracket_location: f_close_bracket_location, comma_locations: f_comma_locations)
++        when 46
++          read_string_utf8
++        when 47
++          location = read_location([[:name, true], [:variance, false], [:unchecked, false], [:upper_bound, false], [:lower_bound, false], [:default, false]])
++          f_name = read_node
++          f_variance = ENUM_9[read_u8]
++          f_upper_bound = read_node
++          f_lower_bound = read_node
++          f_default_type = read_node
++          f_unchecked = (read_u8 != 0)
++          RBS::AST::TypeParam.new(location: location, name: f_name, variance: f_variance, upper_bound: f_upper_bound, lower_bound: f_lower_bound, default_type: f_default_type, unchecked: f_unchecked)
++        when 48
++          location = read_location([[:type, true], [:type_params, false]])
++          f_type_params = read_node_list
++          f_type = read_node
++          f_block = read_node
++          RBS::AST::TypeParam.resolve_variables(f_type_params)
++          RBS::MethodType.new(location: location, type_params: f_type_params, type: f_type, block: f_block)
++        when 49
++          RBS::Namespace.new(path: read_node_list, absolute: read_u8 != 0)
++        when 50
++          [read_node_list, read_node_list]
++        when 51
++          ns = read_node
++          RBS::TypeName.new(namespace: ns, name: read_node)
++        when 52
++          location = read_location([[:name, true], [:args, false]])
++          f_name = read_node
++          f_args = read_node_list
++          RBS::Types::Alias.new(location: location, name: f_name, args: f_args)
++        when 53
++          location = read_location([])
++          f_todo = (read_u8 != 0)
++          RBS::Types::Bases::Any.new(location: location, todo: f_todo)
++        when 54
++          location = read_location([])
++          RBS::Types::Bases::Bool.new(location: location)
++        when 55
++          location = read_location([])
++          RBS::Types::Bases::Bottom.new(location: location)
++        when 56
++          location = read_location([])
++          RBS::Types::Bases::Class.new(location: location)
++        when 57
++          location = read_location([])
++          RBS::Types::Bases::Instance.new(location: location)
++        when 58
++          location = read_location([])
++          RBS::Types::Bases::Nil.new(location: location)
++        when 59
++          location = read_location([])
++          RBS::Types::Bases::Self.new(location: location)
++        when 60
++          location = read_location([])
++          RBS::Types::Bases::Top.new(location: location)
++        when 61
++          location = read_location([])
++          RBS::Types::Bases::Void.new(location: location)
++        when 62
++          location = read_location([])
++          f_type = read_node
++          f_required = (read_u8 != 0)
++          f_self_type = read_node
++          RBS::Types::Block.new(location: location, type: f_type, required: f_required, self_type: f_self_type)
++        when 63
++          location = read_location([[:name, true], [:args, false]])
++          f_name = read_node
++          f_args = read_node_list
++          RBS::Types::ClassInstance.new(location: location, name: f_name, args: f_args)
++        when 64
++          location = read_location([[:name, true], [:args, false]])
++          f_name = read_node
++          f_args = read_node_list
++          RBS::Types::ClassSingleton.new(location: location, name: f_name, args: f_args)
++        when 65
++          f_required_positionals = read_node_list
++          f_optional_positionals = read_node_list
++          f_rest_positionals = read_node
++          f_trailing_positionals = read_node_list
++          f_required_keywords = read_hash
++          f_optional_keywords = read_hash
++          f_rest_keywords = read_node
++          f_forwarding = read_node
++          f_return_type = read_node
++          RBS::Types::Function.new(required_positionals: f_required_positionals, optional_positionals: f_optional_positionals, rest_positionals: f_rest_positionals, trailing_positionals: f_trailing_positionals, required_keywords: f_required_keywords, optional_keywords: f_optional_keywords, rest_keywords: f_rest_keywords, forwarding: f_forwarding, return_type: f_return_type)
++        when 66
++          location = read_location([])
++          RBS::Types::Function::ForwardingParam.new(location: location)
++        when 67
++          location = read_location([[:name, false]])
++          f_type = read_node
++          f_name = read_node
++          RBS::Types::Function::Param.new(location: location, type: f_type, name: f_name)
++        when 68
++          location = read_location([[:name, true], [:args, false]])
++          f_name = read_node
++          f_args = read_node_list
++          RBS::Types::Interface.new(location: location, name: f_name, args: f_args)
++        when 69
++          location = read_location([])
++          f_types = read_node_list
++          RBS::Types::Intersection.new(location: location, types: f_types)
++        when 70
++          location = read_location([])
++          f_literal = read_node
++          RBS::Types::Literal.new(location: location, literal: f_literal)
++        when 71
++          location = read_location([])
++          f_type = read_node
++          RBS::Types::Optional.new(location: location, type: f_type)
++        when 72
++          location = read_location([])
++          f_type = read_node
++          f_block = read_node
++          f_self_type = read_node
++          RBS::Types::Proc.new(location: location, type: f_type, block: f_block, self_type: f_self_type)
++        when 73
++          location = read_location([])
++          f_all_fields = read_hash
++          RBS::Types::Record.new(location: location, all_fields: f_all_fields)
++        when 74
++          [read_node, read_u8 != 0]
++        when 75
++          location = read_location([])
++          f_types = read_node_list
++          RBS::Types::Tuple.new(location: location, types: f_types)
++        when 76
++          location = read_location([])
++          f_types = read_node_list
++          RBS::Types::Union.new(location: location, types: f_types)
++        when 77
++          f_return_type = read_node
++          RBS::Types::UntypedFunction.new(return_type: f_return_type)
++        when 78
++          location = read_location([])
++          f_name = read_node
++          RBS::Types::Variable.new(location: location, name: f_name)
++        else
++          raise "Unknown node tag: #{tag}"
++        end
++      end
++    end
++  end
++end
+diff --git a/lib/rbs/spinel/parser.rb b/lib/rbs/spinel/parser.rb
+new file mode 100644
+index 0000000..1ad79b3
+--- /dev/null
++++ b/lib/rbs/spinel/parser.rb
+@@ -0,0 +1,174 @@
++# frozen_string_literal: true
++
++require_relative "runtime"
++require_relative "deserializer"
++
++module RBS
++  # WebAssembly-backed implementation of the parser primitives.
++  #
++  # On CRuby these come from the C extension (ext/rbs_extension/main.c). JRuby
++  # loads this instead: it runs the parser inside WebAssembly, then rebuilds the
++  # AST with RBS::WASM::Deserializer. rbs/parser_aux.rb layers the public
++  # RBS::Parser API on top, exactly as it does for the C extension.
++  class Parser
++    class << self
++      def _parse_signature(buffer, start_pos, end_pos, enable_forwarding_params)
++        validate_position_range(buffer, start_pos, end_pos)
++        validate_parser_options(enable_forwarding_params)
++        encoding = buffer.content.encoding # Runtime calls to_s (the name); a poly .name typed wrong under Spinel
++        status, bytes = WASM::Runtime.instance.parse_signature(buffer.content, encoding, start_pos, end_pos)
++        raise_parse_failure(buffer, status, bytes, start_pos, end_pos) unless status == WASM::Runtime::OK
++
++        WASM::Deserializer.deserialize(bytes, buffer)
++      end
++
++      def _parse_type(buffer, start_pos, end_pos, variables, require_eof, void_allowed, self_allowed, classish_allowed)
++        validate_position_range(buffer, start_pos, end_pos)
++        validate_variables(variables)
++        encoding = buffer.content.encoding # Runtime calls to_s (the name); a poly .name typed wrong under Spinel
++        status, bytes = WASM::Runtime.instance.parse_type(buffer.content, encoding, start_pos, end_pos, variables, require_eof, void_allowed, self_allowed, classish_allowed)
++        raise_parse_failure(buffer, status, bytes, start_pos, end_pos) unless status == WASM::Runtime::OK
++
++        deserialize_or_nil(bytes, buffer)
++      end
++
++      def _parse_method_type(buffer, start_pos, end_pos, variables, require_eof, enable_forwarding_params)
++        validate_position_range(buffer, start_pos, end_pos)
++        validate_variables(variables)
++        validate_parser_options(enable_forwarding_params)
++        encoding = buffer.content.encoding # Runtime calls to_s (the name); a poly .name typed wrong under Spinel
++        status, bytes = WASM::Runtime.instance.parse_method_type(buffer.content, encoding, start_pos, end_pos, variables, require_eof)
++        raise_parse_failure(buffer, status, bytes, start_pos, end_pos) unless status == WASM::Runtime::OK
++
++        deserialize_or_nil(bytes, buffer)
++      end
++
++      def _parse_type_params(buffer, start_pos, end_pos, module_type_params)
++        validate_position_range(buffer, start_pos, end_pos)
++        encoding = buffer.content.encoding # Runtime calls to_s (the name); a poly .name typed wrong under Spinel
++        status, bytes = WASM::Runtime.instance.parse_type_params(buffer.content, encoding, start_pos, end_pos, module_type_params)
++        raise_parse_failure(buffer, status, bytes, start_pos, end_pos) unless status == WASM::Runtime::OK
++
++        bytes.empty? ? nil : WASM::Deserializer.deserialize_node_list(bytes, buffer)
++      end
++
++      def _lex(buffer, end_pos)
++        encoding = buffer.content.encoding # Runtime calls to_s (the name); a poly .name typed wrong under Spinel
++        _status, bytes = WASM::Runtime.instance.lex(buffer.content, encoding, end_pos)
++
++        WASM::Deserializer.deserialize_tokens(bytes, buffer)
++      end
++
++      def _parse_inline_leading_annotation(buffer, start_pos, end_pos, variables)
++        validate_position_range(buffer, start_pos, end_pos)
++        validate_variables(variables)
++        encoding = buffer.content.encoding # Runtime calls to_s (the name); a poly .name typed wrong under Spinel
++        status, bytes = WASM::Runtime.instance.parse_inline_leading_annotation(buffer.content, encoding, start_pos, end_pos, variables)
++        raise_parse_failure(buffer, status, bytes, start_pos, end_pos) unless status == WASM::Runtime::OK
++
++        deserialize_or_nil(bytes, buffer)
++      end
++
++      def _parse_inline_trailing_annotation(buffer, start_pos, end_pos, variables)
++        validate_position_range(buffer, start_pos, end_pos)
++        validate_variables(variables)
++        encoding = buffer.content.encoding # Runtime calls to_s (the name); a poly .name typed wrong under Spinel
++        status, bytes = WASM::Runtime.instance.parse_inline_trailing_annotation(buffer.content, encoding, start_pos, end_pos, variables)
++        raise_parse_failure(buffer, status, bytes, start_pos, end_pos) unless status == WASM::Runtime::OK
++
++        deserialize_or_nil(bytes, buffer)
++      end
++
++      private
++
++      # Reject the position ranges the parser cannot take, matching
++      # validate_position_range in the C extension (main.c).
++      #
++      # `end_pos` past the end of the buffer is fine: clamping with a large
++      # number instead of measuring the buffer is ordinary, and the lexer stops
++      # at the end of the input on its own.
++      def validate_position_range(buffer, start_pos, end_pos)
++        if start_pos < 0 || end_pos < 0
++          raise ArgumentError, "negative position range: #{start_pos}...#{end_pos}"
++        end
++        if start_pos > end_pos
++          raise ArgumentError, "invalid position range: #{start_pos}...#{end_pos}"
++        end
++
++        size = buffer.content.bytesize
++        if start_pos > size
++          raise ArgumentError, "position range starts past the end of the buffer: #{start_pos}...#{end_pos}, buffer is #{size} bytes"
++        end
++      end
++
++      # The WebAssembly entry points (rbs_wasm.c) build their parsers with the
++      # default options, so the optional syntax the C extension can enable is
++      # not reachable here. The public RBS::Parser API never enables it.
++      def validate_parser_options(enable_forwarding_params)
++        if enable_forwarding_params
++          raise NotImplementedError, "forwarding parameter syntax is not supported by the WebAssembly parser"
++        end
++      end
++
++      # Reject anything that is not nil or an Array of Symbols, matching
++      # declare_type_variables in the C extension (main.c).
++      def validate_variables(variables)
++        return if variables.nil?
++
++        unless variables.is_a?(Array)
++          raise TypeError, "wrong argument type #{variables.class} (must be an Array of Symbols or nil)"
++        end
++
++        variables.each do |variable|
++          unless variable.is_a?(Symbol)
++            raise TypeError, "Type variables Array contains invalid value #{variable.inspect} of type #{variable.class} (must be an Array of Symbols or nil)"
++          end
++        end
++      end
++
++      # An empty result means the parser reached EOF immediately (`nil`).
++      def deserialize_or_nil(bytes, buffer)
++        bytes.empty? ? nil : WASM::Deserializer.deserialize(bytes, buffer)
++      end
++
++      # Raise for a status other than OK (see rbs_wasm.c).
++      #
++      # A negative status is about the range rather than the source text, so it
++      # comes with an empty result and an ArgumentError, as in the C extension
++      # (main.c). Starting past the end of the buffer is plain from the
++      # buffer's size and rejected above, so a start position that comes back
++      # rejected can only be one inside a character.
++      def raise_parse_failure(buffer, status, bytes, start_pos, end_pos)
++        case status
++        when WASM::Runtime::INVALID_START_POS
++          raise ArgumentError, "position range starts inside a character: #{start_pos}...#{end_pos}"
++        when WASM::Runtime::INVALID_RANGE
++          raise ArgumentError, "invalid position range: #{start_pos}...#{end_pos}"
++        else
++          raise_parsing_error(buffer, bytes)
++        end
++      end
++
++      # Decodes the error blob written by set_error_result (rbs_wasm.c) and raises
++      # the same error the C extension would (see raise_error in main.c).
++      def raise_parsing_error(buffer, blob)
++        start_char, end_char, syntax_error = blob.unpack("l<l<C")
++
++        raise "Unexpected error" if syntax_error.zero?
++
++        offset = 9
++        token_type_length = blob.unpack1("L<", offset: offset)
++        offset += 4
++        token_type = blob.byteslice(offset, token_type_length).to_s.force_encoding(Encoding::UTF_8)
++        offset += token_type_length
++
++        message_length = blob.unpack1("L<", offset: offset)
++        offset += 4
++        message = blob.byteslice(offset, message_length).to_s.force_encoding(Encoding::UTF_8)
++
++        location = Location.new(buffer, start_char, end_char)
++        raise ParsingError.new(location, message, token_type)
++      end
++    end
++  end
++end
+diff --git a/lib/rbs/spinel/runtime.rb b/lib/rbs/spinel/runtime.rb
+new file mode 100644
+index 0000000..f5cc723
+--- /dev/null
++++ b/lib/rbs/spinel/runtime.rb
+@@ -0,0 +1,94 @@
++# frozen_string_literal: true
++
++module RBS
++  module WASM
++    # The parser of src/ linked into a Spinel binary, driven through the ABI of
++    # wasm/rbs_wasm.c. It answers what wasm/runtime.rb answers on JRuby, so
++    # wasm/parser.rb and the deserializer run unchanged above it. The archive is
++    # librbs_spinel.a beside this file (src/*.c, src/util/*.c and rbs_wasm.c).
++    module Native
++      ffi_lib File.expand_path("librbs_spinel.a", __dir__)
++      ffi_source <<~C
++        int spinel_rbs_result_length(void);
++        const char *spinel_rbs_result_bytes(void);
++        const char *spinel_rbs_take(void) {
++          sp_ffi_bin_len = spinel_rbs_result_length();
++          return spinel_rbs_result_bytes();
++        }
++      C
++      ffi_func :rbs_wasm_parse_signature, [:binstr, :int, :str, :int, :int, :int], :int
++      ffi_func :rbs_wasm_parse_type, [:binstr, :int, :str, :int, :int, :int, :binstr, :int, :int, :int, :int, :int], :int
++      ffi_func :rbs_wasm_parse_method_type, [:binstr, :int, :str, :int, :int, :int, :binstr, :int, :int], :int
++      ffi_func :rbs_wasm_parse_type_params, [:binstr, :int, :str, :int, :int, :int, :int], :int
++      ffi_func :rbs_wasm_parse_inline_leading_annotation, [:binstr, :int, :str, :int, :int, :int, :binstr, :int], :int
++      ffi_func :rbs_wasm_parse_inline_trailing_annotation, [:binstr, :int, :str, :int, :int, :int, :binstr, :int], :int
++      ffi_func :rbs_wasm_lex, [:binstr, :int, :str, :int, :int], :int
++      ffi_func :spinel_rbs_take, [], :binstr
++    end
++
++    class Runtime
++      INVALID_START_POS = -2
++      INVALID_RANGE = -1
++      PARSE_ERROR = 0
++      OK = 1
++
++      def self.instance
++        @instance ||= new
++      end
++
++      def parse_signature(content, encoding, start_pos, end_pos)
++        n = encoding.to_s
++        finish(Native.rbs_wasm_parse_signature(content, content.bytesize, n, n.bytesize, start_pos, end_pos))
++      end
++
++      def parse_type(content, encoding, start_pos, end_pos, variables, require_eof, void_allowed, self_allowed, classish_allowed)
++        n = encoding.to_s
++        vars, vars_len = variable_list(variables)
++        finish(Native.rbs_wasm_parse_type(content, content.bytesize, n, n.bytesize, start_pos, end_pos, vars, vars_len, flag(require_eof), flag(void_allowed), flag(self_allowed), flag(classish_allowed)))
++      end
++
++      def parse_method_type(content, encoding, start_pos, end_pos, variables, require_eof)
++        n = encoding.to_s
++        vars, vars_len = variable_list(variables)
++        finish(Native.rbs_wasm_parse_method_type(content, content.bytesize, n, n.bytesize, start_pos, end_pos, vars, vars_len, flag(require_eof)))
++      end
++
++      def parse_type_params(content, encoding, start_pos, end_pos, module_type_params)
++        n = encoding.to_s
++        finish(Native.rbs_wasm_parse_type_params(content, content.bytesize, n, n.bytesize, start_pos, end_pos, flag(module_type_params)))
++      end
++
++      def parse_inline_leading_annotation(content, encoding, start_pos, end_pos, variables)
++        n = encoding.to_s
++        vars, vars_len = variable_list(variables)
++        finish(Native.rbs_wasm_parse_inline_leading_annotation(content, content.bytesize, n, n.bytesize, start_pos, end_pos, vars, vars_len))
++      end
++
++      def parse_inline_trailing_annotation(content, encoding, start_pos, end_pos, variables)
++        n = encoding.to_s
++        vars, vars_len = variable_list(variables)
++        finish(Native.rbs_wasm_parse_inline_trailing_annotation(content, content.bytesize, n, n.bytesize, start_pos, end_pos, vars, vars_len))
++      end
++
++      def lex(content, encoding, end_pos)
++        n = encoding.to_s
++        finish(Native.rbs_wasm_lex(content, content.bytesize, n, n.bytesize, end_pos))
++      end
++
++      private
++
++      def finish(status)
++        [status, Native.spinel_rbs_take]
++      end
++
++      # A nil list is length -1 ("no variables"), as wasm/runtime.rb passes it.
++      def variable_list(variables)
++        return ["", -1] if variables.nil?
++        names = variables.map(&:to_s).join("\n")
++        [names, names.bytesize]
++      end
++
++      def flag(value) = value ? 1 : 0
++    end
++  end
++end
+diff --git a/lib/rbs/subtractor.rb b/lib/rbs/subtractor.rb
+index d772505..ff3dffc 100644
+--- a/lib/rbs/subtractor.rb
++++ b/lib/rbs/subtractor.rb
+@@ -127,7 +127,7 @@ module RBS
+     end
+ 
+     private def each_member(owner, &block)
+-      return enum_for((__method__ or raise), owner) unless block
++      return enum_for(:each_member, owner) unless block
+ 
+       entry = @subtrahend.class_decls[owner]
+       return unless entry
+diff --git a/lib/rbs/type_alias_regularity.rb b/lib/rbs/type_alias_regularity.rb
+index a891432..ccc9f57 100644
+--- a/lib/rbs/type_alias_regularity.rb
++++ b/lib/rbs/type_alias_regularity.rb
+@@ -22,7 +22,7 @@ module RBS
+     def validate
+       diagnostics.clear
+ 
+-      each_mutual_alias_defs do |names|
++      mutual_alias_defs.each do |names|
+         # Find the first generic type alias in strongly connected component.
+         # This is to skip the regularity check when the alias is not generic.
+         names.each do |name|
+@@ -61,7 +61,7 @@ module RBS
+     def build_alias_type(name)
+       entry = env.type_alias_decls[name] or return
+       unless entry.decl.type_params.empty?
+-        as = entry.decl.type_params.each.map {|param| Types::Variable.new(name: param.name, location: nil) }
++        as = entry.decl.type_params.map {|param| Types::Variable.new(name: param.name, location: nil) }
+         Types::Alias.new(name: name, args: as, location: nil)
+       end
+     end
+@@ -80,31 +80,52 @@ module RBS
+       diagnostics[env.normalize_type_name!(type_name)]
+     end
+ 
+-    def each_mutual_alias_defs(&block)
+-      # @type var each_node: ^() { (TypeName) -> void } -> void
+-      each_node = -> (&block) do
+-        env.type_alias_decls.each_value do |decl|
+-          if normalized = env.normalize_type_name?(decl.name)
+-            block[normalized]
+-          end
++    # The alias graph as an object that includes TSort, in place of the two
++    # lambdas that take a block: Spinel refuses a block that reads the
++    # lambda's own &block parameter.
++    class AliasGraph
++      include TSort
++
++      def initialize(nodes, children)
++        @nodes = nodes
++        @children = children
++      end
++
++      def tsort_each_node
++        @nodes.each {|name| yield name }
++      end
++
++      def tsort_each_child(name)
++        (@children[name] || []).each {|child| yield child }
++      end
++    end
++
++    # A list in place of a method that yields: the C that Spinel wrote for
++    # the yield inside the block below did not compile.
++    def mutual_alias_defs
++      nodes = [] #: Array[TypeName]
++      env.type_alias_decls.each_value do |decl|
++        if normalized = env.normalize_type_name?(decl.name)
++          nodes << normalized
+         end
+       end
+ 
+-      # @type var each_child: ^(TypeName) { (TypeName) -> void } -> void
+-      each_child = -> (name, &block) do
++      children = {} #: Hash[TypeName, Array[TypeName]]
++      nodes.each do |name|
++        next if children.key?(name)
++        list = [] #: Array[TypeName]
+         if env.type_alias_decls.key?(name)
+           type = builder.expand_alias1(name)
+           each_alias_type(type) do |ty|
+             if normalized = env.normalize_type_name?(ty.name)
+-              block[normalized]
++              list << normalized
+             end
+           end
+         end
++        children[name] = list
+       end
+ 
+-      TSort.each_strongly_connected_component(each_node, each_child) do |names|
+-        yield Set.new(names)
+-      end
++      AliasGraph.new(nodes, children).strongly_connected_components.map {|names| Set.new(names) }
+     end
+ 
+     def each_alias_type(type, &block)
+diff --git a/lib/rbs/type_name.rb b/lib/rbs/type_name.rb
+index 7ef5a00..a030ef6 100644
+--- a/lib/rbs/type_name.rb
++++ b/lib/rbs/type_name.rb
+@@ -27,7 +27,8 @@ module RBS
+     # Symbol.
+     @intern_mutex = Mutex.new
+     @intern_cache = {}  #: Hash[Namespace, Hash[Symbol, TypeName]]
+-    @intern_cache.compare_by_identity
++    # Spinel: Namespace is interned and defines hash/eql?, so value keys find the same entries.
++    # @intern_cache.compare_by_identity
+ 
+     # Returns a canonical `TypeName` instance for the given `namespace` /
+     # `name` pair. The namespace is canonicalized through `Namespace.[]`
+diff --git a/lib/rbs/unit_test/with_aliases.rb b/lib/rbs/unit_test/with_aliases.rb
+index d71bae1..03ce89e 100644
+--- a/lib/rbs/unit_test/with_aliases.rb
++++ b/lib/rbs/unit_test/with_aliases.rb
+@@ -17,7 +17,7 @@ module RBS
+         end
+ 
+         def but(*cases, &block)
+-          return WithEnum.new to_enum(__method__ || raise, *cases) unless block
++          return WithEnum.new to_enum(:but, *cases) unless block
+ 
+           each do |arg|
+             yield arg unless cases.any? { (_ = _1) === arg }
+@@ -25,7 +25,7 @@ module RBS
+         end
+ 
+         def and(*args, &block)
+-          return WithEnum.new to_enum(__method__ || raise, *args) unless block
++          return WithEnum.new to_enum(:and, *args) unless block
+ 
+           each(&block)
+           args.each do |arg|
+@@ -39,77 +39,77 @@ module RBS
+       end
+ 
+       def with(*args, &block)
+-        return WithEnum.new to_enum(__method__ || raise, *args) unless block
++        return WithEnum.new to_enum(:with, *args) unless block
+         args.each(&block)
+       end
+ 
+       def with_int(value = 3, &block)
+-        return WithEnum.new to_enum(__method__ || raise, value) unless block
++        return WithEnum.new to_enum(:with_int, value) unless block
+         yield value
+         yield ToInt.new(value)
+       end
+ 
+       def with_float(value = 0.1)
+-        return WithEnum.new to_enum(__method__ || raise, value) unless block_given?
++        return WithEnum.new to_enum(:with_float, value) unless block_given?
+         yield value
+         yield ToF.new(value)
+       end
+ 
+       def with_string(value = '')
+-        return WithEnum.new to_enum(__method__ || raise, value) unless block_given?
++        return WithEnum.new to_enum(:with_string, value) unless block_given?
+         yield value
+         yield ToStr.new(value)
+       end
+ 
+       def with_array(*elements)
+-        return WithEnum.new to_enum(__method__ || raise, *elements) unless block_given?
++        return WithEnum.new to_enum(:with_array, *elements) unless block_given?
+ 
+         yield _ = elements
+         yield ToArray.new(*elements)
+       end
+ 
+       def with_hash(hash = {})
+-        return WithEnum.new to_enum(__method__ || raise, hash) unless block_given?
++        return WithEnum.new to_enum(:with_hash, hash) unless block_given?
+ 
+         yield _ = hash
+         yield ToHash.new(hash)
+       end
+ 
+       def with_io(io = $stdout)
+-        return WithEnum.new to_enum(__method__ || raise, io) unless block_given?
++        return WithEnum.new to_enum(:with_io, io) unless block_given?
+         yield io
+         yield ToIO.new(io)
+       end
+ 
+       def with_path(path = "/tmp/foo.txt", &block)
+-        return WithEnum.new to_enum(__method__ || raise, path) unless block
++        return WithEnum.new to_enum(:with_path, path) unless block
+ 
+         with_string(path, &block)
+         block.call ToPath.new(path)
+       end
+ 
+       def with_encoding(encoding = Encoding::UTF_8, &block)
+-        return WithEnum.new to_enum(__method__ || raise, encoding) unless block
++        return WithEnum.new to_enum(:with_encoding, encoding) unless block
+ 
+         block.call encoding
+         with_string(encoding.to_s, &block)
+       end
+ 
+       def with_interned(value = :&, &block)
+-        return WithEnum.new to_enum(__method__ || raise, value) unless block
++        return WithEnum.new to_enum(:with_interned, value) unless block
+ 
+         with_string(value.to_s, &block)
+         block.call value.to_sym
+       end
+ 
+       def with_bool(&block)
+-        return WithEnum.new to_enum(__method__ || raise) unless block
++        return WithEnum.new to_enum(:with_bool) unless block
+         yield true
+         yield false
+       end
+ 
+       def with_boolish(&block)
+-        return WithEnum.new to_enum(__method__ || raise) unless block
++        return WithEnum.new to_enum(:with_boolish) unless block
+         with_bool(&block)
+         [nil, 1, Object.new, BlankSlate.new, "hello, world!"].each(&block)
+       end
+diff --git a/lib/rbs/variance_calculator.rb b/lib/rbs/variance_calculator.rb
+index ba033ea..fe06120 100644
+--- a/lib/rbs/variance_calculator.rb
++++ b/lib/rbs/variance_calculator.rb
+@@ -111,7 +111,7 @@ module RBS
+       env.normalized_type_name!(name)
+ 
+       decl = env.type_alias_decls[name].decl or raise
+-      variables = decl.type_params.each.map(&:name)
++      variables = decl.type_params.map(&:name)
+ 
+       Result.new(variables: variables).tap do |result|
+         type(decl.type, result: result, context: :covariant)
