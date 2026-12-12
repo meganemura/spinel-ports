@@ -1,0 +1,71 @@
+From 76eb89364bb6afef97ff25b058a72f1ea2aa2840 Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 23:05:59 +0900
+Subject: [PATCH] Keep five boxed values inline in short arrays
+
+Most arrays in the Steep heap have at most two elements. Keep five inline to fit the other common tuple size while saving three slots on short arrays.
+---
+ lib/sp_alloc.h                            |  6 ++++--
+ test/poly_array_inline_growth.rb          | 10 ++++++++++
+ test/poly_array_inline_growth.rb.expected | 11 +++++++++++
+ 3 files changed, 25 insertions(+), 2 deletions(-)
+ create mode 100644 test/poly_array_inline_growth.rb
+ create mode 100644 test/poly_array_inline_growth.rb.expected
+
+diff --git a/lib/sp_alloc.h b/lib/sp_alloc.h
+index 524f904f..40f1cd6b 100644
+--- a/lib/sp_alloc.h
++++ b/lib/sp_alloc.h
+@@ -843,7 +843,9 @@ sp_RbVal sp_main_self(void);
+    A shift steps `data` past the first element (head, SP_ARR_BUF in
+    sp_types.h); the next growth takes the slots back. frozen is a flag; head
+    shares its word, so the array keeps its size. */
+-#define SP_POLYARR_INLINE 8
++/* Five slots still cover the common five-element tuples in Steep while
++   saving three boxed values on every short array. */
++#define SP_POLYARR_INLINE 5
+ typedef struct { sp_RbVal *data; sp_int len; sp_int cap; int32_t frozen; int32_t head; sp_RbVal inl[SP_POLYARR_INLINE]; } sp_PolyArray;
+ void sp_PolyArray_scan(void *p);
+ void sp_PolyArray_fin(void *p);
+@@ -869,7 +871,7 @@ static inline void sp_PolyArray_init_embedded(sp_PolyArray *a) {
+ static inline sp_PolyArray *sp_PolyArray_new(void) {
+   if (sp_slab_on > 0) {
+     sp_PolyArray *a;
+-    /* Skip zeroing the 128-byte inl[8] payload: every scanner/reader bounds
++    /* Skip zeroing the inline slots: every scanner/reader bounds
+        strictly by a->len. Keep sp_gc_alloc when alloc reporting is active so
+        PolyArray attributes to sp_PolyArray_scan ("Array"). */
+     if (SP_EXPECT(!sp_alloc_report_on, 1)) {
+diff --git a/test/poly_array_inline_growth.rb b/test/poly_array_inline_growth.rb
+new file mode 100644
+index 00000000..fc7d3079
+--- /dev/null
++++ b/test/poly_array_inline_growth.rb
+@@ -0,0 +1,10 @@
++# Shift before growing so the first spill also has to reclaim the head.
++11.times do |n|
++  a = []
++  n.times { |i| a << (i.even? ? i : i.to_s) }
++  b = a.dup
++  a.shift
++  5.times { a << :tail }
++  GC.start
++  p [a.pop, a, b]
++end
+diff --git a/test/poly_array_inline_growth.rb.expected b/test/poly_array_inline_growth.rb.expected
+new file mode 100644
+index 00000000..1aad0c9d
+--- /dev/null
++++ b/test/poly_array_inline_growth.rb.expected
+@@ -0,0 +1,11 @@
++[:tail, [:tail, :tail, :tail, :tail], []]
++[:tail, [:tail, :tail, :tail, :tail], [0]]
++[:tail, ["1", :tail, :tail, :tail, :tail], [0, "1"]]
++[:tail, ["1", 2, :tail, :tail, :tail, :tail], [0, "1", 2]]
++[:tail, ["1", 2, "3", :tail, :tail, :tail, :tail], [0, "1", 2, "3"]]
++[:tail, ["1", 2, "3", 4, :tail, :tail, :tail, :tail], [0, "1", 2, "3", 4]]
++[:tail, ["1", 2, "3", 4, "5", :tail, :tail, :tail, :tail], [0, "1", 2, "3", 4, "5"]]
++[:tail, ["1", 2, "3", 4, "5", 6, :tail, :tail, :tail, :tail], [0, "1", 2, "3", 4, "5", 6]]
++[:tail, ["1", 2, "3", 4, "5", 6, "7", :tail, :tail, :tail, :tail], [0, "1", 2, "3", 4, "5", 6, "7"]]
++[:tail, ["1", 2, "3", 4, "5", 6, "7", 8, :tail, :tail, :tail, :tail], [0, "1", 2, "3", 4, "5", 6, "7", 8]]
++[:tail, ["1", 2, "3", 4, "5", 6, "7", 8, "9", :tail, :tail, :tail, :tail], [0, "1", 2, "3", 4, "5", 6, "7", 8, "9"]]
