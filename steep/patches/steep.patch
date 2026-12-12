@@ -142,7 +142,7 @@ index 0000000..40cee21
 +  end
 +end
 diff --git a/lib/steep/interface/builder.rb b/lib/steep/interface/builder.rb
-index 3429339..66f9e59 100644
+index 3429339..9a05933 100644
 --- a/lib/steep/interface/builder.rb
 +++ b/lib/steep/interface/builder.rb
 @@ -61,6 +61,8 @@ module Steep
@@ -185,25 +185,92 @@ index 3429339..66f9e59 100644
            end
          when AST::Types::Var
            if bound = config.upper_bound(type.name)
-@@ -283,7 +291,7 @@ module Steep
-                 method_type = factory.method_type(type_def.type)
-                 method_type = replace_primitive_method(method_name, type_def, method_type)
-                 method_type = replace_kernel_class(method_name, type_def, method_type) { AST::Builtin::Class.instance_type }
--                method_type = add_implicitly_returns_nil(type_def.each_annotation, method_type)
-+                method_type = add_implicitly_returns_nil(type_def, method_type)
-                 Shape::MethodOverload.new(method_type, [type_def])
-               end
+@@ -276,18 +284,11 @@ module Steep
+           shape = Interface::Shape.new(type: AST::Types::Name::Singleton.new(name: type_name), private: true)
+           definition = factory.definition_builder.build_singleton(type_name)
  
-@@ -317,7 +325,7 @@ module Steep
-                 if type_name.class?
-                   method_type = replace_kernel_class(method_name, type_def, method_type) { AST::Types::Name::Singleton.new(name: type_name) }
-                 end
++          # Each method's overloads are built when a check first asks for
++          # them: a class has hundreds of methods, and a check asks for few.
+           definition.methods.each do |name, method|
+-            Steep.logger.tagged(-> { "method = #{type_name}.#{name}" }) do
+-              overloads = method.defs.map do |type_def|
+-                method_name = method_name_for(type_def, name)
+-                method_type = factory.method_type(type_def.type)
+-                method_type = replace_primitive_method(method_name, type_def, method_type)
+-                method_type = replace_kernel_class(method_name, type_def, method_type) { AST::Builtin::Class.instance_type }
 -                method_type = add_implicitly_returns_nil(type_def.each_annotation, method_type)
-+                method_type = add_implicitly_returns_nil(type_def, method_type)
-                 Shape::MethodOverload.new(method_type, [type_def])
-               end
+-                Shape::MethodOverload.new(method_type, [type_def])
+-              end
+-
+-              shape.methods[name] = Interface::Shape::Entry.new(method_name: name, private_method: method.private?, overloads: overloads)
++            shape.methods[name] = Interface::Shape::Entry.new(method_name: name, private_method: method.private?) do
++              singleton_overloads(type_name, name, method)
+             end
+           end
  
-@@ -332,9 +340,13 @@ module Steep
+@@ -295,6 +296,19 @@ module Steep
+         end
+       end
+ 
++      def singleton_overloads(type_name, name, method)
++        Steep.logger.tagged(-> { "method = #{type_name}.#{name}" }) do
++          method.defs.map do |type_def|
++            method_name = method_name_for(type_def, name)
++            method_type = factory.method_type(type_def.type)
++            method_type = replace_primitive_method(method_name, type_def, method_type)
++            method_type = replace_kernel_class(method_name, type_def, method_type) { AST::Builtin::Class.instance_type }
++            method_type = add_implicitly_returns_nil(type_def, method_type)
++            Shape::MethodOverload.new(method_type, [type_def])
++          end
++        end
++      end
++
+       def object_shape(type_name)
+         object_shape_cache[type_name] ||= begin
+           shape = Interface::Shape.new(type: AST::Builtin.bottom_type, private: true)
+@@ -308,20 +322,10 @@ module Steep
+ 
+           definition or raise
+ 
++          # Built when a check first asks, as in singleton_shape.
+           definition.methods.each do |name, method|
+-            Steep.logger.tagged(-> { "method = #{type_name}##{name}" }) do
+-              overloads = method.defs.map do |type_def|
+-                method_name = method_name_for(type_def, name)
+-                method_type = factory.method_type(type_def.type)
+-                method_type = replace_primitive_method(method_name, type_def, method_type)
+-                if type_name.class?
+-                  method_type = replace_kernel_class(method_name, type_def, method_type) { AST::Types::Name::Singleton.new(name: type_name) }
+-                end
+-                method_type = add_implicitly_returns_nil(type_def.each_annotation, method_type)
+-                Shape::MethodOverload.new(method_type, [type_def])
+-              end
+-
+-              shape.methods[name] = Interface::Shape::Entry.new(method_name: name, private_method: method.private?, overloads: overloads)
++            shape.methods[name] = Interface::Shape::Entry.new(method_name: name, private_method: method.private?) do
++              object_overloads(type_name, name, method)
+             end
+           end
+ 
+@@ -329,12 +333,31 @@ module Steep
+         end
+       end
+ 
++      def object_overloads(type_name, name, method)
++        Steep.logger.tagged(-> { "method = #{type_name}##{name}" }) do
++          method.defs.map do |type_def|
++            method_name = method_name_for(type_def, name)
++            method_type = factory.method_type(type_def.type)
++            method_type = replace_primitive_method(method_name, type_def, method_type)
++            if type_name.class?
++              method_type = replace_kernel_class(method_name, type_def, method_type) { AST::Types::Name::Singleton.new(name: type_name) }
++            end
++            method_type = add_implicitly_returns_nil(type_def, method_type)
++            Shape::MethodOverload.new(method_type, [type_def])
++          end
++        end
++      end
++
        def union_shape(shape_type, shapes)
          s0, *sx = shapes
          s0 or raise
@@ -219,7 +286,7 @@ index 3429339..66f9e59 100644
          end
  
          shape = Interface::Shape.new(type: shape_type, private: true)
-@@ -879,10 +891,13 @@ module Steep
+@@ -879,10 +902,13 @@ module Steep
          method_type
        end
  
@@ -235,7 +302,7 @@ index 3429339..66f9e59 100644
            return_type = method_type.type.return_type
            method_type = method_type.with(
              type: method_type.type.with(return_type: AST::Types::Union.build(types: [return_type, AST::Builtin.nil_type]))
-@@ -891,6 +906,16 @@ module Steep
+@@ -891,6 +917,16 @@ module Steep
            method_type
          end
        end
