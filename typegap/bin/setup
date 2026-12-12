@@ -24,6 +24,10 @@ fi
 if grep -q 'annotations.partition' "$stats/lib/steep/source.rb"; then
   patch -s -p1 -d "$stats" < "$here/patches/source.patch"
 fi
+# Spinel loses the dispatch to each_name in the combined checker.
+if ! grep -q "def union_method_names" "$stats/lib/steep/interface/shape.rb"; then
+  patch -s -p1 -d "$stats" < "$here/patches/union_names.patch"
+fi
 # In the combined program Spinel loses the inherited Result#then.
 if grep -q 'constr.check_relation(sub_type: type_, super_type: type).then' "$stats/lib/steep/type_construction.rb"; then
   patch -s -p1 -d "$stats" < "$here/patches/dispatch.patch"

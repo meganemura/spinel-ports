@@ -1,0 +1,35 @@
+--- a/lib/steep/interface/shape.rb
++++ b/lib/steep/interface/shape.rb
+@@ -177,6 +177,14 @@
+           end
+         end
+
++        def union_method_names
++          names = []
++          methods.each_key do |name|
++            names << name if key?(name)
++          end
++          names
++        end
++
+         def each_name(&block)
+           if block
+             # The names alone: resolving each entry would substitute every
+--- a/lib/steep/interface/builder.rb
++++ b/lib/steep/interface/builder.rb
+@@ -351,13 +351,9 @@
+       def union_shape(shape_type, shapes)
+         s0, *sx = shapes
+         s0 or raise
+-        first_names = [] #: Array[Symbol]
+-        s0.methods.each_name {|name| first_names << name }
+-        all_common_methods = Set.new(first_names)
++        all_common_methods = Set.new(s0.methods.union_method_names)
+         sx.each do |shape|
+-          names = [] #: Array[Symbol]
+-          shape.methods.each_name {|name| names << name }
+-          all_common_methods &= names
++          all_common_methods &= shape.methods.union_method_names
+         end
+
+         shape = Interface::Shape.new(type: shape_type, private: true)
