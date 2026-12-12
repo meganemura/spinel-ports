@@ -62,6 +62,28 @@ The system time is the main gap left: CRuby spends under a second, and the Spine
 Most of it is page faults on a heap of 2.7 GB (1.5 GB per worker with four), not system calls.
 `SPINEL_SLAB_HUGE=0` halves the system time with one worker but adds more user time than it saves.
 
+### Rung 9 at `-O2` with the Spinel patches through `0012`
+
+The same 4-core machine ran these six hours later, with the Spinel patches through `0012` and the gems and file order of `148f3ae`.
+Each cell gives wall seconds, user seconds and system seconds, and the runs of one row alternated with each other.
+The machine is shared and its speed moved by a third within the hour, so compare cells of the same row only.
+All 1,007 lines matched CRuby.
+
+| Workers | Spinel, heap capped 256 MB past survivors | Spinel, Spinel's default heap | CRuby |
+| ---: | --- | --- | --- |
+| 1 | 18.4 / 17.8 / 0.5 | 16.8 / 15.9 / 0.7 | 31.3 / 30.8 / 0.4 |
+| 1 | 24.9 / 22.5 / 2.3 | 22.2 / 20.5 / 1.6 | 29.7 / 29.1 / 0.4 |
+| 1 | 19.2 / 17.7 / 1.4 | 16.9 / 16.1 / 0.7 | 27.2 / 26.7 / 0.3 |
+| 1 | 23.6 / 21.1 / 2.4 | 22.4 / 18.5 / 3.7 | 32.7 / 32.2 / 0.4 |
+| 4 | | 7.2 / 20.3 / 3.6 | 11.6 / 35.5 / 1.0 |
+| 4 | | 8.2 / 21.1 / 6.1 | 11.1 / 35.2 / 1.1 |
+| 4 | | 7.7 / 20.1 / 6.0 | 11.9 / 36.1 / 1.0 |
+
+With one worker the Spinel binary took 0.54 to 0.75 of CRuby's time, and with four 0.62 to 0.74.
+The heap reached 2.0 GB with Spinel's default and 1.5 GB with the cap.
+In these runs the system time stayed low, and the cap only added collections, so `bin/check` no longer sets it.
+Six hours earlier the same cap took a second or two off a run of about 22 seconds, when touching fresh memory cost 4 to 5 seconds of system time.
+
 ## Run it
 
 ```sh

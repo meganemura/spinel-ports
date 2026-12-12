@@ -24,11 +24,9 @@ format="wall %e s, user %U s, sys %S s, max RSS %M KiB"
 # rung 9. Set any of these variables to override.
 export SPINEL_FIBER_STACK_CACHE=${SPINEL_FIBER_STACK_CACHE:-1024}
 export SPINEL_GC_TRIM_SEC=${SPINEL_GC_TRIM_SEC:-0}
-# The collector grows the heap to twice what survived a collection, which
-# is 2.7 GB at rung 9. Touching fresh memory is costly on some virtual
-# machines (system time), so let the heap grow at most 256 MB past what
-# survived: 1.7 GB, and about a tenth faster with one worker.
-export SPINEL_GC_HEADROOM_KB=${SPINEL_GC_HEADROOM_KB:-262144}
+# SPINEL_GC_HEADROOM_KB is left to Spinel's default (the heap grows to twice
+# what survived). A cap of 256 MB helped while fresh memory was slow to touch
+# on the test machine, and slowed the run when it was not; the README has both.
 "$timer" -f "spinel $format" -o "$out/spinel.time" \
   "$work/rung$n" "$@" > "$out/spinel.txt"
 cat "$out/cruby.time" "$out/spinel.time"
