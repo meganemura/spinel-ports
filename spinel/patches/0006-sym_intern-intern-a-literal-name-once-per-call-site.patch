@@ -1,0 +1,62 @@
+From 8b6788ea8cac74081944fb415e6fb4b4413cc7c6 Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 11:34:53 +0000
+Subject: [PATCH 1/2] sym_intern: intern a literal name once per call site
+
+Generated code names keyword arguments, Struct members and ivars with
+sp_sym_intern("name"), often inside hot methods. Each call hashed the
+name again. A literal argument now keeps its id in a static at the call
+site. On Steep's own check (-O0) user time drops about 2 percent.
+---
+ lib/spinel_rt.h | 14 ++++++++++++++
+ src/codegen.c   |  4 ++--
+ 2 files changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/lib/spinel_rt.h b/lib/spinel_rt.h
+index 489feed8..ccbfc844 100644
+--- a/lib/spinel_rt.h
++++ b/lib/spinel_rt.h
+@@ -17586,4 +17586,18 @@ static SP_UNUSED sp_PolyPolyHash *sp_lit_poly_hash(const sp_RbVal *t) {
+   return h;
+ }
+ 
++/* A Symbol named by a string literal is interned once per call site: the
++   generated code names keyword arguments, Struct members and ivars this
++   way, often inside hot methods, and hashing the name on every call cost
++   several percent of a type checker's run. A name is interned for the
++   life of the process, so the cached id stays right; a racing store
++   writes the same value. Any other argument goes to the interner. Files
++   that rename the interner (sp_poly_cold.c, sp_format_nf.c) keep theirs. */
++#if !defined(sp_sym_intern) && !defined(SPINEL_EXT_HOST) && !defined(SPINEL_EXT_KERNEL)
++#define sp_sym_intern(s) (__builtin_constant_p(s) \
++  ? ({ static sp_sym _sp_si_c = (sp_sym)-1; \
++       if (SP_UNLIKELY(_sp_si_c < 0)) _sp_si_c = (sp_sym_intern)(s); _sp_si_c; }) \
++  : (sp_sym_intern)(s))
++#endif
++
+ #endif /* SP_RUNTIME_H */
+diff --git a/src/codegen.c b/src/codegen.c
+index 208ec6fc..4c5e0bf1 100644
+--- a/src/codegen.c
++++ b/src/codegen.c
+@@ -21896,7 +21896,7 @@ static void emit_regex_section(Compiler *c, Buf *b) {
+   if (g_uses_marshal) {
+     /* (the interner is not static in an --ext-init library: its declaration
+        here says the same as its definition) */
+-    buf_printf(b, "%ssp_sym sp_sym_intern(const char *s);\n", g_ext_init_name ? "" : "static ");
++    buf_printf(b, "%ssp_sym (sp_sym_intern)(const char *s);\n", g_ext_init_name ? "" : "static ");
+     buf_puts(b,
+       "static int sp_marshal_obj_dump(sp_mar_buf *b, int cls_id, void *p);\n"
+       "static sp_RbVal sp_marshal_obj_load(const char *name, sp_RbVal into, sp_RbVal iv, int *ok);\n");
+@@ -27714,7 +27714,7 @@ static void emit_sym_rt(Compiler *c, Buf *b) {
+                     "if((uint32_t)sp_ndyn+1u>((uint32_t)sp_dsym_ix[0]+1u)/2u)sp_dsym_ix_grow();"
+                     "char *_d=sp_str_alloc_nogc(n);if(n)memcpy(_d,s,n);"
+                     "int _id=sp_ndyn++;sp_dyn_syms[_id]=_d;sp_dsym_ix_put(_id,h);return (sp_sym)(%d+_id);}\n", ns);
+-    buf_printf(b, "%ssp_sym sp_sym_intern(const char *s){return sp_sym_intern_n(s,s?strlen(s):0);}\n\n",
++    buf_printf(b, "%ssp_sym (sp_sym_intern)(const char *s){return sp_sym_intern_n(s,s?strlen(s):0);}\n\n",
+                g_ext_init_name ? "" : "static ");
+   }
+ }
+-- 
+2.43.0
+
