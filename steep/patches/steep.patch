@@ -155,7 +155,7 @@ index 0000000..40cee21
 +  end
 +end
 diff --git a/lib/steep/interface/builder.rb b/lib/steep/interface/builder.rb
-index 3429339..327d49e 100644
+index 3429339..8268d73 100644
 --- a/lib/steep/interface/builder.rb
 +++ b/lib/steep/interface/builder.rb
 @@ -61,10 +61,31 @@ module Steep
@@ -344,6 +344,33 @@ index 3429339..327d49e 100644
              overloadss.inject do |overloads1, overloads2|
                # @type break: nil
  
+@@ -449,7 +496,7 @@ module Steep
+ 
+         array_shape = yield(array_type) or raise
+         shape = Shape.new(type: tuple, private: true)
+-        shape.methods.merge!(array_shape.methods)
++        shape.methods.merge_lazily!(array_shape.methods)
+ 
+         aref_entry = array_shape.methods[:[]].yield_self do |aref|
+           raise unless aref
+@@ -630,7 +677,7 @@ module Steep
+ 
+         hash_shape = yield(hash_type) or raise
+         shape = Shape.new(type: record, private: true)
+-        shape.methods.merge!(hash_shape.methods)
++        shape.methods.merge_lazily!(hash_shape.methods)
+ 
+         shape.methods[:[]] = hash_shape.methods[:[]].yield_self do |aref|
+           aref or raise
+@@ -738,7 +785,7 @@ module Steep
+ 
+       def proc_shape(proc, proc_shape)
+         shape = Shape.new(type: proc, private: true)
+-        shape.methods.merge!(proc_shape.methods)
++        shape.methods.merge_lazily!(proc_shape.methods)
+ 
+         overload = Shape::MethodOverload.new(
+           MethodType.new(type_params: [], type: proc.type, block: proc.block),
 @@ -879,10 +926,13 @@ module Steep
          method_type
        end
@@ -547,7 +574,7 @@ index 8bce930..5e2b143 100644
          if type_params.any? {|param| s.key?(param.name) }
            s_ = s.except(type_params.map(&:name))
 diff --git a/lib/steep/interface/shape.rb b/lib/steep/interface/shape.rb
-index ec322d2..8fb0fb9 100644
+index ec322d2..6153ce9 100644
 --- a/lib/steep/interface/shape.rb
 +++ b/lib/steep/interface/shape.rb
 @@ -8,6 +8,12 @@ module Steep
@@ -622,6 +649,27 @@ index ec322d2..8fb0fb9 100644
              end
            else
              enum_for :each_name
+@@ -177,6 +201,20 @@ module Steep
+           Methods.new(substs: [*substs, subst], methods: methods)
+         end
+ 
++        # Adds every method of other, as merge! without a block does, but
++        # substitutes each method's overloads only when the method is first
++        # read. A tuple, record, or proc takes the whole Array, Hash, or Proc
++        # shape this way, and reads few of its methods.
++        def merge_lazily!(other)
++          other.each_name do |name|
++            private_method = other.methods.fetch(name).private_method?
++            self[name] = Entry.new(method_name: name, private_method: private_method) do
++              entry = other[name] or raise
++              entry.overloads
++            end
++          end
++        end
++
+         def merge!(other, &block)
+           other.each do |name, entry|
+             if block && (old_entry = methods[name])
 diff --git a/lib/steep/interface/substitution.rb b/lib/steep/interface/substitution.rb
 index 5530437..b63e198 100644
 --- a/lib/steep/interface/substitution.rb
@@ -2857,10 +2905,10 @@ index 15e3414..141b340 100644
          all_lvar_types = envs.each_with_object({}) do |env, hash| #$ Hash[Symbol, Array[AST::Types::t]]
            env.local_variable_types.each_key do |name|
 diff --git a/lib/steep/typing.rb b/lib/steep/typing.rb
-index 2ea87cf..4bd71ea 100644
+index 2ea87cf..d399780 100644
 --- a/lib/steep/typing.rb
 +++ b/lib/steep/typing.rb
-@@ -174,9 +174,9 @@ module Steep
+@@ -174,12 +174,14 @@ module Steep
        @should_update = false
  
        @errors = []
@@ -2871,8 +2919,14 @@ index 2ea87cf..4bd71ea 100644
 +      @method_calls = IdentityMap.new
  
        @cursor_context = CursorContext.new(cursor)
-       if root_context
-@@ -294,7 +294,7 @@ module Steep
+-      if root_context
++      # CursorContext#set does nothing without a cursor, and the size of the
++      # source is a walk over all of it on a runtime that does not cache it.
++      if root_context && cursor
+         cursor_context.set(0..source.buffer.content&.size || 0, root_context)
+       end
+ 
+@@ -294,7 +296,7 @@ module Steep
      end
  
      def each_typing(&block)
@@ -2881,7 +2935,7 @@ index 2ea87cf..4bd71ea 100644
      end
  
      def save!
-@@ -305,7 +305,7 @@ module Steep
+@@ -305,7 +307,7 @@ module Steep
          parent.add_typing(node, type, nil)
        end
  
