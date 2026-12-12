@@ -248,20 +248,29 @@ def check_files(files, root, factory, subtyping, resolver, sev)
   lines
 end
 
-# With a second argument N, N forked workers check the files, as Steep's
-# workers do: file i goes to worker i % N, and each starts from the
-# environment the parent built.
+# With a second argument N, N forked workers check the files. Each starts
+# from the environment the parent built. The largest files go first, each to
+# the worker with the fewest bytes so far: one file (type_construction.rb)
+# takes a fifth of the whole check, and taking every N-th file left one
+# worker with twice the work of another.
 jobs = (ARGV[1] || "1").to_i
 lines = [] #: Array[String]
 if jobs <= 1
   lines = check_files(rbs_files, root, factory, subtyping, resolver, sev)
 else
+  shares = Array.new(jobs) { [] } #: Array[Array[String]]
+  loads = Array.new(jobs, 0)
+  sized = rbs_files.map {|f| [File.size(root + "/" + f), f] }
+  sized.sort_by {|size, f| [-size, f] }.each do |size, f|
+    j = loads.index(loads.min) || 0
+    shares[j] << f
+    loads[j] += size
+  end
   readers = [] #: Array[IO]
   pids = [] #: Array[Integer]
   jobs.times do |j|
     r, w = IO.pipe
-    mine = [] #: Array[String]
-    rbs_files.each_with_index {|f, i| mine << f if i % jobs == j }
+    mine = shares[j]
     pid = fork do
       r.close
       w.write(check_files(mine, root, factory, subtyping, resolver, sev).join)
