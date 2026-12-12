@@ -148,7 +148,8 @@ Each rung runs a larger part of Steep than the one before, and each has a CRuby 
 
 ## Spinel
 
-`spinel/patches/` includes four fixes this port needed for correctness, covering a nested class named `Proc`, `Pathname#read` arguments, an `attr_reader` named like a reflection method, and the type of a block parameter in a `tap` that the analysis widened back and forth for 128 rounds.
+The pinned Spinel includes fixes for nested classes named `Proc` and for attribute readers with the same names as reflection methods.
+`spinel/patches/` still fixes `Pathname#read` arguments and the type of a block parameter in a `tap` that the analysis widened back and forth for 128 rounds.
 
 Other patches use a loop in Set, skip the break frame for inline searches on boxed collections and omit roots for boxed locals when the remaining code cannot collect.
 Empty hashes with boxed keys and values use the smallest initial table that Spinel already supports.
