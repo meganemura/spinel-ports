@@ -856,7 +856,7 @@ index 1bbada6..a640acd 100644
          annotations = self.mapping.values.flatten
          Source.construct_mapping(node: node_, annotations: annotations, mapping: mapping)
 diff --git a/lib/steep/subtyping/check.rb b/lib/steep/subtyping/check.rb
-index 09c13da..ab43f6f 100644
+index 09c13da..3e4cfb9 100644
 --- a/lib/steep/subtyping/check.rb
 +++ b/lib/steep/subtyping/check.rb
 @@ -2,6 +2,7 @@ module Steep
@@ -867,19 +867,24 @@ index 09c13da..ab43f6f 100644
  
        attr_reader :builder
        attr_reader :cache
-@@ -9,6 +10,8 @@ module Steep
+@@ -9,6 +10,9 @@ module Steep
        def initialize(builder:)
          @builder = builder
          @cache = Cache.new()
 +        @context_ids = { [nil, nil, nil] => 0 }
 +        @context_id = 0
++        @assumption_set = Set[]
          @bounds = []
        end
  
-@@ -22,6 +25,11 @@ module Steep
+@@ -21,7 +25,14 @@ module Steep
+         @instance_type = instance_type
          @class_type = class_type
          @constraints = constraints
-         @assumptions = Set[]
+-        @assumptions = Set[]
++        # A check leaves no assumption behind (push_assumption removes each in
++        # an ensure), so one Set serves every check.
++        @assumptions = @assumption_set.clear
 +        # The cache key holds a number for the three types of the context, so
 +        # a lookup hashes and compares them once per check, not once per
 +        # relation the check visits.
@@ -888,7 +893,7 @@ index 09c13da..ab43f6f 100644
  
          yield
        ensure
-@@ -30,6 +38,7 @@ module Steep
+@@ -30,6 +41,7 @@ module Steep
          @class_type = nil
          @constraints = nil
          @assumptions = nil
@@ -896,7 +901,7 @@ index 09c13da..ab43f6f 100644
        end
  
        def push_assumption(relation)
-@@ -103,7 +112,9 @@ module Steep
+@@ -103,7 +115,9 @@ module Steep
            ancestors.each_extended_module(&block)
            ancestors.each_extended_interface(&block)
          else
@@ -907,7 +912,7 @@ index 09c13da..ab43f6f 100644
          end
        end
  
-@@ -190,10 +201,20 @@ module Steep
+@@ -190,10 +204,20 @@ module Steep
          relation.type!
  
          Steep.logger.tagged(-> { "#{relation.sub_type} <: #{relation.super_type}" }) do
@@ -932,7 +937,7 @@ index 09c13da..ab43f6f 100644
              cached
            else
              if assumptions.member?(relation)
-@@ -202,7 +223,7 @@ module Steep
+@@ -202,7 +226,7 @@ module Steep
                push_assumption(relation) do
                  check_type0(relation).tap do |result|
                    Steep.logger.debug { "result=#{result.class}" }
@@ -941,7 +946,7 @@ index 09c13da..ab43f6f 100644
                  end
                end
              end
-@@ -248,6 +269,22 @@ module Steep
+@@ -248,6 +272,22 @@ module Steep
  
        include Result::Helper
  
@@ -964,7 +969,7 @@ index 09c13da..ab43f6f 100644
        def check_type0(relation)
          case
          when same_type?(relation)
-@@ -266,29 +303,29 @@ module Steep
+@@ -266,29 +306,29 @@ module Steep
            success(relation)
  
          when relation.super_type.is_a?(AST::Types::Boolean)
@@ -1003,7 +1008,7 @@ index 09c13da..ab43f6f 100644
  
          when relation.super_type.is_a?(AST::Types::Instance) && !instance_type.is_a?(AST::Types::Instance)
            All(relation) do |result|
-@@ -301,9 +338,9 @@ module Steep
+@@ -301,9 +341,9 @@ module Steep
            end
  
          when relation.sub_type.is_a?(AST::Types::Class) && !instance_type.is_a?(AST::Types::Class)
@@ -1016,7 +1021,7 @@ index 09c13da..ab43f6f 100644
  
          when relation.super_type.is_a?(AST::Types::Class) && !instance_type.is_a?(AST::Types::Class)
            All(relation) do |result|
-@@ -316,37 +353,24 @@ module Steep
+@@ -316,37 +356,24 @@ module Steep
            end
  
          when alias?(relation.sub_type)
@@ -1062,7 +1067,7 @@ index 09c13da..ab43f6f 100644
  
          when relation.sub_type.is_a?(AST::Types::Intersection) && relation.super_type.is_a?(AST::Types::Union)
            Any(relation) do |base_result|
-@@ -415,13 +439,13 @@ module Steep
+@@ -415,13 +442,13 @@ module Steep
            end
  
          when relation.sub_type.is_a?(AST::Types::Self) && !self_type.is_a?(AST::Types::Self)
@@ -1081,7 +1086,7 @@ index 09c13da..ab43f6f 100644
                relation.map {|type|
                  builder.shape(
                    type,
-@@ -429,7 +453,7 @@ module Steep
+@@ -429,7 +456,7 @@ module Steep
                  )&.public_shape() or return Failure(relation, Result::Failure::UnknownPairError.new(relation: relation))
                }
              )
@@ -1090,7 +1095,7 @@ index 09c13da..ab43f6f 100644
  
          when relation.sub_type.is_a?(AST::Types::Name::Base) && relation.super_type.is_a?(AST::Types::Name::Base)
            if relation.sub_type.name == relation.super_type.name && relation.sub_type.class == relation.super_type.class
-@@ -463,8 +487,8 @@ module Steep
+@@ -463,8 +490,8 @@ module Steep
            end
  
          when relation.sub_type.is_a?(AST::Types::Proc) && relation.super_type.is_a?(AST::Types::Proc)
@@ -1101,7 +1106,7 @@ index 09c13da..ab43f6f 100644
  
              sub_type = relation.sub_type
              super_type = relation.super_type
-@@ -490,7 +514,7 @@ module Steep
+@@ -490,7 +517,7 @@ module Steep
                  end
                end
              end
@@ -1110,7 +1115,7 @@ index 09c13da..ab43f6f 100644
  
          when relation.sub_type.is_a?(AST::Types::Tuple) && relation.super_type.is_a?(AST::Types::Tuple)
            if relation.sub_type.types.size == relation.super_type.types.size
-@@ -509,14 +533,14 @@ module Steep
+@@ -509,14 +536,14 @@ module Steep
            end
  
          when relation.sub_type.is_a?(AST::Types::Tuple) && (super_type = AST::Builtin::Array.instance_type?(relation.super_type))
@@ -1128,7 +1133,7 @@ index 09c13da..ab43f6f 100644
  
          when relation.sub_type.is_a?(AST::Types::Tuple)
            Any(relation) do |result|
-@@ -605,9 +629,9 @@ module Steep
+@@ -605,9 +632,9 @@ module Steep
            Success(relation)
  
          when relation.sub_type.is_a?(AST::Types::Literal)
@@ -1141,7 +1146,7 @@ index 09c13da..ab43f6f 100644
          else
            Failure(relation, Result::Failure::UnknownPairError.new(relation: relation))
          end
-@@ -671,13 +695,19 @@ module Steep
+@@ -671,13 +698,19 @@ module Steep
            return true
          end
  
@@ -1162,7 +1167,7 @@ index 09c13da..ab43f6f 100644
  
          method_pairs = super_interface.methods.each_with_object({}) do |(method_name, sup_method), hash| #$ Hash[Symbol, Relation[Interface::Shape::Entry]]
            if sub_method = sub_interface.methods[method_name]
-@@ -699,7 +729,9 @@ module Steep
+@@ -699,7 +732,9 @@ module Steep
        def check_method(name, relation)
          relation.method!
  
@@ -1173,7 +1178,7 @@ index 09c13da..ab43f6f 100644
  
          All(relation) do |all|
            super_method.method_types.each do |super_type|
-@@ -719,7 +751,9 @@ module Steep
+@@ -719,7 +754,9 @@ module Steep
        def check_generic_method_type(name, relation)
          relation.method!
  
@@ -1184,7 +1189,7 @@ index 09c13da..ab43f6f 100644
  
          case
          when sub_type.type_params.empty? && super_type.type_params.empty?
-@@ -727,8 +761,8 @@ module Steep
+@@ -727,8 +764,8 @@ module Steep
  
          when !sub_type.type_params.empty? && super_type.type_params.empty?
            # Check if super_type is an instance of sub_type.
@@ -1195,7 +1200,7 @@ index 09c13da..ab43f6f 100644
              sub_type_ = sub_type.instantiate(Interface::Substitution.build(sub_type.type_params.map(&:name), sub_args))
  
              sub_args.each do |s|
-@@ -761,7 +795,7 @@ module Steep
+@@ -761,7 +798,7 @@ module Steep
                  )
                end
              end
@@ -1204,7 +1209,7 @@ index 09c13da..ab43f6f 100644
  
          when sub_type.type_params.empty? && !super_type.type_params.empty?
            # Check if sub_type is an instance of super_type && no constraints on type variables (any).
-@@ -860,7 +894,9 @@ module Steep
+@@ -860,7 +897,9 @@ module Steep
          Steep.logger.tagged(-> { "#{name} : #{relation.sub_type} <: #{relation.super_type}" }) do
            relation.method!
  
@@ -1215,7 +1220,7 @@ index 09c13da..ab43f6f 100644
  
            sub_type.type_params.empty? or raise "Expected monomorphic method type: #{sub_type}"
            super_type.type_params.empty? or raise "Expected monomorphic method type: #{super_type}"
-@@ -895,7 +931,9 @@ module Steep
+@@ -895,7 +934,9 @@ module Steep
        def expand_block_given(name, relation, &block)
          relation.block!
  
@@ -1226,7 +1231,7 @@ index 09c13da..ab43f6f 100644
  
          case
          when !super_block && !sub_block
-@@ -997,7 +1035,9 @@ module Steep
+@@ -997,7 +1038,9 @@ module Steep
        def match_params(name, relation)
          relation.params!
  
@@ -1304,7 +1309,7 @@ index 7421b15..10df690 100644
            All.new(relation).tap(&block)
          end
 diff --git a/lib/steep/type_construction.rb b/lib/steep/type_construction.rb
-index 733b3d1..93a2388 100644
+index 733b3d1..fe90e85 100644
 --- a/lib/steep/type_construction.rb
 +++ b/lib/steep/type_construction.rb
 @@ -729,12 +729,177 @@ module Steep
@@ -2601,7 +2606,17 @@ index 733b3d1..93a2388 100644
        else
          raise "Unexpected node is given to `#synthesize_sendish` (#{node.type}, #{node.location.first_line})"
        end
-@@ -3288,9 +3501,11 @@ module Steep
+@@ -3274,7 +3487,8 @@ module Steep
+ 
+     def pure_send?(call, receiver, arguments)
+       return false unless call.node.type == :send || call.node.type == :csend
+-      return false unless call.pure? || KNOWN_PURE_METHODS.superset?(Set.new(call.method_decls.map(&:method_name)))
++      # The same as KNOWN_PURE_METHODS.superset? of the names, without the Set.
++      return false unless call.pure? || call.method_decls.all? {|decl| KNOWN_PURE_METHODS.include?(decl.method_name) }
+ 
+       argishes = [*arguments]
+       argishes << receiver if receiver
+@@ -3288,9 +3502,11 @@ module Steep
        return unless call.node.type == :send || call.node.type == :csend
  
        call.method_decls.each do |decl|
@@ -2616,7 +2631,19 @@ index 733b3d1..93a2388 100644
        end
  
        nil
-@@ -3711,7 +3926,7 @@ module Steep
+@@ -3633,6 +3849,11 @@ module Steep
+     }
+ 
+     def try_special_method(node, receiver_type:, method_name:, method_overload:, arguments:, block_params:, block_body:, hint:)
++      # Every decl of an overload is named after the method called, and the
++      # special methods are compact and lambda: skip building the decls of
++      # any other call.
++      return nil unless method_name == :compact || method_name == :lambda
++
+       method_type = method_overload.method_type
+       decls = method_overload.method_decls(method_name).to_set
+ 
+@@ -3711,7 +3932,7 @@ module Steep
        fails = []
  
        method.overloads.each do |overload|
@@ -2625,7 +2652,7 @@ index 733b3d1..93a2388 100644
            typing.new_child() do |child_typing|
              constr = self.with_new_typing(child_typing)
  
-@@ -4888,13 +5103,17 @@ module Steep
+@@ -4888,13 +5109,17 @@ module Steep
        nodes =
          case node.type
          when :class, :module
@@ -2645,7 +2672,7 @@ index 733b3d1..93a2388 100644
          else
            return false
          end
-@@ -4931,7 +5150,10 @@ module Steep
+@@ -4931,7 +5156,10 @@ module Steep
  
      def partition_flatten_types(type, &block)
        types = flatten_union(deep_expand_alias(type) || type)
