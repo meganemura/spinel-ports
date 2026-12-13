@@ -22,6 +22,9 @@ env:
 jobs:
   rbs:
     runs-on: ubuntu-24.04
+    permissions:
+      # Appends a line to the status branch.
+      contents: write
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,5 +47,18 @@ jobs:
       - name: Build Spinel
         run: spinel/build.sh "$WORK/spinel"
       - run: rbs/bin/setup "$WORK"
-      - run: rbs/bin/build "$WORK"
+      - name: Build
+        run: |
+          s=$SECONDS; rbs/bin/build "$WORK"; echo $((SECONDS - s)) >> "$WORK/build.seconds"
       - run: rbs/bin/test "$WORK"
+
+      # One line per run for the status page, also after a failed step, so
+      # the page shows a port that broke. Runs on other branches stay off it.
+      - name: Record the run for the status page
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          ruby status/record.rb --port rbs \
+            --result "${{ job.status }}" \
+            --build-seconds "$WORK/build.seconds" \
+            --check "stdlib=$WORK/out-stdlib" \
+            --patches steep/patches | status/append.sh

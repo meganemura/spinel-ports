@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spinel-ports: where each port stands</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #ffffff; --text: #1f1f1f; --muted: #6b6b6b; --grid: #e7e7e7;
+    --good: #1a7f37; --bad: #cf222e;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #8e5bd9; --s5: #d6336c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface: #191919; --text: #efefef; --muted: #9c9c9c; --grid: #303030;
+      --good: #3fb950; --bad: #f85149;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #9d6fe6; --s5: #e0517f;
+    }
+  }
+  body { margin: 0 auto; max-width: 760px; padding: 24px 16px 48px; background: var(--surface); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 32px 0 4px; }
+  p.note { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+  .ports { list-style: none; padding: 0; margin: 12px 0; }
+  .ports li { padding: 10px 0; border-top: 1px solid var(--grid); }
+  .ports .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .ports .name { font-weight: 600; }
+  .ports .what { color: var(--muted); font-size: 13px; }
+  .ports .facts { font-size: 13px; margin-top: 4px; }
+  .ports .facts span { display: block; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ng { color: var(--bad); font-weight: 600; }
+  .wait { color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 4px 0; }
+  .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { fill: var(--muted); font-size: 11px; }
+  svg .grid { stroke: var(--grid); stroke-width: 1; }
+  svg .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  svg .dot { stroke: var(--surface); stroke-width: 2; }
+  h3 { font-size: 15px; margin: 20px 0 4px; }
+  details { margin-top: 32px; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  th, td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  a { color: var(--s1); }
+</style>
+</head>
+<body>
+<h1>spinel-ports: where each port stands</h1>
+<p class="note"><a href="https://github.com/meganemura/spinel-ports">github.com/meganemura/spinel-ports</a></p>
+<p class="note">Each port builds a Ruby tool with <a href="https://github.com/matz/spinel">Spinel</a>, the compiler from Ruby to C, and checks that the binary prints what the same program prints on CRuby.
+A port is done when its output is the same and it needs no patch. Each workflow runs once a day; <a href="history.jsonl">history.jsonl</a> holds every run.</p>
+
+<h2>The ports</h2>
+<p class="note">The newest run of each port. Time is the wall time of the timed check on a GitHub-hosted runner; a run on a busy runner can be slower by a tenth.</p>
+<ul class="ports" id="ports"></ul>
+
+<h2>Next</h2>
+<p class="note">RuboCop is in progress and is not built by a workflow yet. A build with one cop gives the same output as CRuby on about 1,200 files; the next step is every Layout cop.</p>
+
+<h2>Spinel time against CRuby</h2>
+<p class="note">The Spinel binary's wall time as a share of CRuby's, for each timed check. Below 100% the binary is faster.</p>
+<div class="legend" id="legend-speed"></div><div id="chart-speed"></div>
+
+<h2>Patches still needed</h2>
+<p class="note">Lines that the patches add or remove: in the gems a port builds, and in Spinel itself (<code>spinel/patches</code>, shared by every port). A patch works around a Spinel behavior until the fix is upstream, so these should fall to 0.</p>
+<div class="legend" id="legend-patches"></div><div id="chart-patches"></div>
+
+<details>
+<summary>Table of every run</summary>
+<table id="table"></table>
+</details>
+
+<script>
+// The order of the ports, smallest step first. A port with no line yet is listed as waiting.
+const PORTS = [
+  { id: 'steep', title: 'Steep', what: 'The type checker, on its own smoke tests (rung 8) and on its own code (rung 9)', color: '--s1' },
+  { id: 'rbs-inline', title: 'rbs-inline', what: 'Writes RBS from the type comments in Ruby code', color: '--s2' },
+  { id: 'typegap', title: 'typegap', what: 'Steep\'s checker and the typegap rules, on a small project', color: '--s3' },
+  { id: 'rbs', title: 'rbs validate', what: 'Validates the core and every stdlib signature', color: '--s4' }
+];
+
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const day = at => at.slice(0, 16).replace('T', ' ') + ' UTC';
+const secs = s => s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${s.toFixed(1)} s`;
+const mib = kib => `${Math.round(kib / 1024).toLocaleString()} MiB`;
+const pct = check => Math.round(100 * check.spinel.wall / check.cruby.wall);
+
+function chart(target, rows, series, suffix = '') {
+  const width = 720, height = 220, left = 44, right = 16, top = 12, bottom = 28;
+  const points = rows.filter(row => series.some(s => s.value(row) != null));
+  const host = document.getElementById(target);
+  if (points.length === 0) { host.innerHTML = '<p class="note">No run has measured this yet.</p>'; return; }
+  const times = points.map(row => Date.parse(row.at));
+  const t0 = Math.min(...times), t1 = Math.max(...times);
+  const max = Math.max(1, ...points.flatMap(row => series.map(s => s.value(row) ?? 0)));
+  // Four gridline steps of 1, 2 or 5 times a power of ten, so every tick is a whole number.
+  const rough = max / 4, magnitude = Math.pow(10, Math.floor(Math.log10(rough)));
+  const tick = Math.max(1, [1, 2, 5, 10].map(m => m * magnitude).find(t => t >= rough));
+  const ceiling = tick * 4;
+  const x = t => left + (t1 === t0 ? (width - left - right) / 2 : (t - t0) / (t1 - t0) * (width - left - right));
+  const y = v => top + (1 - v / ceiling) * (height - top - bottom);
+  let svg = `<svg viewBox="0 0 ${width} ${height}" role="img">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = ceiling * i / 4;
+    svg += `<line class="grid" x1="${left}" x2="${width - right}" y1="${y(v)}" y2="${y(v)}"/>`;
+    svg += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v).toLocaleString()}${suffix}</text>`;
+  }
+  const label = t => new Date(t).toISOString().slice(0, t1 - t0 < 2 * 864e5 ? 16 : 10).replace('T', ' ');
+  svg += `<text x="${x(t0)}" y="${height - 8}" text-anchor="start">${label(t0)}</text>`;
+  if (t1 !== t0) svg += `<text x="${x(t1)}" y="${height - 8}" text-anchor="end">${label(t1)}</text>`;
+  for (const s of series) {
+    const own = points.filter(row => s.value(row) != null);
+    if (own.length === 0) continue;
+    const color = css(s.color);
+    svg += `<path class="line" d="${own.map((row, i) => `${i ? 'L' : 'M'}${x(Date.parse(row.at))},${y(s.value(row))}`).join(' ')}" stroke="${color}"/>`;
+    for (const row of own) {
+      svg += `<circle class="dot" r="4" cx="${x(Date.parse(row.at))}" cy="${y(s.value(row))}" fill="${color}">` +
+        `<title>${label(Date.parse(row.at))} ${esc(s.name)}: ${s.value(row).toLocaleString()}${suffix} (commit ${esc((row.commit || '').slice(0, 7))})</title></circle>`;
+    }
+  }
+  host.innerHTML = svg + '</svg>';
+}
+
+function legend(target, series) {
+  document.getElementById(target).innerHTML =
+    series.map(s => `<span><i style="background:${css(s.color)}"></i>${esc(s.name)}</span>`).join('');
+}
+
+function ports(rows) {
+  document.getElementById('ports').innerHTML = PORTS.map(port => {
+    const last = rows.filter(row => row.port === port.id).at(-1);
+    let state = '<span class="wait">no run yet</span>', facts = '';
+    if (last) {
+      state = last.result === 'success'
+        ? '<span class="ok">same as CRuby</span>'
+        : '<span class="ng">differs or failed</span>';
+      const parts = [`<span>${day(last.at)}</span>`];
+      for (const check of last.checks || []) {
+        parts.push(`<span>${esc(check.name)}: Spinel ${secs(check.spinel.wall)}, CRuby ${secs(check.cruby.wall)} (${pct(check)}%), ` +
+          `memory ${mib(check.spinel.rss_kib)} / ${mib(check.cruby.rss_kib)}</span>`);
+      }
+      if (last.build_seconds != null) parts.push(`<span>build ${secs(last.build_seconds)}</span>`);
+      parts.push(`<span>gem patches ${last.gem_patches.lines.toLocaleString()} lines in ${last.gem_patches.files} files</span>`);
+      parts.push(`<span>Spinel ${esc(last.spinel.slice(0, 7))}</span>`);
+      facts = `<div class="facts">${parts.join('')}</div>`;
+    }
+    return `<li><div class="head"><span class="name">${esc(port.title)}</span>${state}</div>` +
+      `<div class="what">${esc(port.what)}</div>${facts}</li>`;
+  }).join('');
+}
+
+function speed(rows) {
+  const names = [...new Set(rows.flatMap(row => (row.checks || []).map(c => `${row.port}|${c.name}`)))];
+  const colors = ['--s1', '--s2', '--s3', '--s4', '--s5'];
+  const series = names.map((key, i) => {
+    const [port, name] = key.split('|');
+    const title = PORTS.find(p => p.id === port)?.title ?? port;
+    return {
+      name: title === name ? name : `${title} ${name}`, color: colors[i % colors.length],
+      value: row => {
+        if (row.port !== port) return null;
+        const check = (row.checks || []).find(c => c.name === name);
+        return check ? pct(check) : null;
+      }
+    };
+  });
+  legend('legend-speed', series);
+  chart('chart-speed', rows, series, '%');
+}
+
+function patches(rows) {
+  const series = PORTS.map(port => ({
+    name: port.title, color: port.color,
+    value: row => row.port === port.id ? row.gem_patches.lines : null
+  }));
+  series.push({ name: 'Spinel', color: '--s5', value: row => row.spinel_patches.lines });
+  legend('legend-patches', series);
+  chart('chart-patches', rows, series);
+}
+
+function table(rows) {
+  const head = '<tr><th>Run</th><th>Port</th><th>Result</th><th>Spinel / CRuby</th><th>Gem patch lines</th><th>Spinel patch lines</th><th>Commit</th></tr>';
+  const body = rows.slice().reverse().map(row => {
+    const checks = (row.checks || []).map(c => `${esc(c.name)} ${pct(c)}%`).join(', ') || '-';
+    return `<tr><td>${day(row.at)}</td><td>${esc(row.port)}</td><td>${row.result === 'success' ? 'same' : 'differs'}</td>` +
+      `<td>${checks}</td><td>${row.gem_patches.lines}</td><td>${row.spinel_patches.lines}</td><td>${esc((row.commit || '').slice(0, 7))}</td></tr>`;
+  }).join('');
+  document.getElementById('table').innerHTML = head + body;
+}
+
+fetch('history.jsonl').then(r => r.ok ? r.text() : '').then(text => {
+  const rows = text.split('\n').filter(Boolean).map(line => JSON.parse(line))
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  ports(rows); speed(rows); patches(rows); table(rows);
+});
+</script>
+</body>
+</html>

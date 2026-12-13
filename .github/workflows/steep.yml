@@ -25,6 +25,9 @@ env:
 jobs:
   steep:
     runs-on: ubuntu-24.04
+    permissions:
+      # Appends a line to the status branch.
+      contents: write
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,7 +64,7 @@ jobs:
       - name: Rung 8, Steep's smoke tests
         run: |
           ruby steep/rungs/expect.rb "$WORK"/steep-src/smoke/*/ > "$WORK/expect8.txt"
-          steep/bin/build 8 "$WORK"
+          s=$SECONDS; steep/bin/build 8 "$WORK"; echo $((SECONDS - s)) >> "$WORK/build.seconds"
           EXPECT="$WORK/expect8.txt" RUBYOPT=-rbundler/setup \
             steep/bin/check 8 "$WORK" "$WORK/gems/rbs-4.2.0" "$WORK"/steep-src/smoke/*/
 
@@ -77,6 +80,18 @@ jobs:
 
       - name: Rung 9, Steep checks itself
         run: |
-          steep/bin/build 9 "$WORK"
+          s=$SECONDS; steep/bin/build 9 "$WORK"; echo $((SECONDS - s)) >> "$WORK/build.seconds"
           EXPECT="$WORK/expect9.txt" RUBYOPT=-rbundler/setup \
             steep/bin/check 9 "$WORK" "$WORK/app.plan"
+
+      # One line per run for the status page, also after a failed step, so
+      # the page shows a port that broke. Runs on other branches stay off it.
+      - name: Record the run for the status page
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          ruby status/record.rb --port steep \
+            --result "${{ job.status }}" \
+            --build-seconds "$WORK/build.seconds" \
+            --check "rung 8=$WORK/out8" \
+            --check "rung 9=$WORK/out9" \
+            --patches steep/patches | status/append.sh

@@ -1,5 +1,8 @@
 # spinel-ports
 
+[![same output as CRuby](https://img.shields.io/endpoint?url=https://meganemura.github.io/spinel-ports/badge-ports.json)](https://meganemura.github.io/spinel-ports/)
+[![Steep on Spinel, time of CRuby](https://img.shields.io/endpoint?url=https://meganemura.github.io/spinel-ports/badge-steep.json)](https://meganemura.github.io/spinel-ports/)
+
 Ruby programs built with [Spinel](https://github.com/matz/spinel), the ahead-of-time compiler from Ruby to C, and checked against the same programs on CRuby.
 
 Each port lives in its own directory with the patches it needs, a build script, and a CI workflow of its own.
@@ -7,6 +10,8 @@ A port is a place to learn what Spinel needs. The fixes that belong in Spinel or
 
 > [!WARNING]
 > This is an experiment. Nothing here is a supported build of the ported programs.
+
+[The status page](https://meganemura.github.io/spinel-ports/) shows where each port stands: whether its output is the same as CRuby's, its time and memory against CRuby, and how many patch lines it still needs. Each port's workflow adds a line once a day; [status/README.md](status/README.md) says what a line holds.
 
 ## Ports
 

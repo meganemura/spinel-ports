@@ -1,5 +1,8 @@
 # spinel-ports
 
+[![same output as CRuby](https://img.shields.io/endpoint?url=https://meganemura.github.io/spinel-ports/badge-ports.json)](https://meganemura.github.io/spinel-ports/)
+[![Steep on Spinel, time of CRuby](https://img.shields.io/endpoint?url=https://meganemura.github.io/spinel-ports/badge-steep.json)](https://meganemura.github.io/spinel-ports/)
+
 このリポジトリでは、Ruby から C への事前コンパイラー [Spinel](https://github.com/matz/spinel) で Ruby プログラムをビルドし、同じプログラムを CRuby で実行した結果と比較します。
 
 移植ごとにディレクトリを用意し、必要なパッチ、ビルドスクリプト、専用の CI ワークフローをまとめています。
@@ -8,6 +11,11 @@ Spinel や移植先のライブラリに取り込むべき修正は各プロジ�
 
 > [!WARNING]
 > これは実験です。ここにあるものは、移植したプログラムの正式なビルドではありません。
+
+各移植の現在地は[状況のページ](https://meganemura.github.io/spinel-ports/)にあります。
+出力が CRuby と同じか、CRuby と比べた時間とメモリ、まだ必要なパッチの行数が分かります。
+各移植のワークフローが 1 日 1 回、1 行ずつ足します。
+1 行に何が入るかは [status/README.md](status/README.md) に書いてあります。
 
 ## 移植
 
