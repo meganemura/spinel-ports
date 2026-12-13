@@ -1,0 +1,11 @@
+#!/bin/sh
+# Builds the rbs port: rbs/validate.rb into WORK/rbs-validate.
+# Usage: rbs/bin/build WORK   (SPINEL names the compiler, OPT=2 keeps -O2)
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+work=${1:?usage: rbs/bin/build WORK}
+cc=$here/../steep/tools/cc-o0.sh
+[ "${OPT:-0}" = 2 ] && cc=cc
+LANG=C.UTF-8 "${SPINEL:-$work/spinel/spinel}" --no-inline-rbs --timing --incremental \
+  --jobs="$(nproc)" --cc="$cc" -I"$work/gems/rbs-4.2.0/lib" \
+  "$here/validate.rb" -o "$work/rbs-validate"

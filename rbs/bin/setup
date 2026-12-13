@@ -1,0 +1,6 @@
+#!/bin/sh
+# Fetches and patches the gems of the Steep port, which hold the patched rbs
+# that this port builds.
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+exec "$here/../steep/bin/setup" "${1:?usage: rbs/bin/setup WORK}"

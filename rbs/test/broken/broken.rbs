@@ -1,0 +1,15 @@
+class Shelf
+  def books: () -> Array[Book]
+  def first: () -> Hash[Symbol]
+  def owner: () -> Missing::Owner
+end
+
+interface _ShelfReader
+  def read: (Integer, String) -> Shelf[Integer]
+end
+
+type shelves = Array[Shelf, Shelf]
+
+STOCK: Unknown
+
+$shelf: Shelf

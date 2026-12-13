@@ -1,0 +1,37 @@
+#!/bin/bash
+# Runs the Spinel build and the CRuby twin on the same signatures and
+# compares their output and exit status.
+# Usage: rbs/bin/test WORK [SIG_DIR ...]
+# Without SIG_DIR, it validates core with test/broken, then core with every
+# stdlib library.
+set -euo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd)
+work=$(cd "${1:?usage: rbs/bin/test WORK [SIG_DIR ...]}" && pwd)
+shift
+export BUNDLE_GEMFILE="$here/../steep/Gemfile"
+rbs=$work/gems/rbs-4.2.0
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+compare() { # compare NAME DIR...
+  name=$1; shift
+  set +e
+  bundle exec ruby -I"$rbs/lib" "$here/validate.rb" "$@" > "$tmp/twin.txt"
+  twin=$?
+  "$work/rbs-validate" "$@" > "$tmp/native.txt"
+  native=$?
+  set -e
+  diff -u "$tmp/twin.txt" "$tmp/native.txt"
+  if [ "$twin" != "$native" ]; then
+    echo "$name: exit $twin under CRuby, $native under Spinel" >&2
+    exit 1
+  fi
+  echo "$name: $(wc -l < "$tmp/native.txt") lines, exit $native, same"
+}
+
+if [ $# -gt 0 ]; then
+  compare "given" "$rbs/core" "$@"
+else
+  compare "broken" "$rbs/core" "$here/test/broken"
+  compare "stdlib" "$rbs/core" "$rbs"/stdlib/*/0
+fi

@@ -1642,6 +1642,68 @@ index d71bae1..03ce89e 100644
          with_bool(&block)
          [nil, 1, Object.new, BlankSlate.new, "hello, world!"].each(&block)
        end
+diff --git a/lib/rbs/validator.rb b/lib/rbs/validator.rb
+index be94872..4896874 100644
+--- a/lib/rbs/validator.rb
++++ b/lib/rbs/validator.rb
+@@ -117,25 +117,43 @@ module RBS
+       end
+     end
+ 
+-    def validate_type_params(params, type_name: , method_name: nil, location:)
+-      # @type var each_node: ^() { (Symbol) -> void } -> void
+-      each_node = -> (&block) do
+-        params.each do |param|
+-          block[param.name]
+-        end
++    # The type parameter graph as an object that includes TSort, in place of
++    # two lambdas that take a block: Spinel refuses a block that reads the
++    # lambda's own &block parameter here.
++    class TypeParamGraph
++      include TSort
++
++      def initialize(nodes, children)
++        @nodes = nodes
++        @children = children
+       end
+-      # @type var each_child: ^(Symbol) { (Symbol) -> void } -> void
+-      each_child = -> (name, &block) do
+-        if param = params.find {|p| p.name == name }
+-          [param.upper_bound_type, param.lower_bound_type].compact.each do |bound|
+-            bound.free_variables.each do |tv|
+-              block[tv]
+-            end
++
++      def tsort_each_node(&block)
++        @nodes.each(&block)
++      end
++
++      def tsort_each_child(name, &block)
++        (@children[name] || []).each(&block)
++      end
++    end
++
++    def validate_type_params(params, type_name: , method_name: nil, location:)
++      # The first parameter of a name gives its children, as params.find did.
++      children = {} #: Hash[Symbol, Array[Symbol]]
++      params.each do |param|
++        next if children.key?(param.name)
++        list = [] #: Array[Symbol]
++        [param.upper_bound_type, param.lower_bound_type].compact.each do |bound|
++          bound.free_variables.each do |tv|
++            list << tv
+           end
+         end
++        children[param.name] = list
+       end
+ 
+-      TSort.each_strongly_connected_component(each_node, each_child) do |names|
++      # The components as a list, in the same order: Spinel also refuses the
++      # block below when TSort calls it.
++      TypeParamGraph.new(params.map(&:name), children).strongly_connected_components.each do |names|
+         if names.size > 1
+           params = names.map do |name|
+             params.find {|param| param.name == name} or raise
 diff --git a/lib/rbs/variance_calculator.rb b/lib/rbs/variance_calculator.rb
 index ba033ea..fe06120 100644
 --- a/lib/rbs/variance_calculator.rb

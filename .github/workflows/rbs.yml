@@ -1,0 +1,48 @@
+name: rbs
+
+on:
+  schedule:
+    - cron: "45 18 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: rbs
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  WORK: ${{ github.workspace }}/work
+  LANG: C.UTF-8
+  BUNDLE_GEMFILE: ${{ github.workspace }}/steep/Gemfile
+  CCACHE_DIR: ${{ github.workspace }}/work/ccache
+  SPINEL_CACHE_DIR: ${{ github.workspace }}/work/spinel-cache
+
+jobs:
+  rbs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+
+      - run: sudo apt-get install -y ccache
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            work/ccache
+            work/spinel-cache
+          key: rbs-units-${{ github.run_id }}
+          restore-keys: rbs-units-
+
+      - name: Build Spinel
+        run: spinel/build.sh "$WORK/spinel"
+      - run: rbs/bin/setup "$WORK"
+      - run: rbs/bin/build "$WORK"
+      - run: rbs/bin/test "$WORK"
