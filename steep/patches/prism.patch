@@ -224,7 +224,7 @@ index 5a086a7..ed6df90 100644
 +require "prism/translation/parser"
 +require "prism/translation/parser_versions"
 diff --git a/lib/prism/translation/parser.rb b/lib/prism/translation/parser.rb
-index 70031f1..b10bb0a 100644
+index 70031f1..001251f 100644
 --- a/lib/prism/translation/parser.rb
 +++ b/lib/prism/translation/parser.rb
 @@ -3,7 +3,7 @@
@@ -236,28 +236,8 @@ index 70031f1..b10bb0a 100644
    require "parser"
  rescue LoadError
    warn(<<~MSG)
-@@ -101,7 +101,8 @@ module Prism
-         source = source_buffer.source
- 
-         offset_cache = build_offset_cache(source)
--        result = unwrap(@parser.parse(source, **prism_options), offset_cache)
-+        # Spinel calls no method on a module kept in an ivar; Prism is the default.
-+        result = unwrap(Prism.parse(source, **prism_options), offset_cache)
- 
-         build_ast(result.value, offset_cache)
-       ensure
-@@ -114,7 +115,8 @@ module Prism
-         source = source_buffer.source
- 
-         offset_cache = build_offset_cache(source)
--        result = unwrap(@parser.parse(source, **prism_options), offset_cache)
-+        # Spinel calls no method on a module kept in an ivar; Prism is the default.
-+        result = unwrap(Prism.parse(source, **prism_options), offset_cache)
- 
-         [
-           build_ast(result.value, offset_cache),
 diff --git a/lib/prism/translation/parser/compiler.rb b/lib/prism/translation/parser/compiler.rb
-index b62b1da..a6f1681 100644
+index b62b1da..0b3fc3b 100644
 --- a/lib/prism/translation/parser/compiler.rb
 +++ b/lib/prism/translation/parser/compiler.rb
 @@ -1996,12 +1996,12 @@ module Prism
@@ -291,28 +271,6 @@ index b62b1da..a6f1681 100644
          end
  
          # Visit a block node on a call.
-@@ -2150,7 +2150,9 @@ module Prism
-             current_length = 0
-             current_line = +""
- 
--            escaped.filter_map.with_index do |escaped_line, index|
-+            # Spinel: no filter_map.with_index chain; walk the indexes.
-+            (0...escaped.size).filter_map do |index|
-+              escaped_line = escaped[index]
-               unescaped_line = unescaped.fetch(index, "")
-               current_length += escaped_line.bytesize
-               current_line << unescaped_line
-@@ -2203,7 +2205,9 @@ module Prism
-             current_normalized_length = 0
- 
-             emitted_count = 0
--            unescaped.filter_map.with_index do |unescaped_line, index|
-+            # Spinel: no filter_map.with_index chain; walk the indexes.
-+            (0...unescaped.size).filter_map do |index|
-+              unescaped_line = unescaped[index]
-               current_line << unescaped_line
-               current_normalized_length += normalized_lengths.fetch(index, 0)
- 
 diff --git a/lib/prism/translation/parser/lexer.rb b/lib/prism/translation/parser/lexer.rb
 index 226128c..ff73e01 100644
 --- a/lib/prism/translation/parser/lexer.rb

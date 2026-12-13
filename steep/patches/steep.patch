@@ -827,27 +827,10 @@ index af30f5b..199bd41 100644
        end
  
 diff --git a/lib/steep/source.rb b/lib/steep/source.rb
-index 1bbada6..a640acd 100644
+index 1bbada6..e33c78e 100644
 --- a/lib/steep/source.rb
 +++ b/lib/steep/source.rb
-@@ -24,10 +24,12 @@ module Steep
-         value(token)
-       end
- 
--      self.emit_lambda = true
--      self.emit_procarg0 = true
--      self.emit_kwargs = true
--      self.emit_forward_arg = true
-+      # Readers in place of the class-level setters: Spinel refuses
-+      # `self.emit_lambda = true` in this class body.
-+      def self.emit_lambda = true
-+      def self.emit_procarg0 = true
-+      def self.emit_kwargs = true
-+      def self.emit_forward_arg = true
-     end
- 
-     def self.new_parser
-@@ -78,8 +80,7 @@ module Steep
+@@ -78,8 +78,7 @@ module Steep
          end
        end
  
@@ -857,7 +840,7 @@ index 1bbada6..a640acd 100644
  
        if node
          node = insert_type_node(node, type_comments)
-@@ -298,7 +299,7 @@ module Steep
+@@ -298,7 +297,7 @@ module Steep
      def annotations(block:, factory:, context:)
        annotations =
          if block
@@ -866,7 +849,7 @@ index 1bbada6..a640acd 100644
          else
            []
          end #: Array[AST::Annotation::t]
-@@ -321,11 +322,13 @@ module Steep
+@@ -321,11 +320,13 @@ module Steep
  
      def each_block_annotation(node, &block)
        if block
@@ -882,7 +865,7 @@ index 1bbada6..a640acd 100644
        end
      end
  
-@@ -350,7 +353,9 @@ module Steep
+@@ -350,7 +351,9 @@ module Steep
          end
          parents.shift()
        else
@@ -893,7 +876,7 @@ index 1bbada6..a640acd 100644
        end
      end
  
-@@ -447,8 +452,7 @@ module Steep
+@@ -447,8 +450,7 @@ module Steep
          node_ = Source.delete_defs(node, defs)
  
          # @type var mapping: Hash[Parser::AST::Node, Array[AST::Annotation::t]]
