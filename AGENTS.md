@@ -19,7 +19,7 @@ Do not reference private tools, private repositories, personal paths, or interna
 - A port's output under Spinel must equal its output under CRuby. A patch to a ported library never changes the CRuby output; run the CRuby twin before and after.
 - A patch is a workaround until the fix is in Spinel or in the library. Say in the commit message which Spinel behavior it works around. Sending a fix upstream is the owner's call.
 - Pin what a port builds: the Spinel commit in `spinel/pin`, the gem versions, and each action by its full commit SHA.
-- A Spinel build of a large program takes many minutes. A workflow keeps the compiled units in a cache of its own (`SPINEL_CACHE_DIR`, ccache) and runs on a schedule or on demand.
+- A Spinel build of a large program takes many minutes. A workflow keeps the compiled units in a cache of its own (`SPINEL_CACHE_DIR`, ccache) and runs every night, on demand, and on a push to main that changes the files it builds.
 - A number in a README comes from a run. Say what ran and on what machine.
 - Comments say why. Scripts are shell or Ruby. Do not write or run Python.
 - A release or a change of the repository's visibility is the owner's to run.

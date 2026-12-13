@@ -1,12 +1,19 @@
 # Builds the Steep port with the patched Spinel and checks that the binary
 # reports what Steep reports. A cold run takes about 30 minutes, so it runs
-# every night and on demand, not on every push.
+# every night, on demand, and on a push to main that changes what it builds.
 name: steep
 
 on:
   schedule:
     - cron: "0 18 * * *"
   workflow_dispatch:
+  # A push to main runs the port only when it changes what the port builds.
+  push:
+    branches: [main]
+    paths:
+      - "spinel/**"
+      - "steep/**"
+      - .github/workflows/steep.yml
 
 concurrency:
   group: steep

@@ -26,7 +26,7 @@ A port is a place to learn what Spinel needs. The fixes that belong in Spinel or
 
 - `spinel/` builds Spinel at a pinned commit with the patches in `spinel/patches/`. Every port uses this one build.
 - `<port>/` holds the port: its patches, its entry programs, and its scripts.
-- `.github/workflows/<port>.yml` builds and checks one port. A Spinel build of a large program takes many minutes, so each workflow keeps its compiled units in a cache of its own and runs on a schedule or on demand.
+- `.github/workflows/<port>.yml` builds and checks one port. A Spinel build of a large program takes many minutes, so each workflow keeps its compiled units in a cache of its own and runs every night, on demand, and on a push to main that changes the files it builds.
 
 ## Build Spinel
 

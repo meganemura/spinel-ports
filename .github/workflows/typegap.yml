@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "30 18 * * *"
   workflow_dispatch:
+  # A push to main runs the port only when it changes what the port builds.
+  push:
+    branches: [main]
+    paths:
+      - "spinel/**"
+      - "steep/**"
+      - "rbs-inline/**"
+      - "typegap/**"
+      - .github/workflows/typegap.yml
 
 concurrency:
   group: typegap

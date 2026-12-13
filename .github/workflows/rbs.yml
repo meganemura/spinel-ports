@@ -4,6 +4,20 @@ on:
   schedule:
     - cron: "45 18 * * *"
   workflow_dispatch:
+  # A push to main runs the port only when it changes what the port builds.
+  push:
+    branches: [main]
+    paths:
+      - "spinel/**"
+      - steep/bin/setup
+      - steep/gems.txt
+      - "steep/patches/**"
+      - "steep/native/**"
+      - steep/tools/cc-o0.sh
+      - steep/Gemfile
+      - steep/Gemfile.lock
+      - "rbs/**"
+      - .github/workflows/rbs.yml
 
 concurrency:
   group: rbs
