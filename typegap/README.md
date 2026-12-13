@@ -6,7 +6,7 @@ The checker reads rung 9 plans and collects reports during a single pass over th
 
 ## Build and compare
 
-Run from the repository root with Ruby 3.4, Bundler and the [Spinel build dependencies](../README.md).
+Run from the repository root with Ruby 4.0, Bundler and the [Spinel build dependencies](../README.md).
 Use an absolute path for WORK.
 
 ```sh
@@ -66,7 +66,7 @@ The checker inherits rung 9's scope, including the omission of signature validat
 ## Compatibility notes
 
 - Prism parses Ruby directly. The standalone generator skips its parser gem adapter. The checker uses the adapter but only needs the Racc superclass. Loading Racc's unused dynamic reduction loop produces invalid C with GCC 14.
-- Multiple annotations in a comment share one sort key. The port reproduces the ordering of CRuby 3.4's integer sort for those members. Other Ruby versions can order ties differently.
+- Multiple annotations in a comment share one sort key. The port reproduces the ordering of CRuby's integer sort for those members (the same in CRuby 3.3 and 4.0). Other Ruby versions can order ties differently.
 - StatsCalculator's result classes use named structs because an anonymous superclass makes Spinel reject calls to unrelated readers named ancestors.
 - Typegap reads the RBS method table through a dedicated reader. Spinel can infer an array for a safe navigation call to methods on a receiver of unknown type.
 - Two partitions of boxed arrays use explicit loops. Steep's union builder collects names directly, and its choice of overload tests success? before saving the typing.

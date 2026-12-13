@@ -3,7 +3,7 @@
 rbs-inline 0.14.0 で Ruby の注釈から RBS 署名を生成します。
 実行ファイルは [Steep の移植](../steep/) の RBS と Prism のパーサーを使います。
 
-Ruby 3.4 と [Spinel のビルドに必要なもの](../README.ja.md) を用意して、リポジトリのルートから実行します。
+Ruby 4.0 と [Spinel のビルドに必要なもの](../README.ja.md) を用意して、リポジトリのルートから実行します。
 
 ```sh
 export WORK=$(mktemp -d)
@@ -22,5 +22,5 @@ rbs-inline/bin/test "$WORK"
 `rbs-inline/bin/test` の引数にプロジェクトのディレクトリーを追加すると、各プロジェクトの `lib` でも比較できます。
 `rbs-inline/bin/bench "$WORK" PROJECT` で、起動から署名生成の完了までの時間を測れます。
 
-注釈の並べ替えのキーが同じ場合は、CRuby 3.4 と同じ順になります。
+注釈の並べ替えのキーが同じ場合は、CRuby と同じ順になります(CRuby 3.3 と 4.0 で同じ)。
 パーサーには Prism を直接使うため、parser gem 用のアダプターは読み込みません。

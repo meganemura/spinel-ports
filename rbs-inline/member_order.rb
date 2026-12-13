@@ -1,5 +1,5 @@
 # rbs-inline gives every annotation in a comment the same start_line.
-# CRuby 3.4's integer sort_by! can reorder ties. Reproduce the partition
+# CRuby's integer sort_by! can reorder ties. Reproduce the partition
 # boundaries of rb_uniform_intro_sort_2 (ruby/ruby enum.c) for that one
 # sort, leaving the CRuby twin on the gem's original implementation.
 module MemberOrder

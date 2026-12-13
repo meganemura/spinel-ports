@@ -1,6 +1,6 @@
 # rbs_inline: enabled
 # A group of annotations shares a line number in the sort key.
-# More than sixteen members triggers CRuby 3.4's partition step.
+# More than sixteen members triggers CRuby's partition step.
 class Order
   # @rbs @first: String
   # @rbs @second: Integer

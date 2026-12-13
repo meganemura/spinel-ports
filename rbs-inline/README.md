@@ -3,7 +3,7 @@
 Generate RBS signatures from Ruby annotations with rbs-inline 0.14.0.
 The executable uses the RBS and Prism parsers from the [Steep port](../steep/).
 
-Run from the repository root with Ruby 3.4 and the [Spinel build dependencies](../README.md).
+Run from the repository root with Ruby 4.0 and the [Spinel build dependencies](../README.md).
 
 ```sh
 export WORK=$(mktemp -d)
@@ -22,5 +22,5 @@ The test compares generated files with the released command and the CRuby twin.
 Pass extra project directories to `rbs-inline/bin/test` to compare their `lib` trees.
 Use `rbs-inline/bin/bench "$WORK" PROJECT` to measure startup and signature generation.
 
-The port preserves CRuby 3.4's ordering when annotations have the same sort key.
+The port preserves CRuby's ordering (the same in CRuby 3.3 and 4.0) when annotations have the same sort key.
 It uses Prism directly and skips Prism's parser gem adapter.
