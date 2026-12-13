@@ -52,6 +52,7 @@ jobs:
           path: |
             work/ccache
             work/spinel-cache
+            work/fetch
           key: steep-units-${{ github.run_id }}
           restore-keys: steep-units-
 

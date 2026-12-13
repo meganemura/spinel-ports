@@ -41,6 +41,7 @@ jobs:
           path: |
             work/ccache
             work/spinel-cache
+            work/fetch
           key: rbs-inline-units-${{ github.run_id }}
           restore-keys: rbs-inline-units-
 

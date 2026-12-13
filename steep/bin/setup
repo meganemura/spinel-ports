@@ -10,23 +10,30 @@ gems=$work/gems
 mkdir -p "$gems" "$work/fetch"
 while read -r name version; do
   [ -d "$gems/$name-$version" ] && continue
-  (cd "$work/fetch" && gem fetch "$name" -v "$version" --platform ruby > /dev/null)
+  # A workflow keeps WORK/fetch in its cache, so a run downloads only new gems.
+  [ -f "$work/fetch/$name-$version.gem" ] || (cd "$work/fetch" && gem fetch "$name" -v "$version" --platform ruby > /dev/null)
   gem unpack "$work/fetch/$name-$version.gem" --target "$gems" > /dev/null
   if [ -f "$here/patches/$name.patch" ]; then
     patch -s -p1 -d "$gems/$name-$version" < "$here/patches/$name.patch"
   fi
 done < "$here/gems.txt"
 
+ccache=$(command -v ccache || true)
 archive() { # archive OUT.a CFLAGS... -- SOURCES...
   out=$1; shift
   flags=""
   while [ "$1" != "--" ]; do flags="$flags $1"; shift; done
   shift
   objs=$(mktemp -d)
+  # The sources compile at once, through ccache when it is there, so a run
+  # with the same gems takes seconds instead of about a minute.
+  pids=""
   for src in "$@"; do
     # shellcheck disable=SC2086
-    cc -O2 -w -fPIC $flags -c "$src" -o "$objs/$(echo "$src" | tr / _).o"
+    $ccache cc -O2 -w -fPIC $flags -c "$src" -o "$objs/$(echo "$src" | tr / _).o" &
+    pids="$pids $!"
   done
+  for pid in $pids; do wait "$pid"; done
   rm -f "$out"
   ar rcs "$out" "$objs"/*.o
   rm -r "$objs"

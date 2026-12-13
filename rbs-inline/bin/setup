@@ -5,7 +5,7 @@ work=${1:?usage: rbs-inline/bin/setup WORK}
 "$here/../steep/bin/setup" "$work"
 while read -r name version; do
   [ -d "$work/gems/$name-$version" ] && continue
-  (cd "$work/fetch" && gem fetch "$name" -v "$version" --platform ruby)
+  [ -f "$work/fetch/$name-$version.gem" ] || (cd "$work/fetch" && gem fetch "$name" -v "$version" --platform ruby)
   gem unpack "$work/fetch/$name-$version.gem" --target "$work/gems"
   if [ -f "$here/patches/$name.patch" ]; then
     patch -s -p1 -d "$work/gems/$name-$version" < "$here/patches/$name.patch"
