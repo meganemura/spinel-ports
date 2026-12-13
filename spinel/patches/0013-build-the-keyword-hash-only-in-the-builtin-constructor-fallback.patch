@@ -6,7 +6,7 @@ Subject: [PATCH] Build the keyword hash only in the builtin constructor
 
 The class-specific arms already bind the arguments. Emitting the fallback prelude before the switch allocated a second argument list on every call.
 ---
- src/codegen_call.c                              | 11 ++++++++++-
+ src/codegen_call_ctor.c                              | 11 ++++++++++-
  test/class_value_new_keyword_once.rb            | 16 ++++++++++++++++
  test/class_value_new_keyword_once.rb.expected   |  8 ++++++++
  test/class_value_new_keyword_override.rb        | 17 +++++++++++++++++
@@ -17,10 +17,10 @@ The class-specific arms already bind the arguments. Emitting the fallback prelud
  create mode 100644 test/class_value_new_keyword_override.rb
  create mode 100644 test/class_value_new_keyword_override.rb.expected
 
-diff --git a/src/codegen_call.c b/src/codegen_call.c
+diff --git a/src/codegen_call_ctor.c b/src/codegen_call_ctor.c
 index bf921f18..518467fe 100644
---- a/src/codegen_call.c
-+++ b/src/codegen_call.c
+--- a/src/codegen_call_ctor.c
++++ b/src/codegen_call_ctor.c
 @@ -16203,9 +16203,18 @@ void emit_class_value_new_kw(Compiler *c, int id, int recv, int boxed, Buf *b) {
             !nt_argv_has_splat(nt, argv, argc)) {
      int ta = ++g_tmp;
