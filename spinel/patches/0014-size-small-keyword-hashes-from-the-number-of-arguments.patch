@@ -1,0 +1,63 @@
+From 225f4995aa60d4091d0427f2f987c0d11ebec6f1 Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 23:05:57 +0900
+Subject: [PATCH] Size small keyword hashes from the number of arguments
+
+A call with one or two keywords reserved sixteen slots even when no splat could add any keys. Use the existing capacity hint for up to four pairs.
+---
+ src/codegen_fold.c                 | 11 +++++++++--
+ test/keyword_rest_grow.rb          |  9 +++++++++
+ test/keyword_rest_grow.rb.expected |  2 ++
+ 3 files changed, 20 insertions(+), 2 deletions(-)
+ create mode 100644 test/keyword_rest_grow.rb
+ create mode 100644 test/keyword_rest_grow.rb.expected
+
+diff --git a/src/codegen_fold.c b/src/codegen_fold.c
+index 1af72ce5..47aae656 100644
+--- a/src/codegen_fold.c
++++ b/src/codegen_fold.c
+@@ -11247,12 +11247,19 @@ int emit_kwrest_collect(Compiler *c, Scope *m, int kwh, int ds_hash_tmp,
+   int any = kwrest_any_key(c, m);
+   const char *hk = any ? "PolyPoly" : "SymPoly";
+   int krhash = ++g_tmp;
++  int en3 = 0;
++  const int *elems3 = kwh >= 0 ? nt_arr(nt, kwh, "elements", &en3) : NULL;
++  /* Without a splat the number of pairs bounds the size of the rest.
++     Five or more pairs already need the default sixteen slots. */
++  int small = !any && en3 > 0 && en3 <= 4;
++  for (int i = 0; small && i < en3; i++)
++    if (nt_kind(nt, elems3[i]) == NK_AssocSplatNode) small = 0;
+   emit_indent(g_pre, g_indent);
+-  buf_printf(g_pre, "sp_%sHash *_t%d = sp_%sHash_new();\n", hk, krhash, hk);
++  if (small) buf_printf(g_pre, "sp_SymPolyHash *_t%d = sp_SymPolyHash_new_cap(%d);\n", krhash, en3);
++  else buf_printf(g_pre, "sp_%sHash *_t%d = sp_%sHash_new();\n", hk, krhash, hk);
+   emit_indent(g_pre, g_indent);
+   buf_printf(g_pre, "SP_GC_ROOT(_t%d);\n", krhash);
+   if (kwh >= 0) {
+-    int en3 = 0; const int *elems3 = nt_arr(nt, kwh, "elements", &en3);
+     int splat_seen = 0, nsplat3 = 0, merged = kwh_merged(c, m, kwh);
+     if (merged) {
+       /* every source is already merged, in order, into the materialized
+diff --git a/test/keyword_rest_grow.rb b/test/keyword_rest_grow.rb
+new file mode 100644
+index 00000000..97457075
+--- /dev/null
++++ b/test/keyword_rest_grow.rb
+@@ -0,0 +1,9 @@
++# A small keyword hash must still grow when the callee adds keys.
++def collect(**opts)
++  opts[:c] = 3
++  opts[:d] = 4
++  opts[:e] = 5
++  p opts
++end
++collect(a: 1, b: 2)
++collect(a: 1, **{ b: 2 })
+diff --git a/test/keyword_rest_grow.rb.expected b/test/keyword_rest_grow.rb.expected
+new file mode 100644
+index 00000000..73944249
+--- /dev/null
++++ b/test/keyword_rest_grow.rb.expected
+@@ -0,0 +1,2 @@
++{a: 1, b: 2, c: 3, d: 4, e: 5}
++{a: 1, b: 2, c: 3, d: 4, e: 5}

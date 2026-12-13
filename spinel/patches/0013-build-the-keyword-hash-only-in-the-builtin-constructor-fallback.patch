@@ -1,0 +1,113 @@
+From df431d2135f866d52029fc8fefc5b46c875a6164 Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 23:05:55 +0900
+Subject: [PATCH] Build the keyword hash only in the builtin constructor
+ fallback
+
+The class-specific arms already bind the arguments. Emitting the fallback prelude before the switch allocated a second argument list on every call.
+---
+ src/codegen_call.c                              | 11 ++++++++++-
+ test/class_value_new_keyword_once.rb            | 16 ++++++++++++++++
+ test/class_value_new_keyword_once.rb.expected   |  8 ++++++++
+ test/class_value_new_keyword_override.rb        | 17 +++++++++++++++++
+ ...class_value_new_keyword_override.rb.expected |  5 +++++
+ 5 files changed, 56 insertions(+), 1 deletion(-)
+ create mode 100644 test/class_value_new_keyword_once.rb
+ create mode 100644 test/class_value_new_keyword_once.rb.expected
+ create mode 100644 test/class_value_new_keyword_override.rb
+ create mode 100644 test/class_value_new_keyword_override.rb.expected
+
+diff --git a/src/codegen_call.c b/src/codegen_call.c
+index bf921f18..518467fe 100644
+--- a/src/codegen_call.c
++++ b/src/codegen_call.c
+@@ -16203,9 +16203,18 @@ void emit_class_value_new_kw(Compiler *c, int id, int recv, int boxed, Buf *b) {
+            !nt_argv_has_splat(nt, argv, argc)) {
+     int ta = ++g_tmp;
+     buf_printf(b, "default: { sp_RbVal _t%d[%d]; ", ta, argc);
++    /* Only the fallback needs this argument vector. Keep the statements
++       that construct its keyword hash inside the same arm. The other
++       arms already bind their own arguments. */
++    Buf pre = {0}, vals = {0};
++    Buf *saved = g_pre; g_pre = &pre;
+     for (int a = 0; a < argc; a++) {
+-      buf_printf(b, "_t%d[%d] = ", ta, a); emit_boxed(c, argv[a], b); buf_puts(b, "; ");
++      buf_printf(&vals, "_t%d[%d] = ", ta, a); emit_boxed(c, argv[a], &vals); buf_puts(&vals, "; ");
+     }
++    g_pre = saved;
++    if (pre.p) buf_puts(b, pre.p);
++    buf_puts(b, vals.p);
++    free(pre.p); free(vals.p);
+     char blk[24] = "NULL";
+     if (g_ctor_blk_tmp >= 0) snprintf(blk, sizeof blk, "_t%d", g_ctor_blk_tmp);
+     if (boxed)
+diff --git a/test/class_value_new_keyword_once.rb b/test/class_value_new_keyword_once.rb
+new file mode 100644
+index 00000000..5bc5ae83
+--- /dev/null
++++ b/test/class_value_new_keyword_once.rb
+@@ -0,0 +1,16 @@
++# Only the selected constructor should evaluate the keywords.
++class Rel
++  attr_reader :sub, :sup
++  def initialize(sub:, sup:)
++    @sub = sub
++    @sup = sup
++  end
++  def read
++    puts "read"
++    sup
++  end
++  def flip = self.class.new(sub: read, sup: sub)
++end
++class Child < Rel; end
++xs = [Rel.new(sub: 1, sup: 2), Child.new(sub: 3, sup: 4)]
++4.times { |i| p xs[i & 1].flip.sub }
+diff --git a/test/class_value_new_keyword_once.rb.expected b/test/class_value_new_keyword_once.rb.expected
+new file mode 100644
+index 00000000..00a3c745
+--- /dev/null
++++ b/test/class_value_new_keyword_once.rb.expected
+@@ -0,0 +1,8 @@
++read
++2
++read
++4
++read
++2
++read
++4
+diff --git a/test/class_value_new_keyword_override.rb b/test/class_value_new_keyword_override.rb
+new file mode 100644
+index 00000000..c17410e9
+--- /dev/null
++++ b/test/class_value_new_keyword_override.rb
+@@ -0,0 +1,17 @@
++class Root
++  attr_reader :value
++  def initialize(x:) = @value = x
++  def copy = self.class.new(x: value + 1)
++end
++class Child < Root
++  def initialize(**opts) = @value = 3 * opts[:x]
++end
++[Root.new(x: 1), Child.new(x: 2)].each { |a| p a.copy.value }
++def run(k, **opts)
++  p k.new(**opts).value
++rescue ArgumentError => e
++  p e.message
++end
++run(Root, y: 1)
++run(Root, x: 1, y: 2)
++run(Child, x: 1, y: 2)
+diff --git a/test/class_value_new_keyword_override.rb.expected b/test/class_value_new_keyword_override.rb.expected
+new file mode 100644
+index 00000000..64d08661
+--- /dev/null
++++ b/test/class_value_new_keyword_override.rb.expected
+@@ -0,0 +1,5 @@
++2
++21
++"missing keyword: :x"
++"unknown keyword: :y"
++3
