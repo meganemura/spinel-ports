@@ -44,7 +44,17 @@ jobs:
           key: typegap-units-${{ github.run_id }}
           restore-keys: typegap-units-
 
+      # The patched Spinel itself, keyed by everything under spinel/, so a run
+      # that changes neither the pin nor the patches skips its build of about
+      # five minutes. The four port workflows share it.
+      - id: spinel
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: work/spinel
+          key: spinel-${{ runner.os }}-${{ hashFiles('spinel/**') }}
+      
       - name: Build Spinel
+        if: steps.spinel.outputs.cache-hit != 'true'
         run: spinel/build.sh "$WORK/spinel"
       - run: typegap/bin/setup "$WORK"
       - name: Build
