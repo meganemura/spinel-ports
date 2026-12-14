@@ -1,8 +1,7 @@
 #!/bin/bash
 # Runs released RuboCop (Layout, Lint, and one cop of rubocop-rails), the
-# CRuby twin of
-# layout.rb, and the Spinel build on the same files, and compares their
-# offenses. Each comparison keeps the time and memory of the runs in
+# CRuby twin of layout.rb, and the Spinel build on the same files, and
+# compares their offenses. Each comparison keeps the time and memory of the runs in
 # WORK/out-layout, where status/record.rb reads them.
 # Usage: rubocop/bin/test WORK
 set -euo pipefail
