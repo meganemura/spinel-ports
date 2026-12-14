@@ -1,0 +1,87 @@
+name: rubocop
+
+on:
+  schedule:
+    - cron: "15 19 * * *"
+  workflow_dispatch:
+  # A push to main runs the port only when it changes what the port builds.
+  push:
+    branches: [main]
+    paths:
+      - "spinel/**"
+      - steep/bin/setup
+      - steep/gems.txt
+      - "steep/patches/**"
+      - "steep/native/**"
+      - steep/tools/cc-o0.sh
+      - "rubocop/**"
+      - .github/workflows/rubocop.yml
+
+concurrency:
+  group: rubocop
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  WORK: ${{ github.workspace }}/work
+  LANG: C.UTF-8
+  BUNDLE_GEMFILE: ${{ github.workspace }}/rubocop/Gemfile
+  CCACHE_DIR: ${{ github.workspace }}/work/ccache
+  SPINEL_CACHE_DIR: ${{ github.workspace }}/work/spinel-cache
+
+jobs:
+  rubocop:
+    runs-on: ubuntu-24.04
+    permissions:
+      # Appends a line to the status branch.
+      contents: write
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+
+      - run: sudo apt-get install -y ccache
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            work/ccache
+            work/spinel-cache
+            work/fetch
+          key: rubocop-units-${{ github.run_id }}
+          restore-keys: rubocop-units-
+
+      # The patched Spinel itself, keyed by everything under spinel/, so a run
+      # that changes neither the pin nor the patches skips its build of about
+      # five minutes. The port workflows share it.
+      - id: spinel
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: work/spinel
+          key: spinel-${{ runner.os }}-${{ hashFiles('spinel/**') }}
+      
+      - name: Build Spinel
+        if: steps.spinel.outputs.cache-hit != 'true'
+        run: spinel/build.sh "$WORK/spinel"
+      - run: rubocop/bin/setup "$WORK"
+      - name: Build
+        run: |
+          s=$SECONDS; rubocop/bin/build "$WORK"; echo $((SECONDS - s)) >> "$WORK/build.seconds"
+      - run: rubocop/bin/test "$WORK"
+
+      # One line per run for the status page, also after a failed step, so
+      # the page shows a port that broke. Runs on other branches stay off it.
+      - name: Record the run for the status page
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          ruby status/record.rb --port rubocop \
+            --result "${{ job.status }}" \
+            --build-seconds "$WORK/build.seconds" \
+            --check "layout=$WORK/out-layout" \
+            --patches steep/patches --patches rubocop/patches | status/append.sh

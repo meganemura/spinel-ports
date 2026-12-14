@@ -7,7 +7,7 @@ name: status
 
 on:
   workflow_run:
-    workflows: [steep, rbs-inline, typegap, rbs]
+    workflows: [steep, rbs-inline, typegap, rbs, rubocop]
     types: [completed]
   push:
     branches: [main]
