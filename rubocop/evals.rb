@@ -1959,7 +1959,7 @@ class Commissioner
             trigger_responding_cops__on___ENCODING__(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on___ENCODING__, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after___ENCODING__, node) if @callbacks[:after___ENCODING__]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after___ENCODING__, node) unless callbacks_for(:after___ENCODING__).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after___ENCODING__, node) unless @restricted_map[:after___ENCODING__].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -1967,7 +1967,7 @@ class Commissioner
             trigger_responding_cops__on___FILE__(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on___FILE__, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after___FILE__, node) if @callbacks[:after___FILE__]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after___FILE__, node) unless callbacks_for(:after___FILE__).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after___FILE__, node) unless @restricted_map[:after___FILE__].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -1975,7 +1975,7 @@ class Commissioner
             trigger_responding_cops__on___LINE__(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on___LINE__, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after___LINE__, node) if @callbacks[:after___LINE__]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after___LINE__, node) unless callbacks_for(:after___LINE__).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after___LINE__, node) unless @restricted_map[:after___LINE__].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -1983,7 +1983,7 @@ class Commissioner
             trigger_responding_cops__on_alias(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_alias, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_alias(node) if @callbacks[:after_alias]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_alias(node) unless callbacks_for(:after_alias).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_alias, node) unless @restricted_map[:after_alias].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -1991,7 +1991,7 @@ class Commissioner
             trigger_responding_cops__on_and(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_and, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_and(node) if @callbacks[:after_and]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_and(node) unless callbacks_for(:after_and).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_and, node) unless @restricted_map[:after_and].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -1999,7 +1999,7 @@ class Commissioner
             trigger_responding_cops__on_and_asgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_and_asgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_and_asgn(node) if @callbacks[:after_and_asgn]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_and_asgn(node) unless callbacks_for(:after_and_asgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_and_asgn, node) unless @restricted_map[:after_and_asgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2007,7 +2007,7 @@ class Commissioner
             trigger_responding_cops__on_arg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_arg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_arg, node) if @callbacks[:after_arg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_arg, node) unless callbacks_for(:after_arg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_arg, node) unless @restricted_map[:after_arg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2015,7 +2015,7 @@ class Commissioner
             trigger_responding_cops__on_arg_expr(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_arg_expr, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_arg_expr(node) if @callbacks[:after_arg_expr]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_arg_expr(node) unless callbacks_for(:after_arg_expr).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_arg_expr, node) unless @restricted_map[:after_arg_expr].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2023,7 +2023,7 @@ class Commissioner
             trigger_responding_cops__on_args(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_args, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_args(node) if @callbacks[:after_args]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_args(node) unless callbacks_for(:after_args).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_args, node) unless @restricted_map[:after_args].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2031,7 +2031,7 @@ class Commissioner
             trigger_responding_cops__on_array(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_array, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_array(node) if @callbacks[:after_array]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_array(node) unless callbacks_for(:after_array).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_array, node) unless @restricted_map[:after_array].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2039,7 +2039,7 @@ class Commissioner
             trigger_responding_cops__on_array_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_array_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_array_pattern(node) if @callbacks[:after_array_pattern]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_array_pattern(node) unless callbacks_for(:after_array_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_array_pattern, node) unless @restricted_map[:after_array_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2047,7 +2047,7 @@ class Commissioner
             trigger_responding_cops__on_array_pattern_with_tail(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_array_pattern_with_tail, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_array_pattern_with_tail(node) if @callbacks[:after_array_pattern_with_tail]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_array_pattern_with_tail(node) unless callbacks_for(:after_array_pattern_with_tail).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_array_pattern_with_tail, node) unless @restricted_map[:after_array_pattern_with_tail].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2055,7 +2055,7 @@ class Commissioner
             trigger_responding_cops__on_back_ref(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_back_ref, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_back_ref, node) if @callbacks[:after_back_ref]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_back_ref, node) unless callbacks_for(:after_back_ref).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_back_ref, node) unless @restricted_map[:after_back_ref].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2063,7 +2063,7 @@ class Commissioner
             trigger_responding_cops__on_begin(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_begin, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_begin(node) if @callbacks[:after_begin]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_begin(node) unless callbacks_for(:after_begin).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_begin, node) unless @restricted_map[:after_begin].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2071,7 +2071,7 @@ class Commissioner
             trigger_responding_cops__on_block(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_block, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_block(node) if @callbacks[:after_block]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_block(node) unless callbacks_for(:after_block).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_block, node) unless @restricted_map[:after_block].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2079,7 +2079,7 @@ class Commissioner
             trigger_responding_cops__on_block_pass(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_block_pass, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_block_pass(node) if @callbacks[:after_block_pass]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_block_pass(node) unless callbacks_for(:after_block_pass).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_block_pass, node) unless @restricted_map[:after_block_pass].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2087,7 +2087,7 @@ class Commissioner
             trigger_responding_cops__on_blockarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_blockarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_blockarg, node) if @callbacks[:after_blockarg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_blockarg, node) unless callbacks_for(:after_blockarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_blockarg, node) unless @restricted_map[:after_blockarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2095,7 +2095,7 @@ class Commissioner
             trigger_responding_cops__on_blocknilarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_blocknilarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_blocknilarg, node) if @callbacks[:after_blocknilarg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_blocknilarg, node) unless callbacks_for(:after_blocknilarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_blocknilarg, node) unless @restricted_map[:after_blocknilarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2103,7 +2103,7 @@ class Commissioner
             trigger_responding_cops__on_break(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_break, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_break(node) if @callbacks[:after_break]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_break(node) unless callbacks_for(:after_break).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_break, node) unless @restricted_map[:after_break].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2111,7 +2111,7 @@ class Commissioner
             trigger_responding_cops__on_case(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_case, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_case(node) if @callbacks[:after_case]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_case(node) unless callbacks_for(:after_case).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_case, node) unless @restricted_map[:after_case].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2119,7 +2119,7 @@ class Commissioner
             trigger_responding_cops__on_case_match(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_case_match, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_case_match(node) if @callbacks[:after_case_match]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_case_match(node) unless callbacks_for(:after_case_match).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_case_match, node) unless @restricted_map[:after_case_match].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2127,7 +2127,7 @@ class Commissioner
             trigger_responding_cops__on_casgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_casgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_casgn(node) if @callbacks[:after_casgn]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_casgn(node) unless callbacks_for(:after_casgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_casgn, node) unless @restricted_map[:after_casgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2135,7 +2135,7 @@ class Commissioner
             trigger_responding_cops__on_cbase(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_cbase, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_cbase, node) if @callbacks[:after_cbase]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_cbase, node) unless callbacks_for(:after_cbase).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_cbase, node) unless @restricted_map[:after_cbase].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2143,7 +2143,7 @@ class Commissioner
             trigger_responding_cops__on_class(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_class, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_class(node) if @callbacks[:after_class]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_class(node) unless callbacks_for(:after_class).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_class, node) unless @restricted_map[:after_class].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2151,7 +2151,7 @@ class Commissioner
             trigger_responding_cops__on_complex(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_complex, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_complex, node) if @callbacks[:after_complex]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_complex, node) unless callbacks_for(:after_complex).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_complex, node) unless @restricted_map[:after_complex].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2159,7 +2159,7 @@ class Commissioner
             trigger_responding_cops__on_const(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_const, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_const(node) if @callbacks[:after_const]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_const(node) unless callbacks_for(:after_const).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_const, node) unless @restricted_map[:after_const].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2167,7 +2167,7 @@ class Commissioner
             trigger_responding_cops__on_const_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_const_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_const_pattern(node) if @callbacks[:after_const_pattern]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_const_pattern(node) unless callbacks_for(:after_const_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_const_pattern, node) unless @restricted_map[:after_const_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2175,7 +2175,7 @@ class Commissioner
           trigger_responding_cops__on_csend(node)                                                        #   trigger_responding_cops(:on_send, node)
       trigger_restricted_cops__on_csend(node)                                                        #   trigger_restricted_cops(:on_send, node)
       super(node)                                                                                            #   super(node)
-      trigger_responding_cops__after_csend(node) if @callbacks[:after_csend]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+      trigger_responding_cops__after_csend(node) unless callbacks_for(:after_csend).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   trigger_restricted_cops__after_csend(node) unless @restricted_map[:after_csend].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
         end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2183,7 +2183,7 @@ class Commissioner
             trigger_responding_cops__on_cvar(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_cvar, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_cvar, node) if @callbacks[:after_cvar]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_cvar, node) unless callbacks_for(:after_cvar).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_cvar, node) unless @restricted_map[:after_cvar].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2191,7 +2191,7 @@ class Commissioner
             trigger_responding_cops__on_cvasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_cvasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_cvasgn(node) if @callbacks[:after_cvasgn]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_cvasgn(node) unless callbacks_for(:after_cvasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_cvasgn, node) unless @restricted_map[:after_cvasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2199,7 +2199,7 @@ class Commissioner
             trigger_responding_cops__on_def(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_def, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_def(node) if @callbacks[:after_def]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_def(node) unless callbacks_for(:after_def).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_def, node) unless @restricted_map[:after_def].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2207,7 +2207,7 @@ class Commissioner
             trigger_responding_cops(:on_defined?, node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_defined?, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops(:after_defined?, node) if @callbacks[:after_defined?]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops(:after_defined?, node) unless callbacks_for(:after_defined?).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_defined?, node) unless @restricted_map[:after_defined?].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2215,7 +2215,7 @@ class Commissioner
             trigger_responding_cops__on_defs(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_defs, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_defs(node) if @callbacks[:after_defs]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_defs(node) unless callbacks_for(:after_defs).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_defs, node) unless @restricted_map[:after_defs].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2223,7 +2223,7 @@ class Commissioner
             trigger_responding_cops__on_dstr(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_dstr, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_dstr(node) if @callbacks[:after_dstr]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_dstr(node) unless callbacks_for(:after_dstr).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_dstr, node) unless @restricted_map[:after_dstr].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2231,7 +2231,7 @@ class Commissioner
             trigger_responding_cops__on_dsym(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_dsym, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_dsym(node) if @callbacks[:after_dsym]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_dsym(node) unless callbacks_for(:after_dsym).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_dsym, node) unless @restricted_map[:after_dsym].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2239,7 +2239,7 @@ class Commissioner
             trigger_responding_cops__on_eflipflop(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_eflipflop, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_eflipflop(node) if @callbacks[:after_eflipflop]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_eflipflop(node) unless callbacks_for(:after_eflipflop).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_eflipflop, node) unless @restricted_map[:after_eflipflop].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2247,7 +2247,7 @@ class Commissioner
             trigger_responding_cops__on_empty_else(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_empty_else, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_empty_else, node) if @callbacks[:after_empty_else]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_empty_else, node) unless callbacks_for(:after_empty_else).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_empty_else, node) unless @restricted_map[:after_empty_else].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2255,7 +2255,7 @@ class Commissioner
             trigger_responding_cops__on_ensure(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_ensure, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_ensure(node) if @callbacks[:after_ensure]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_ensure(node) unless callbacks_for(:after_ensure).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_ensure, node) unless @restricted_map[:after_ensure].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2263,7 +2263,7 @@ class Commissioner
             trigger_responding_cops__on_erange(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_erange, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_erange(node) if @callbacks[:after_erange]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_erange(node) unless callbacks_for(:after_erange).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_erange, node) unless @restricted_map[:after_erange].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2271,7 +2271,7 @@ class Commissioner
             trigger_responding_cops__on_false(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_false, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_false, node) if @callbacks[:after_false]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_false, node) unless callbacks_for(:after_false).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_false, node) unless @restricted_map[:after_false].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2279,7 +2279,7 @@ class Commissioner
             trigger_responding_cops__on_find_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_find_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_find_pattern(node) if @callbacks[:after_find_pattern]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_find_pattern(node) unless callbacks_for(:after_find_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_find_pattern, node) unless @restricted_map[:after_find_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2287,7 +2287,7 @@ class Commissioner
             trigger_responding_cops__on_float(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_float, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_float, node) if @callbacks[:after_float]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_float, node) unless callbacks_for(:after_float).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_float, node) unless @restricted_map[:after_float].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2295,7 +2295,7 @@ class Commissioner
             trigger_responding_cops__on_for(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_for, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_for(node) if @callbacks[:after_for]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_for(node) unless callbacks_for(:after_for).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_for, node) unless @restricted_map[:after_for].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2303,7 +2303,7 @@ class Commissioner
             trigger_responding_cops__on_forward_arg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_forward_arg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_forward_arg, node) if @callbacks[:after_forward_arg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_forward_arg, node) unless callbacks_for(:after_forward_arg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_forward_arg, node) unless @restricted_map[:after_forward_arg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2311,7 +2311,7 @@ class Commissioner
             trigger_responding_cops__on_forward_args(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_forward_args, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_forward_args, node) if @callbacks[:after_forward_args]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_forward_args, node) unless callbacks_for(:after_forward_args).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_forward_args, node) unless @restricted_map[:after_forward_args].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2319,7 +2319,7 @@ class Commissioner
             trigger_responding_cops__on_forwarded_args(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_forwarded_args, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_forwarded_args, node) if @callbacks[:after_forwarded_args]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_forwarded_args, node) unless callbacks_for(:after_forwarded_args).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_forwarded_args, node) unless @restricted_map[:after_forwarded_args].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2327,7 +2327,7 @@ class Commissioner
             trigger_responding_cops__on_forwarded_kwrestarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_forwarded_kwrestarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_forwarded_kwrestarg, node) if @callbacks[:after_forwarded_kwrestarg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_forwarded_kwrestarg, node) unless callbacks_for(:after_forwarded_kwrestarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_forwarded_kwrestarg, node) unless @restricted_map[:after_forwarded_kwrestarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2335,7 +2335,7 @@ class Commissioner
             trigger_responding_cops__on_forwarded_restarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_forwarded_restarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_forwarded_restarg, node) if @callbacks[:after_forwarded_restarg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_forwarded_restarg, node) unless callbacks_for(:after_forwarded_restarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_forwarded_restarg, node) unless @restricted_map[:after_forwarded_restarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2343,7 +2343,7 @@ class Commissioner
             trigger_responding_cops__on_gvar(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_gvar, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_gvar, node) if @callbacks[:after_gvar]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_gvar, node) unless callbacks_for(:after_gvar).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_gvar, node) unless @restricted_map[:after_gvar].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2351,7 +2351,7 @@ class Commissioner
             trigger_responding_cops__on_gvasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_gvasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_gvasgn(node) if @callbacks[:after_gvasgn]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_gvasgn(node) unless callbacks_for(:after_gvasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_gvasgn, node) unless @restricted_map[:after_gvasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2359,7 +2359,7 @@ class Commissioner
             trigger_responding_cops__on_hash(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_hash, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_hash(node) if @callbacks[:after_hash]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_hash(node) unless callbacks_for(:after_hash).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_hash, node) unless @restricted_map[:after_hash].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2367,7 +2367,7 @@ class Commissioner
             trigger_responding_cops__on_hash_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_hash_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_hash_pattern(node) if @callbacks[:after_hash_pattern]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_hash_pattern(node) unless callbacks_for(:after_hash_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_hash_pattern, node) unless @restricted_map[:after_hash_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2375,7 +2375,7 @@ class Commissioner
             trigger_responding_cops__on_if(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_if, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_if(node) if @callbacks[:after_if]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_if(node) unless callbacks_for(:after_if).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_if, node) unless @restricted_map[:after_if].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2383,7 +2383,7 @@ class Commissioner
             trigger_responding_cops__on_if_guard(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_if_guard, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_if_guard(node) if @callbacks[:after_if_guard]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_if_guard(node) unless callbacks_for(:after_if_guard).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_if_guard, node) unless @restricted_map[:after_if_guard].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2391,7 +2391,7 @@ class Commissioner
             trigger_responding_cops__on_iflipflop(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_iflipflop, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_iflipflop(node) if @callbacks[:after_iflipflop]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_iflipflop(node) unless callbacks_for(:after_iflipflop).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_iflipflop, node) unless @restricted_map[:after_iflipflop].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2399,7 +2399,7 @@ class Commissioner
             trigger_responding_cops__on_in_match(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_in_match, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_in_match(node) if @callbacks[:after_in_match]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_in_match(node) unless callbacks_for(:after_in_match).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_in_match, node) unless @restricted_map[:after_in_match].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2407,7 +2407,7 @@ class Commissioner
             trigger_responding_cops__on_in_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_in_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_in_pattern(node) if @callbacks[:after_in_pattern]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_in_pattern(node) unless callbacks_for(:after_in_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_in_pattern, node) unless @restricted_map[:after_in_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2415,7 +2415,7 @@ class Commissioner
             trigger_responding_cops__on_index(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_index, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_index(node) if @callbacks[:after_index]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_index(node) unless callbacks_for(:after_index).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_index, node) unless @restricted_map[:after_index].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2423,7 +2423,7 @@ class Commissioner
             trigger_responding_cops__on_indexasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_indexasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_indexasgn(node) if @callbacks[:after_indexasgn]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_indexasgn(node) unless callbacks_for(:after_indexasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_indexasgn, node) unless @restricted_map[:after_indexasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2431,7 +2431,7 @@ class Commissioner
             trigger_responding_cops__on_int(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_int, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_int, node) if @callbacks[:after_int]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_int, node) unless callbacks_for(:after_int).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_int, node) unless @restricted_map[:after_int].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2439,7 +2439,7 @@ class Commissioner
             trigger_responding_cops__on_irange(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_irange, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_irange(node) if @callbacks[:after_irange]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_irange(node) unless callbacks_for(:after_irange).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_irange, node) unless @restricted_map[:after_irange].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2447,7 +2447,7 @@ class Commissioner
             trigger_responding_cops__on_itblock(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_itblock, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_itblock(node) if @callbacks[:after_itblock]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_itblock(node) unless callbacks_for(:after_itblock).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_itblock, node) unless @restricted_map[:after_itblock].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2455,7 +2455,7 @@ class Commissioner
             trigger_responding_cops__on_ivar(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_ivar, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_ivar, node) if @callbacks[:after_ivar]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_ivar, node) unless callbacks_for(:after_ivar).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_ivar, node) unless @restricted_map[:after_ivar].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2463,7 +2463,7 @@ class Commissioner
             trigger_responding_cops__on_ivasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_ivasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_ivasgn(node) if @callbacks[:after_ivasgn]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_ivasgn(node) unless callbacks_for(:after_ivasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_ivasgn, node) unless @restricted_map[:after_ivasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2471,7 +2471,7 @@ class Commissioner
             trigger_responding_cops__on_kwarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_kwarg, node) if @callbacks[:after_kwarg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_kwarg, node) unless callbacks_for(:after_kwarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_kwarg, node) unless @restricted_map[:after_kwarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2479,7 +2479,7 @@ class Commissioner
             trigger_responding_cops__on_kwargs(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwargs, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_kwargs(node) if @callbacks[:after_kwargs]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_kwargs(node) unless callbacks_for(:after_kwargs).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_kwargs, node) unless @restricted_map[:after_kwargs].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2487,7 +2487,7 @@ class Commissioner
             trigger_responding_cops__on_kwbegin(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwbegin, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_kwbegin(node) if @callbacks[:after_kwbegin]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_kwbegin(node) unless callbacks_for(:after_kwbegin).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_kwbegin, node) unless @restricted_map[:after_kwbegin].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2495,7 +2495,7 @@ class Commissioner
             trigger_responding_cops__on_kwnilarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwnilarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_kwnilarg, node) if @callbacks[:after_kwnilarg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_kwnilarg, node) unless callbacks_for(:after_kwnilarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_kwnilarg, node) unless @restricted_map[:after_kwnilarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2503,7 +2503,7 @@ class Commissioner
             trigger_responding_cops__on_kwoptarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwoptarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_kwoptarg(node) if @callbacks[:after_kwoptarg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_kwoptarg(node) unless callbacks_for(:after_kwoptarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_kwoptarg, node) unless @restricted_map[:after_kwoptarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2511,7 +2511,7 @@ class Commissioner
             trigger_responding_cops__on_kwrestarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwrestarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_kwrestarg, node) if @callbacks[:after_kwrestarg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_kwrestarg, node) unless callbacks_for(:after_kwrestarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_kwrestarg, node) unless @restricted_map[:after_kwrestarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2519,7 +2519,7 @@ class Commissioner
             trigger_responding_cops__on_kwsplat(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwsplat, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_kwsplat(node) if @callbacks[:after_kwsplat]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_kwsplat(node) unless callbacks_for(:after_kwsplat).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_kwsplat, node) unless @restricted_map[:after_kwsplat].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2527,7 +2527,7 @@ class Commissioner
             trigger_responding_cops__on_lambda(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_lambda, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_lambda, node) if @callbacks[:after_lambda]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_lambda, node) unless callbacks_for(:after_lambda).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_lambda, node) unless @restricted_map[:after_lambda].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2535,7 +2535,7 @@ class Commissioner
             trigger_responding_cops__on_lvar(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_lvar, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_lvar, node) if @callbacks[:after_lvar]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_lvar, node) unless callbacks_for(:after_lvar).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_lvar, node) unless @restricted_map[:after_lvar].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2543,7 +2543,7 @@ class Commissioner
             trigger_responding_cops__on_lvasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_lvasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_lvasgn(node) if @callbacks[:after_lvasgn]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_lvasgn(node) unless callbacks_for(:after_lvasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_lvasgn, node) unless @restricted_map[:after_lvasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2551,7 +2551,7 @@ class Commissioner
             trigger_responding_cops__on_masgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_masgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_masgn(node) if @callbacks[:after_masgn]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_masgn(node) unless callbacks_for(:after_masgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_masgn, node) unless @restricted_map[:after_masgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2559,7 +2559,7 @@ class Commissioner
             trigger_responding_cops__on_match_alt(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_alt, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_alt(node) if @callbacks[:after_match_alt]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_alt(node) unless callbacks_for(:after_match_alt).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_match_alt, node) unless @restricted_map[:after_match_alt].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2567,7 +2567,7 @@ class Commissioner
             trigger_responding_cops__on_match_as(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_as, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_as(node) if @callbacks[:after_match_as]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_as(node) unless callbacks_for(:after_match_as).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_match_as, node) unless @restricted_map[:after_match_as].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2575,7 +2575,7 @@ class Commissioner
             trigger_responding_cops__on_match_current_line(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_current_line, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_current_line(node) if @callbacks[:after_match_current_line]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_current_line(node) unless callbacks_for(:after_match_current_line).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_match_current_line, node) unless @restricted_map[:after_match_current_line].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2583,7 +2583,7 @@ class Commissioner
             trigger_responding_cops__on_match_nil_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_nil_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_match_nil_pattern, node) if @callbacks[:after_match_nil_pattern]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_match_nil_pattern, node) unless callbacks_for(:after_match_nil_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_match_nil_pattern, node) unless @restricted_map[:after_match_nil_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2591,7 +2591,7 @@ class Commissioner
             trigger_responding_cops__on_match_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_pattern(node) if @callbacks[:after_match_pattern]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_pattern(node) unless callbacks_for(:after_match_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_match_pattern, node) unless @restricted_map[:after_match_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2599,7 +2599,7 @@ class Commissioner
             trigger_responding_cops__on_match_pattern_p(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_pattern_p, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_pattern_p(node) if @callbacks[:after_match_pattern_p]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_pattern_p(node) unless callbacks_for(:after_match_pattern_p).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_match_pattern_p, node) unless @restricted_map[:after_match_pattern_p].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2607,7 +2607,7 @@ class Commissioner
             trigger_responding_cops__on_match_rest(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_rest, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_rest(node) if @callbacks[:after_match_rest]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_rest(node) unless callbacks_for(:after_match_rest).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_match_rest, node) unless @restricted_map[:after_match_rest].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2615,7 +2615,7 @@ class Commissioner
             trigger_responding_cops__on_match_var(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_var, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_match_var, node) if @callbacks[:after_match_var]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_match_var, node) unless callbacks_for(:after_match_var).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_match_var, node) unless @restricted_map[:after_match_var].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2623,7 +2623,7 @@ class Commissioner
             trigger_responding_cops__on_match_with_lvasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_with_lvasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_with_lvasgn(node) if @callbacks[:after_match_with_lvasgn]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_with_lvasgn(node) unless callbacks_for(:after_match_with_lvasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_match_with_lvasgn, node) unless @restricted_map[:after_match_with_lvasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2631,7 +2631,7 @@ class Commissioner
             trigger_responding_cops__on_match_with_trailing_comma(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_with_trailing_comma, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_with_trailing_comma(node) if @callbacks[:after_match_with_trailing_comma]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_with_trailing_comma(node) unless callbacks_for(:after_match_with_trailing_comma).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_match_with_trailing_comma, node) unless @restricted_map[:after_match_with_trailing_comma].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2639,7 +2639,7 @@ class Commissioner
             trigger_responding_cops__on_mlhs(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_mlhs, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_mlhs(node) if @callbacks[:after_mlhs]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_mlhs(node) unless callbacks_for(:after_mlhs).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_mlhs, node) unless @restricted_map[:after_mlhs].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2647,7 +2647,7 @@ class Commissioner
             trigger_responding_cops__on_module(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_module, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_module(node) if @callbacks[:after_module]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_module(node) unless callbacks_for(:after_module).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_module, node) unless @restricted_map[:after_module].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2655,7 +2655,7 @@ class Commissioner
             trigger_responding_cops__on_next(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_next, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_next(node) if @callbacks[:after_next]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_next(node) unless callbacks_for(:after_next).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_next, node) unless @restricted_map[:after_next].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2663,7 +2663,7 @@ class Commissioner
             trigger_responding_cops__on_nil(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_nil, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_nil, node) if @callbacks[:after_nil]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_nil, node) unless callbacks_for(:after_nil).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_nil, node) unless @restricted_map[:after_nil].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2671,7 +2671,7 @@ class Commissioner
             trigger_responding_cops__on_not(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_not, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_not(node) if @callbacks[:after_not]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_not(node) unless callbacks_for(:after_not).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_not, node) unless @restricted_map[:after_not].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2679,7 +2679,7 @@ class Commissioner
             trigger_responding_cops__on_nth_ref(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_nth_ref, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_nth_ref, node) if @callbacks[:after_nth_ref]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_nth_ref, node) unless callbacks_for(:after_nth_ref).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_nth_ref, node) unless @restricted_map[:after_nth_ref].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2687,7 +2687,7 @@ class Commissioner
             trigger_responding_cops__on_numblock(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_numblock, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_numblock(node) if @callbacks[:after_numblock]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_numblock(node) unless callbacks_for(:after_numblock).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_numblock, node) unless @restricted_map[:after_numblock].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2695,7 +2695,7 @@ class Commissioner
             trigger_responding_cops__on_op_asgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_op_asgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_op_asgn(node) if @callbacks[:after_op_asgn]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_op_asgn(node) unless callbacks_for(:after_op_asgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_op_asgn, node) unless @restricted_map[:after_op_asgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2703,7 +2703,7 @@ class Commissioner
             trigger_responding_cops__on_optarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_optarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_optarg(node) if @callbacks[:after_optarg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_optarg(node) unless callbacks_for(:after_optarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_optarg, node) unless @restricted_map[:after_optarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2711,7 +2711,7 @@ class Commissioner
             trigger_responding_cops__on_or(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_or, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_or(node) if @callbacks[:after_or]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_or(node) unless callbacks_for(:after_or).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_or, node) unless @restricted_map[:after_or].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2719,7 +2719,7 @@ class Commissioner
             trigger_responding_cops__on_or_asgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_or_asgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_or_asgn(node) if @callbacks[:after_or_asgn]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_or_asgn(node) unless callbacks_for(:after_or_asgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_or_asgn, node) unless @restricted_map[:after_or_asgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2727,7 +2727,7 @@ class Commissioner
             trigger_responding_cops__on_pair(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_pair, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_pair(node) if @callbacks[:after_pair]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_pair(node) unless callbacks_for(:after_pair).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_pair, node) unless @restricted_map[:after_pair].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2735,7 +2735,7 @@ class Commissioner
             trigger_responding_cops__on_pin(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_pin, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_pin(node) if @callbacks[:after_pin]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_pin(node) unless callbacks_for(:after_pin).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_pin, node) unless @restricted_map[:after_pin].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2743,7 +2743,7 @@ class Commissioner
             trigger_responding_cops__on_postexe(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_postexe, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_postexe(node) if @callbacks[:after_postexe]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_postexe(node) unless callbacks_for(:after_postexe).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_postexe, node) unless @restricted_map[:after_postexe].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2751,7 +2751,7 @@ class Commissioner
             trigger_responding_cops__on_preexe(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_preexe, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_preexe(node) if @callbacks[:after_preexe]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_preexe(node) unless callbacks_for(:after_preexe).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_preexe, node) unless @restricted_map[:after_preexe].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2759,7 +2759,7 @@ class Commissioner
             trigger_responding_cops__on_procarg0(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_procarg0, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_procarg0(node) if @callbacks[:after_procarg0]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_procarg0(node) unless callbacks_for(:after_procarg0).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_procarg0, node) unless @restricted_map[:after_procarg0].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2767,7 +2767,7 @@ class Commissioner
             trigger_responding_cops__on_rational(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_rational, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_rational, node) if @callbacks[:after_rational]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_rational, node) unless callbacks_for(:after_rational).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_rational, node) unless @restricted_map[:after_rational].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2775,7 +2775,7 @@ class Commissioner
             trigger_responding_cops__on_redo(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_redo, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_redo, node) if @callbacks[:after_redo]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_redo, node) unless callbacks_for(:after_redo).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_redo, node) unless @restricted_map[:after_redo].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2783,7 +2783,7 @@ class Commissioner
             trigger_responding_cops__on_regexp(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_regexp, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_regexp(node) if @callbacks[:after_regexp]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_regexp(node) unless callbacks_for(:after_regexp).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_regexp, node) unless @restricted_map[:after_regexp].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2791,7 +2791,7 @@ class Commissioner
             trigger_responding_cops__on_regopt(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_regopt, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_regopt(node) if @callbacks[:after_regopt]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_regopt(node) unless callbacks_for(:after_regopt).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_regopt, node) unless @restricted_map[:after_regopt].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2799,7 +2799,7 @@ class Commissioner
             trigger_responding_cops__on_resbody(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_resbody, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_resbody(node) if @callbacks[:after_resbody]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_resbody(node) unless callbacks_for(:after_resbody).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_resbody, node) unless @restricted_map[:after_resbody].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2807,7 +2807,7 @@ class Commissioner
             trigger_responding_cops__on_rescue(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_rescue, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_rescue(node) if @callbacks[:after_rescue]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_rescue(node) unless callbacks_for(:after_rescue).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_rescue, node) unless @restricted_map[:after_rescue].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2815,7 +2815,7 @@ class Commissioner
             trigger_responding_cops__on_restarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_restarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_restarg, node) if @callbacks[:after_restarg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_restarg, node) unless callbacks_for(:after_restarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_restarg, node) unless @restricted_map[:after_restarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2823,7 +2823,7 @@ class Commissioner
             trigger_responding_cops__on_retry(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_retry, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_retry, node) if @callbacks[:after_retry]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_retry, node) unless callbacks_for(:after_retry).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_retry, node) unless @restricted_map[:after_retry].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2831,7 +2831,7 @@ class Commissioner
             trigger_responding_cops__on_return(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_return, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_return(node) if @callbacks[:after_return]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_return(node) unless callbacks_for(:after_return).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_return, node) unless @restricted_map[:after_return].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2839,7 +2839,7 @@ class Commissioner
             trigger_responding_cops__on_sclass(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_sclass, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_sclass(node) if @callbacks[:after_sclass]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_sclass(node) unless callbacks_for(:after_sclass).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_sclass, node) unless @restricted_map[:after_sclass].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2847,7 +2847,7 @@ class Commissioner
             trigger_responding_cops__on_self(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_self, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_self, node) if @callbacks[:after_self]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_self, node) unless callbacks_for(:after_self).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_self, node) unless @restricted_map[:after_self].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2855,7 +2855,7 @@ class Commissioner
           trigger_responding_cops__on_send(node)                                                        #   trigger_responding_cops(:on_send, node)
       trigger_restricted_cops__on_send(node)                                                        #   trigger_restricted_cops(:on_send, node)
       super(node)                                                                                            #   super(node)
-      trigger_responding_cops__after_send(node) if @callbacks[:after_send]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+      trigger_responding_cops__after_send(node) unless callbacks_for(:after_send).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   trigger_restricted_cops__after_send(node) unless @restricted_map[:after_send].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
         end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2863,7 +2863,7 @@ class Commissioner
             trigger_responding_cops__on_shadowarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_shadowarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_shadowarg, node) if @callbacks[:after_shadowarg]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_shadowarg, node) unless callbacks_for(:after_shadowarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_shadowarg, node) unless @restricted_map[:after_shadowarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2871,7 +2871,7 @@ class Commissioner
             trigger_responding_cops__on_splat(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_splat, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_splat(node) if @callbacks[:after_splat]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_splat(node) unless callbacks_for(:after_splat).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_splat, node) unless @restricted_map[:after_splat].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2879,7 +2879,7 @@ class Commissioner
             trigger_responding_cops__on_str(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_str, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_str, node) if @callbacks[:after_str]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_str, node) unless callbacks_for(:after_str).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_str, node) unless @restricted_map[:after_str].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2887,7 +2887,7 @@ class Commissioner
             trigger_responding_cops__on_super(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_super, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_super(node) if @callbacks[:after_super]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_super(node) unless callbacks_for(:after_super).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_super, node) unless @restricted_map[:after_super].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2895,7 +2895,7 @@ class Commissioner
             trigger_responding_cops__on_sym(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_sym, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_sym, node) if @callbacks[:after_sym]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_sym, node) unless callbacks_for(:after_sym).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_sym, node) unless @restricted_map[:after_sym].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2903,7 +2903,7 @@ class Commissioner
             trigger_responding_cops__on_true(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_true, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_true, node) if @callbacks[:after_true]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_true, node) unless callbacks_for(:after_true).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_true, node) unless @restricted_map[:after_true].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2911,7 +2911,7 @@ class Commissioner
             trigger_responding_cops__on_undef(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_undef, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_undef(node) if @callbacks[:after_undef]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_undef(node) unless callbacks_for(:after_undef).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_undef, node) unless @restricted_map[:after_undef].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2919,7 +2919,7 @@ class Commissioner
             trigger_responding_cops__on_unless_guard(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_unless_guard, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_unless_guard(node) if @callbacks[:after_unless_guard]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_unless_guard(node) unless callbacks_for(:after_unless_guard).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_unless_guard, node) unless @restricted_map[:after_unless_guard].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2927,7 +2927,7 @@ class Commissioner
             trigger_responding_cops__on_until(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_until, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_until(node) if @callbacks[:after_until]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_until(node) unless callbacks_for(:after_until).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_until, node) unless @restricted_map[:after_until].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2935,7 +2935,7 @@ class Commissioner
             trigger_responding_cops__on_until_post(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_until_post, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_until_post(node) if @callbacks[:after_until_post]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_until_post(node) unless callbacks_for(:after_until_post).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_until_post, node) unless @restricted_map[:after_until_post].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2943,7 +2943,7 @@ class Commissioner
             trigger_responding_cops__on_when(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_when, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_when(node) if @callbacks[:after_when]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_when(node) unless callbacks_for(:after_when).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_when, node) unless @restricted_map[:after_when].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2951,7 +2951,7 @@ class Commissioner
             trigger_responding_cops__on_while(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_while, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_while(node) if @callbacks[:after_while]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_while(node) unless callbacks_for(:after_while).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_while, node) unless @restricted_map[:after_while].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2959,7 +2959,7 @@ class Commissioner
             trigger_responding_cops__on_while_post(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_while_post, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_while_post(node) if @callbacks[:after_while_post]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_while_post(node) unless callbacks_for(:after_while_post).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_while_post, node) unless @restricted_map[:after_while_post].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2967,7 +2967,7 @@ class Commissioner
             trigger_responding_cops__on_xstr(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_xstr, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_xstr(node) if @callbacks[:after_xstr]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_xstr(node) unless callbacks_for(:after_xstr).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_xstr, node) unless @restricted_map[:after_xstr].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2975,7 +2975,7 @@ class Commissioner
             trigger_responding_cops__on_yield(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_yield, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_yield(node) if @callbacks[:after_yield]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_yield(node) unless callbacks_for(:after_yield).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_yield, node) unless @restricted_map[:after_yield].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2983,7 +2983,7 @@ class Commissioner
             trigger_responding_cops__on_zsuper(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_zsuper, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_zsuper, node) if @callbacks[:after_zsuper]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_zsuper, node) unless callbacks_for(:after_zsuper).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   ##  trigger_restricted_cops(:after_zsuper, node) unless @restricted_map[:after_zsuper].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
 end
@@ -3150,7 +3150,7 @@ module RuboCop
 module Cop
 class Commissioner
   def trigger_responding_cops__after_alias(node)
-    @callbacks[:after_alias]&.each do |cop|
+    callbacks_for(:after_alias).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_alias(node)
       end
@@ -3158,7 +3158,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_alias
   def trigger_responding_cops__after_and(node)
-    @callbacks[:after_and]&.each do |cop|
+    callbacks_for(:after_and).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_and(node)
       end
@@ -3166,7 +3166,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_and
   def trigger_responding_cops__after_and_asgn(node)
-    @callbacks[:after_and_asgn]&.each do |cop|
+    callbacks_for(:after_and_asgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_and_asgn(node)
       end
@@ -3174,7 +3174,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_and_asgn
   def trigger_responding_cops__after_arg_expr(node)
-    @callbacks[:after_arg_expr]&.each do |cop|
+    callbacks_for(:after_arg_expr).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_arg_expr(node)
       end
@@ -3182,7 +3182,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_arg_expr
   def trigger_responding_cops__after_args(node)
-    @callbacks[:after_args]&.each do |cop|
+    callbacks_for(:after_args).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_args(node)
       end
@@ -3190,7 +3190,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_args
   def trigger_responding_cops__after_array(node)
-    @callbacks[:after_array]&.each do |cop|
+    callbacks_for(:after_array).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_array(node)
       end
@@ -3198,7 +3198,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_array
   def trigger_responding_cops__after_array_pattern(node)
-    @callbacks[:after_array_pattern]&.each do |cop|
+    callbacks_for(:after_array_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_array_pattern(node)
       end
@@ -3206,7 +3206,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_array_pattern
   def trigger_responding_cops__after_array_pattern_with_tail(node)
-    @callbacks[:after_array_pattern_with_tail]&.each do |cop|
+    callbacks_for(:after_array_pattern_with_tail).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_array_pattern_with_tail(node)
       end
@@ -3214,7 +3214,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_array_pattern_with_tail
   def trigger_responding_cops__after_begin(node)
-    @callbacks[:after_begin]&.each do |cop|
+    callbacks_for(:after_begin).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_begin(node)
       end
@@ -3222,7 +3222,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_begin
   def trigger_responding_cops__after_block(node)
-    @callbacks[:after_block]&.each do |cop|
+    callbacks_for(:after_block).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_block(node)
       end
@@ -3230,7 +3230,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_block
   def trigger_responding_cops__after_block_pass(node)
-    @callbacks[:after_block_pass]&.each do |cop|
+    callbacks_for(:after_block_pass).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_block_pass(node)
       end
@@ -3238,7 +3238,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_block_pass
   def trigger_responding_cops__after_break(node)
-    @callbacks[:after_break]&.each do |cop|
+    callbacks_for(:after_break).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_break(node)
       end
@@ -3246,7 +3246,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_break
   def trigger_responding_cops__after_case(node)
-    @callbacks[:after_case]&.each do |cop|
+    callbacks_for(:after_case).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_case(node)
       end
@@ -3254,7 +3254,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_case
   def trigger_responding_cops__after_case_match(node)
-    @callbacks[:after_case_match]&.each do |cop|
+    callbacks_for(:after_case_match).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_case_match(node)
       end
@@ -3262,7 +3262,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_case_match
   def trigger_responding_cops__after_casgn(node)
-    @callbacks[:after_casgn]&.each do |cop|
+    callbacks_for(:after_casgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_casgn(node)
       end
@@ -3270,7 +3270,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_casgn
   def trigger_responding_cops__after_class(node)
-    @callbacks[:after_class]&.each do |cop|
+    callbacks_for(:after_class).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_class(node)
       end
@@ -3278,7 +3278,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_class
   def trigger_responding_cops__after_const(node)
-    @callbacks[:after_const]&.each do |cop|
+    callbacks_for(:after_const).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_const(node)
       end
@@ -3286,7 +3286,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_const
   def trigger_responding_cops__after_const_pattern(node)
-    @callbacks[:after_const_pattern]&.each do |cop|
+    callbacks_for(:after_const_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_const_pattern(node)
       end
@@ -3294,7 +3294,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_const_pattern
   def trigger_responding_cops__after_csend(node)
-    @callbacks[:after_csend]&.each do |cop|
+    callbacks_for(:after_csend).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_csend(node)
       end
@@ -3302,7 +3302,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_csend
   def trigger_responding_cops__after_cvasgn(node)
-    @callbacks[:after_cvasgn]&.each do |cop|
+    callbacks_for(:after_cvasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_cvasgn(node)
       end
@@ -3310,7 +3310,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_cvasgn
   def trigger_responding_cops__after_def(node)
-    @callbacks[:after_def]&.each do |cop|
+    callbacks_for(:after_def).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_def(node)
       end
@@ -3318,7 +3318,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_def
   def trigger_responding_cops__after_defs(node)
-    @callbacks[:after_defs]&.each do |cop|
+    callbacks_for(:after_defs).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_defs(node)
       end
@@ -3326,7 +3326,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_defs
   def trigger_responding_cops__after_dstr(node)
-    @callbacks[:after_dstr]&.each do |cop|
+    callbacks_for(:after_dstr).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_dstr(node)
       end
@@ -3334,7 +3334,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_dstr
   def trigger_responding_cops__after_dsym(node)
-    @callbacks[:after_dsym]&.each do |cop|
+    callbacks_for(:after_dsym).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_dsym(node)
       end
@@ -3342,7 +3342,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_dsym
   def trigger_responding_cops__after_eflipflop(node)
-    @callbacks[:after_eflipflop]&.each do |cop|
+    callbacks_for(:after_eflipflop).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_eflipflop(node)
       end
@@ -3350,7 +3350,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_eflipflop
   def trigger_responding_cops__after_ensure(node)
-    @callbacks[:after_ensure]&.each do |cop|
+    callbacks_for(:after_ensure).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_ensure(node)
       end
@@ -3358,7 +3358,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_ensure
   def trigger_responding_cops__after_erange(node)
-    @callbacks[:after_erange]&.each do |cop|
+    callbacks_for(:after_erange).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_erange(node)
       end
@@ -3366,7 +3366,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_erange
   def trigger_responding_cops__after_find_pattern(node)
-    @callbacks[:after_find_pattern]&.each do |cop|
+    callbacks_for(:after_find_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_find_pattern(node)
       end
@@ -3374,7 +3374,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_find_pattern
   def trigger_responding_cops__after_for(node)
-    @callbacks[:after_for]&.each do |cop|
+    callbacks_for(:after_for).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_for(node)
       end
@@ -3382,7 +3382,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_for
   def trigger_responding_cops__after_gvasgn(node)
-    @callbacks[:after_gvasgn]&.each do |cop|
+    callbacks_for(:after_gvasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_gvasgn(node)
       end
@@ -3390,7 +3390,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_gvasgn
   def trigger_responding_cops__after_hash(node)
-    @callbacks[:after_hash]&.each do |cop|
+    callbacks_for(:after_hash).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_hash(node)
       end
@@ -3398,7 +3398,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_hash
   def trigger_responding_cops__after_hash_pattern(node)
-    @callbacks[:after_hash_pattern]&.each do |cop|
+    callbacks_for(:after_hash_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_hash_pattern(node)
       end
@@ -3406,7 +3406,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_hash_pattern
   def trigger_responding_cops__after_if(node)
-    @callbacks[:after_if]&.each do |cop|
+    callbacks_for(:after_if).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_if(node)
       end
@@ -3414,7 +3414,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_if
   def trigger_responding_cops__after_if_guard(node)
-    @callbacks[:after_if_guard]&.each do |cop|
+    callbacks_for(:after_if_guard).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_if_guard(node)
       end
@@ -3422,7 +3422,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_if_guard
   def trigger_responding_cops__after_iflipflop(node)
-    @callbacks[:after_iflipflop]&.each do |cop|
+    callbacks_for(:after_iflipflop).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_iflipflop(node)
       end
@@ -3430,7 +3430,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_iflipflop
   def trigger_responding_cops__after_in_match(node)
-    @callbacks[:after_in_match]&.each do |cop|
+    callbacks_for(:after_in_match).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_in_match(node)
       end
@@ -3438,7 +3438,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_in_match
   def trigger_responding_cops__after_in_pattern(node)
-    @callbacks[:after_in_pattern]&.each do |cop|
+    callbacks_for(:after_in_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_in_pattern(node)
       end
@@ -3446,7 +3446,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_in_pattern
   def trigger_responding_cops__after_index(node)
-    @callbacks[:after_index]&.each do |cop|
+    callbacks_for(:after_index).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_index(node)
       end
@@ -3454,7 +3454,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_index
   def trigger_responding_cops__after_indexasgn(node)
-    @callbacks[:after_indexasgn]&.each do |cop|
+    callbacks_for(:after_indexasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_indexasgn(node)
       end
@@ -3462,7 +3462,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_indexasgn
   def trigger_responding_cops__after_irange(node)
-    @callbacks[:after_irange]&.each do |cop|
+    callbacks_for(:after_irange).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_irange(node)
       end
@@ -3470,7 +3470,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_irange
   def trigger_responding_cops__after_itblock(node)
-    @callbacks[:after_itblock]&.each do |cop|
+    callbacks_for(:after_itblock).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_itblock(node)
       end
@@ -3478,7 +3478,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_itblock
   def trigger_responding_cops__after_ivasgn(node)
-    @callbacks[:after_ivasgn]&.each do |cop|
+    callbacks_for(:after_ivasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_ivasgn(node)
       end
@@ -3486,7 +3486,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_ivasgn
   def trigger_responding_cops__after_kwargs(node)
-    @callbacks[:after_kwargs]&.each do |cop|
+    callbacks_for(:after_kwargs).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_kwargs(node)
       end
@@ -3494,7 +3494,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_kwargs
   def trigger_responding_cops__after_kwbegin(node)
-    @callbacks[:after_kwbegin]&.each do |cop|
+    callbacks_for(:after_kwbegin).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_kwbegin(node)
       end
@@ -3502,7 +3502,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_kwbegin
   def trigger_responding_cops__after_kwoptarg(node)
-    @callbacks[:after_kwoptarg]&.each do |cop|
+    callbacks_for(:after_kwoptarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_kwoptarg(node)
       end
@@ -3510,7 +3510,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_kwoptarg
   def trigger_responding_cops__after_kwsplat(node)
-    @callbacks[:after_kwsplat]&.each do |cop|
+    callbacks_for(:after_kwsplat).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_kwsplat(node)
       end
@@ -3518,7 +3518,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_kwsplat
   def trigger_responding_cops__after_lvasgn(node)
-    @callbacks[:after_lvasgn]&.each do |cop|
+    callbacks_for(:after_lvasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_lvasgn(node)
       end
@@ -3526,7 +3526,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_lvasgn
   def trigger_responding_cops__after_masgn(node)
-    @callbacks[:after_masgn]&.each do |cop|
+    callbacks_for(:after_masgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_masgn(node)
       end
@@ -3534,7 +3534,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_masgn
   def trigger_responding_cops__after_match_alt(node)
-    @callbacks[:after_match_alt]&.each do |cop|
+    callbacks_for(:after_match_alt).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_match_alt(node)
       end
@@ -3542,7 +3542,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_match_alt
   def trigger_responding_cops__after_match_as(node)
-    @callbacks[:after_match_as]&.each do |cop|
+    callbacks_for(:after_match_as).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_match_as(node)
       end
@@ -3550,7 +3550,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_match_as
   def trigger_responding_cops__after_match_current_line(node)
-    @callbacks[:after_match_current_line]&.each do |cop|
+    callbacks_for(:after_match_current_line).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_match_current_line(node)
       end
@@ -3558,7 +3558,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_match_current_line
   def trigger_responding_cops__after_match_pattern(node)
-    @callbacks[:after_match_pattern]&.each do |cop|
+    callbacks_for(:after_match_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_match_pattern(node)
       end
@@ -3566,7 +3566,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_match_pattern
   def trigger_responding_cops__after_match_pattern_p(node)
-    @callbacks[:after_match_pattern_p]&.each do |cop|
+    callbacks_for(:after_match_pattern_p).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_match_pattern_p(node)
       end
@@ -3574,7 +3574,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_match_pattern_p
   def trigger_responding_cops__after_match_rest(node)
-    @callbacks[:after_match_rest]&.each do |cop|
+    callbacks_for(:after_match_rest).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_match_rest(node)
       end
@@ -3582,7 +3582,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_match_rest
   def trigger_responding_cops__after_match_with_lvasgn(node)
-    @callbacks[:after_match_with_lvasgn]&.each do |cop|
+    callbacks_for(:after_match_with_lvasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_match_with_lvasgn(node)
       end
@@ -3590,7 +3590,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_match_with_lvasgn
   def trigger_responding_cops__after_match_with_trailing_comma(node)
-    @callbacks[:after_match_with_trailing_comma]&.each do |cop|
+    callbacks_for(:after_match_with_trailing_comma).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_match_with_trailing_comma(node)
       end
@@ -3598,7 +3598,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_match_with_trailing_comma
   def trigger_responding_cops__after_mlhs(node)
-    @callbacks[:after_mlhs]&.each do |cop|
+    callbacks_for(:after_mlhs).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_mlhs(node)
       end
@@ -3606,7 +3606,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_mlhs
   def trigger_responding_cops__after_module(node)
-    @callbacks[:after_module]&.each do |cop|
+    callbacks_for(:after_module).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_module(node)
       end
@@ -3614,7 +3614,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_module
   def trigger_responding_cops__after_next(node)
-    @callbacks[:after_next]&.each do |cop|
+    callbacks_for(:after_next).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_next(node)
       end
@@ -3622,7 +3622,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_next
   def trigger_responding_cops__after_not(node)
-    @callbacks[:after_not]&.each do |cop|
+    callbacks_for(:after_not).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_not(node)
       end
@@ -3630,7 +3630,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_not
   def trigger_responding_cops__after_numblock(node)
-    @callbacks[:after_numblock]&.each do |cop|
+    callbacks_for(:after_numblock).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_numblock(node)
       end
@@ -3638,7 +3638,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_numblock
   def trigger_responding_cops__after_op_asgn(node)
-    @callbacks[:after_op_asgn]&.each do |cop|
+    callbacks_for(:after_op_asgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_op_asgn(node)
       end
@@ -3646,7 +3646,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_op_asgn
   def trigger_responding_cops__after_optarg(node)
-    @callbacks[:after_optarg]&.each do |cop|
+    callbacks_for(:after_optarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_optarg(node)
       end
@@ -3654,7 +3654,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_optarg
   def trigger_responding_cops__after_or(node)
-    @callbacks[:after_or]&.each do |cop|
+    callbacks_for(:after_or).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_or(node)
       end
@@ -3662,7 +3662,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_or
   def trigger_responding_cops__after_or_asgn(node)
-    @callbacks[:after_or_asgn]&.each do |cop|
+    callbacks_for(:after_or_asgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_or_asgn(node)
       end
@@ -3670,7 +3670,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_or_asgn
   def trigger_responding_cops__after_pair(node)
-    @callbacks[:after_pair]&.each do |cop|
+    callbacks_for(:after_pair).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_pair(node)
       end
@@ -3678,7 +3678,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_pair
   def trigger_responding_cops__after_pin(node)
-    @callbacks[:after_pin]&.each do |cop|
+    callbacks_for(:after_pin).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_pin(node)
       end
@@ -3686,7 +3686,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_pin
   def trigger_responding_cops__after_postexe(node)
-    @callbacks[:after_postexe]&.each do |cop|
+    callbacks_for(:after_postexe).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_postexe(node)
       end
@@ -3694,7 +3694,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_postexe
   def trigger_responding_cops__after_preexe(node)
-    @callbacks[:after_preexe]&.each do |cop|
+    callbacks_for(:after_preexe).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_preexe(node)
       end
@@ -3702,7 +3702,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_preexe
   def trigger_responding_cops__after_procarg0(node)
-    @callbacks[:after_procarg0]&.each do |cop|
+    callbacks_for(:after_procarg0).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_procarg0(node)
       end
@@ -3710,7 +3710,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_procarg0
   def trigger_responding_cops__after_regexp(node)
-    @callbacks[:after_regexp]&.each do |cop|
+    callbacks_for(:after_regexp).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_regexp(node)
       end
@@ -3718,7 +3718,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_regexp
   def trigger_responding_cops__after_regopt(node)
-    @callbacks[:after_regopt]&.each do |cop|
+    callbacks_for(:after_regopt).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_regopt(node)
       end
@@ -3726,7 +3726,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_regopt
   def trigger_responding_cops__after_resbody(node)
-    @callbacks[:after_resbody]&.each do |cop|
+    callbacks_for(:after_resbody).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_resbody(node)
       end
@@ -3734,7 +3734,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_resbody
   def trigger_responding_cops__after_rescue(node)
-    @callbacks[:after_rescue]&.each do |cop|
+    callbacks_for(:after_rescue).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_rescue(node)
       end
@@ -3742,7 +3742,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_rescue
   def trigger_responding_cops__after_return(node)
-    @callbacks[:after_return]&.each do |cop|
+    callbacks_for(:after_return).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_return(node)
       end
@@ -3750,7 +3750,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_return
   def trigger_responding_cops__after_sclass(node)
-    @callbacks[:after_sclass]&.each do |cop|
+    callbacks_for(:after_sclass).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_sclass(node)
       end
@@ -3758,7 +3758,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_sclass
   def trigger_responding_cops__after_send(node)
-    @callbacks[:after_send]&.each do |cop|
+    callbacks_for(:after_send).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_send(node)
       end
@@ -3766,7 +3766,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_send
   def trigger_responding_cops__after_splat(node)
-    @callbacks[:after_splat]&.each do |cop|
+    callbacks_for(:after_splat).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_splat(node)
       end
@@ -3774,7 +3774,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_splat
   def trigger_responding_cops__after_super(node)
-    @callbacks[:after_super]&.each do |cop|
+    callbacks_for(:after_super).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_super(node)
       end
@@ -3782,7 +3782,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_super
   def trigger_responding_cops__after_undef(node)
-    @callbacks[:after_undef]&.each do |cop|
+    callbacks_for(:after_undef).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_undef(node)
       end
@@ -3790,7 +3790,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_undef
   def trigger_responding_cops__after_unless_guard(node)
-    @callbacks[:after_unless_guard]&.each do |cop|
+    callbacks_for(:after_unless_guard).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_unless_guard(node)
       end
@@ -3798,7 +3798,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_unless_guard
   def trigger_responding_cops__after_until(node)
-    @callbacks[:after_until]&.each do |cop|
+    callbacks_for(:after_until).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_until(node)
       end
@@ -3806,7 +3806,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_until
   def trigger_responding_cops__after_until_post(node)
-    @callbacks[:after_until_post]&.each do |cop|
+    callbacks_for(:after_until_post).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_until_post(node)
       end
@@ -3814,7 +3814,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_until_post
   def trigger_responding_cops__after_when(node)
-    @callbacks[:after_when]&.each do |cop|
+    callbacks_for(:after_when).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_when(node)
       end
@@ -3822,7 +3822,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_when
   def trigger_responding_cops__after_while(node)
-    @callbacks[:after_while]&.each do |cop|
+    callbacks_for(:after_while).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_while(node)
       end
@@ -3830,7 +3830,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_while
   def trigger_responding_cops__after_while_post(node)
-    @callbacks[:after_while_post]&.each do |cop|
+    callbacks_for(:after_while_post).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_while_post(node)
       end
@@ -3838,7 +3838,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_while_post
   def trigger_responding_cops__after_xstr(node)
-    @callbacks[:after_xstr]&.each do |cop|
+    callbacks_for(:after_xstr).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_xstr(node)
       end
@@ -3846,7 +3846,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_xstr
   def trigger_responding_cops__after_yield(node)
-    @callbacks[:after_yield]&.each do |cop|
+    callbacks_for(:after_yield).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.after_yield(node)
       end
@@ -3854,7 +3854,7 @@ class Commissioner
   end
   private :trigger_responding_cops__after_yield
   def trigger_responding_cops__on___ENCODING__(node)
-    @callbacks[:on___ENCODING__]&.each do |cop|
+    callbacks_for(:on___ENCODING__).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on___ENCODING__(node)
       end
@@ -3862,7 +3862,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on___ENCODING__
   def trigger_responding_cops__on___FILE__(node)
-    @callbacks[:on___FILE__]&.each do |cop|
+    callbacks_for(:on___FILE__).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on___FILE__(node)
       end
@@ -3870,7 +3870,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on___FILE__
   def trigger_responding_cops__on___LINE__(node)
-    @callbacks[:on___LINE__]&.each do |cop|
+    callbacks_for(:on___LINE__).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on___LINE__(node)
       end
@@ -3878,7 +3878,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on___LINE__
   def trigger_responding_cops__on_alias(node)
-    @callbacks[:on_alias]&.each do |cop|
+    callbacks_for(:on_alias).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_alias(node)
       end
@@ -3886,7 +3886,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_alias
   def trigger_responding_cops__on_and(node)
-    @callbacks[:on_and]&.each do |cop|
+    callbacks_for(:on_and).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_and(node)
       end
@@ -3894,7 +3894,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_and
   def trigger_responding_cops__on_and_asgn(node)
-    @callbacks[:on_and_asgn]&.each do |cop|
+    callbacks_for(:on_and_asgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_and_asgn(node)
       end
@@ -3902,7 +3902,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_and_asgn
   def trigger_responding_cops__on_arg(node)
-    @callbacks[:on_arg]&.each do |cop|
+    callbacks_for(:on_arg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_arg(node)
       end
@@ -3910,7 +3910,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_arg
   def trigger_responding_cops__on_arg_expr(node)
-    @callbacks[:on_arg_expr]&.each do |cop|
+    callbacks_for(:on_arg_expr).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_arg_expr(node)
       end
@@ -3918,7 +3918,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_arg_expr
   def trigger_responding_cops__on_args(node)
-    @callbacks[:on_args]&.each do |cop|
+    callbacks_for(:on_args).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_args(node)
       end
@@ -3926,7 +3926,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_args
   def trigger_responding_cops__on_array(node)
-    @callbacks[:on_array]&.each do |cop|
+    callbacks_for(:on_array).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_array(node)
       end
@@ -3934,7 +3934,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_array
   def trigger_responding_cops__on_array_pattern(node)
-    @callbacks[:on_array_pattern]&.each do |cop|
+    callbacks_for(:on_array_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_array_pattern(node)
       end
@@ -3942,7 +3942,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_array_pattern
   def trigger_responding_cops__on_array_pattern_with_tail(node)
-    @callbacks[:on_array_pattern_with_tail]&.each do |cop|
+    callbacks_for(:on_array_pattern_with_tail).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_array_pattern_with_tail(node)
       end
@@ -3950,7 +3950,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_array_pattern_with_tail
   def trigger_responding_cops__on_back_ref(node)
-    @callbacks[:on_back_ref]&.each do |cop|
+    callbacks_for(:on_back_ref).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_back_ref(node)
       end
@@ -3958,7 +3958,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_back_ref
   def trigger_responding_cops__on_begin(node)
-    @callbacks[:on_begin]&.each do |cop|
+    callbacks_for(:on_begin).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_begin(node)
       end
@@ -3966,7 +3966,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_begin
   def trigger_responding_cops__on_block(node)
-    @callbacks[:on_block]&.each do |cop|
+    callbacks_for(:on_block).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_block(node)
       end
@@ -3974,7 +3974,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_block
   def trigger_responding_cops__on_block_pass(node)
-    @callbacks[:on_block_pass]&.each do |cop|
+    callbacks_for(:on_block_pass).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_block_pass(node)
       end
@@ -3982,7 +3982,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_block_pass
   def trigger_responding_cops__on_blockarg(node)
-    @callbacks[:on_blockarg]&.each do |cop|
+    callbacks_for(:on_blockarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_blockarg(node)
       end
@@ -3990,7 +3990,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_blockarg
   def trigger_responding_cops__on_blocknilarg(node)
-    @callbacks[:on_blocknilarg]&.each do |cop|
+    callbacks_for(:on_blocknilarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_blocknilarg(node)
       end
@@ -3998,7 +3998,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_blocknilarg
   def trigger_responding_cops__on_break(node)
-    @callbacks[:on_break]&.each do |cop|
+    callbacks_for(:on_break).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_break(node)
       end
@@ -4006,7 +4006,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_break
   def trigger_responding_cops__on_case(node)
-    @callbacks[:on_case]&.each do |cop|
+    callbacks_for(:on_case).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_case(node)
       end
@@ -4014,7 +4014,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_case
   def trigger_responding_cops__on_case_match(node)
-    @callbacks[:on_case_match]&.each do |cop|
+    callbacks_for(:on_case_match).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_case_match(node)
       end
@@ -4022,7 +4022,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_case_match
   def trigger_responding_cops__on_casgn(node)
-    @callbacks[:on_casgn]&.each do |cop|
+    callbacks_for(:on_casgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_casgn(node)
       end
@@ -4030,7 +4030,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_casgn
   def trigger_responding_cops__on_cbase(node)
-    @callbacks[:on_cbase]&.each do |cop|
+    callbacks_for(:on_cbase).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_cbase(node)
       end
@@ -4038,7 +4038,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_cbase
   def trigger_responding_cops__on_class(node)
-    @callbacks[:on_class]&.each do |cop|
+    callbacks_for(:on_class).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_class(node)
       end
@@ -4046,7 +4046,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_class
   def trigger_responding_cops__on_complex(node)
-    @callbacks[:on_complex]&.each do |cop|
+    callbacks_for(:on_complex).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_complex(node)
       end
@@ -4054,7 +4054,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_complex
   def trigger_responding_cops__on_const(node)
-    @callbacks[:on_const]&.each do |cop|
+    callbacks_for(:on_const).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_const(node)
       end
@@ -4062,7 +4062,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_const
   def trigger_responding_cops__on_const_pattern(node)
-    @callbacks[:on_const_pattern]&.each do |cop|
+    callbacks_for(:on_const_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_const_pattern(node)
       end
@@ -4070,7 +4070,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_const_pattern
   def trigger_responding_cops__on_csend(node)
-    @callbacks[:on_csend]&.each do |cop|
+    callbacks_for(:on_csend).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_csend(node)
       end
@@ -4078,7 +4078,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_csend
   def trigger_responding_cops__on_cvar(node)
-    @callbacks[:on_cvar]&.each do |cop|
+    callbacks_for(:on_cvar).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_cvar(node)
       end
@@ -4086,7 +4086,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_cvar
   def trigger_responding_cops__on_cvasgn(node)
-    @callbacks[:on_cvasgn]&.each do |cop|
+    callbacks_for(:on_cvasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_cvasgn(node)
       end
@@ -4094,7 +4094,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_cvasgn
   def trigger_responding_cops__on_def(node)
-    @callbacks[:on_def]&.each do |cop|
+    callbacks_for(:on_def).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_def(node)
       end
@@ -4102,7 +4102,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_def
   def trigger_responding_cops__on_defs(node)
-    @callbacks[:on_defs]&.each do |cop|
+    callbacks_for(:on_defs).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_defs(node)
       end
@@ -4110,7 +4110,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_defs
   def trigger_responding_cops__on_dstr(node)
-    @callbacks[:on_dstr]&.each do |cop|
+    callbacks_for(:on_dstr).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_dstr(node)
       end
@@ -4118,7 +4118,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_dstr
   def trigger_responding_cops__on_dsym(node)
-    @callbacks[:on_dsym]&.each do |cop|
+    callbacks_for(:on_dsym).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_dsym(node)
       end
@@ -4126,7 +4126,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_dsym
   def trigger_responding_cops__on_eflipflop(node)
-    @callbacks[:on_eflipflop]&.each do |cop|
+    callbacks_for(:on_eflipflop).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_eflipflop(node)
       end
@@ -4134,7 +4134,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_eflipflop
   def trigger_responding_cops__on_empty_else(node)
-    @callbacks[:on_empty_else]&.each do |cop|
+    callbacks_for(:on_empty_else).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_empty_else(node)
       end
@@ -4142,7 +4142,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_empty_else
   def trigger_responding_cops__on_ensure(node)
-    @callbacks[:on_ensure]&.each do |cop|
+    callbacks_for(:on_ensure).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_ensure(node)
       end
@@ -4150,7 +4150,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_ensure
   def trigger_responding_cops__on_erange(node)
-    @callbacks[:on_erange]&.each do |cop|
+    callbacks_for(:on_erange).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_erange(node)
       end
@@ -4158,7 +4158,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_erange
   def trigger_responding_cops__on_false(node)
-    @callbacks[:on_false]&.each do |cop|
+    callbacks_for(:on_false).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_false(node)
       end
@@ -4166,7 +4166,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_false
   def trigger_responding_cops__on_find_pattern(node)
-    @callbacks[:on_find_pattern]&.each do |cop|
+    callbacks_for(:on_find_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_find_pattern(node)
       end
@@ -4174,7 +4174,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_find_pattern
   def trigger_responding_cops__on_float(node)
-    @callbacks[:on_float]&.each do |cop|
+    callbacks_for(:on_float).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_float(node)
       end
@@ -4182,7 +4182,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_float
   def trigger_responding_cops__on_for(node)
-    @callbacks[:on_for]&.each do |cop|
+    callbacks_for(:on_for).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_for(node)
       end
@@ -4190,7 +4190,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_for
   def trigger_responding_cops__on_forward_arg(node)
-    @callbacks[:on_forward_arg]&.each do |cop|
+    callbacks_for(:on_forward_arg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_forward_arg(node)
       end
@@ -4198,7 +4198,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_forward_arg
   def trigger_responding_cops__on_forward_args(node)
-    @callbacks[:on_forward_args]&.each do |cop|
+    callbacks_for(:on_forward_args).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_forward_args(node)
       end
@@ -4206,7 +4206,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_forward_args
   def trigger_responding_cops__on_forwarded_args(node)
-    @callbacks[:on_forwarded_args]&.each do |cop|
+    callbacks_for(:on_forwarded_args).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_forwarded_args(node)
       end
@@ -4214,7 +4214,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_forwarded_args
   def trigger_responding_cops__on_forwarded_kwrestarg(node)
-    @callbacks[:on_forwarded_kwrestarg]&.each do |cop|
+    callbacks_for(:on_forwarded_kwrestarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_forwarded_kwrestarg(node)
       end
@@ -4222,7 +4222,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_forwarded_kwrestarg
   def trigger_responding_cops__on_forwarded_restarg(node)
-    @callbacks[:on_forwarded_restarg]&.each do |cop|
+    callbacks_for(:on_forwarded_restarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_forwarded_restarg(node)
       end
@@ -4230,7 +4230,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_forwarded_restarg
   def trigger_responding_cops__on_gvar(node)
-    @callbacks[:on_gvar]&.each do |cop|
+    callbacks_for(:on_gvar).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_gvar(node)
       end
@@ -4238,7 +4238,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_gvar
   def trigger_responding_cops__on_gvasgn(node)
-    @callbacks[:on_gvasgn]&.each do |cop|
+    callbacks_for(:on_gvasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_gvasgn(node)
       end
@@ -4246,7 +4246,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_gvasgn
   def trigger_responding_cops__on_hash(node)
-    @callbacks[:on_hash]&.each do |cop|
+    callbacks_for(:on_hash).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_hash(node)
       end
@@ -4254,7 +4254,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_hash
   def trigger_responding_cops__on_hash_pattern(node)
-    @callbacks[:on_hash_pattern]&.each do |cop|
+    callbacks_for(:on_hash_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_hash_pattern(node)
       end
@@ -4262,7 +4262,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_hash_pattern
   def trigger_responding_cops__on_if(node)
-    @callbacks[:on_if]&.each do |cop|
+    callbacks_for(:on_if).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_if(node)
       end
@@ -4270,7 +4270,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_if
   def trigger_responding_cops__on_if_guard(node)
-    @callbacks[:on_if_guard]&.each do |cop|
+    callbacks_for(:on_if_guard).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_if_guard(node)
       end
@@ -4278,7 +4278,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_if_guard
   def trigger_responding_cops__on_iflipflop(node)
-    @callbacks[:on_iflipflop]&.each do |cop|
+    callbacks_for(:on_iflipflop).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_iflipflop(node)
       end
@@ -4286,7 +4286,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_iflipflop
   def trigger_responding_cops__on_in_match(node)
-    @callbacks[:on_in_match]&.each do |cop|
+    callbacks_for(:on_in_match).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_in_match(node)
       end
@@ -4294,7 +4294,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_in_match
   def trigger_responding_cops__on_in_pattern(node)
-    @callbacks[:on_in_pattern]&.each do |cop|
+    callbacks_for(:on_in_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_in_pattern(node)
       end
@@ -4302,7 +4302,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_in_pattern
   def trigger_responding_cops__on_index(node)
-    @callbacks[:on_index]&.each do |cop|
+    callbacks_for(:on_index).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_index(node)
       end
@@ -4310,7 +4310,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_index
   def trigger_responding_cops__on_indexasgn(node)
-    @callbacks[:on_indexasgn]&.each do |cop|
+    callbacks_for(:on_indexasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_indexasgn(node)
       end
@@ -4318,7 +4318,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_indexasgn
   def trigger_responding_cops__on_int(node)
-    @callbacks[:on_int]&.each do |cop|
+    callbacks_for(:on_int).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_int(node)
       end
@@ -4326,7 +4326,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_int
   def trigger_responding_cops__on_irange(node)
-    @callbacks[:on_irange]&.each do |cop|
+    callbacks_for(:on_irange).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_irange(node)
       end
@@ -4334,7 +4334,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_irange
   def trigger_responding_cops__on_itblock(node)
-    @callbacks[:on_itblock]&.each do |cop|
+    callbacks_for(:on_itblock).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_itblock(node)
       end
@@ -4342,7 +4342,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_itblock
   def trigger_responding_cops__on_ivar(node)
-    @callbacks[:on_ivar]&.each do |cop|
+    callbacks_for(:on_ivar).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_ivar(node)
       end
@@ -4350,7 +4350,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_ivar
   def trigger_responding_cops__on_ivasgn(node)
-    @callbacks[:on_ivasgn]&.each do |cop|
+    callbacks_for(:on_ivasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_ivasgn(node)
       end
@@ -4358,7 +4358,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_ivasgn
   def trigger_responding_cops__on_kwarg(node)
-    @callbacks[:on_kwarg]&.each do |cop|
+    callbacks_for(:on_kwarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_kwarg(node)
       end
@@ -4366,7 +4366,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_kwarg
   def trigger_responding_cops__on_kwargs(node)
-    @callbacks[:on_kwargs]&.each do |cop|
+    callbacks_for(:on_kwargs).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_kwargs(node)
       end
@@ -4374,7 +4374,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_kwargs
   def trigger_responding_cops__on_kwbegin(node)
-    @callbacks[:on_kwbegin]&.each do |cop|
+    callbacks_for(:on_kwbegin).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_kwbegin(node)
       end
@@ -4382,7 +4382,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_kwbegin
   def trigger_responding_cops__on_kwnilarg(node)
-    @callbacks[:on_kwnilarg]&.each do |cop|
+    callbacks_for(:on_kwnilarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_kwnilarg(node)
       end
@@ -4390,7 +4390,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_kwnilarg
   def trigger_responding_cops__on_kwoptarg(node)
-    @callbacks[:on_kwoptarg]&.each do |cop|
+    callbacks_for(:on_kwoptarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_kwoptarg(node)
       end
@@ -4398,7 +4398,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_kwoptarg
   def trigger_responding_cops__on_kwrestarg(node)
-    @callbacks[:on_kwrestarg]&.each do |cop|
+    callbacks_for(:on_kwrestarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_kwrestarg(node)
       end
@@ -4406,7 +4406,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_kwrestarg
   def trigger_responding_cops__on_kwsplat(node)
-    @callbacks[:on_kwsplat]&.each do |cop|
+    callbacks_for(:on_kwsplat).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_kwsplat(node)
       end
@@ -4414,7 +4414,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_kwsplat
   def trigger_responding_cops__on_lambda(node)
-    @callbacks[:on_lambda]&.each do |cop|
+    callbacks_for(:on_lambda).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_lambda(node)
       end
@@ -4422,7 +4422,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_lambda
   def trigger_responding_cops__on_lvar(node)
-    @callbacks[:on_lvar]&.each do |cop|
+    callbacks_for(:on_lvar).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_lvar(node)
       end
@@ -4430,7 +4430,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_lvar
   def trigger_responding_cops__on_lvasgn(node)
-    @callbacks[:on_lvasgn]&.each do |cop|
+    callbacks_for(:on_lvasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_lvasgn(node)
       end
@@ -4438,7 +4438,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_lvasgn
   def trigger_responding_cops__on_masgn(node)
-    @callbacks[:on_masgn]&.each do |cop|
+    callbacks_for(:on_masgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_masgn(node)
       end
@@ -4446,7 +4446,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_masgn
   def trigger_responding_cops__on_match_alt(node)
-    @callbacks[:on_match_alt]&.each do |cop|
+    callbacks_for(:on_match_alt).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_match_alt(node)
       end
@@ -4454,7 +4454,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_match_alt
   def trigger_responding_cops__on_match_as(node)
-    @callbacks[:on_match_as]&.each do |cop|
+    callbacks_for(:on_match_as).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_match_as(node)
       end
@@ -4462,7 +4462,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_match_as
   def trigger_responding_cops__on_match_current_line(node)
-    @callbacks[:on_match_current_line]&.each do |cop|
+    callbacks_for(:on_match_current_line).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_match_current_line(node)
       end
@@ -4470,7 +4470,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_match_current_line
   def trigger_responding_cops__on_match_nil_pattern(node)
-    @callbacks[:on_match_nil_pattern]&.each do |cop|
+    callbacks_for(:on_match_nil_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_match_nil_pattern(node)
       end
@@ -4478,7 +4478,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_match_nil_pattern
   def trigger_responding_cops__on_match_pattern(node)
-    @callbacks[:on_match_pattern]&.each do |cop|
+    callbacks_for(:on_match_pattern).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_match_pattern(node)
       end
@@ -4486,7 +4486,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_match_pattern
   def trigger_responding_cops__on_match_pattern_p(node)
-    @callbacks[:on_match_pattern_p]&.each do |cop|
+    callbacks_for(:on_match_pattern_p).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_match_pattern_p(node)
       end
@@ -4494,7 +4494,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_match_pattern_p
   def trigger_responding_cops__on_match_rest(node)
-    @callbacks[:on_match_rest]&.each do |cop|
+    callbacks_for(:on_match_rest).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_match_rest(node)
       end
@@ -4502,7 +4502,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_match_rest
   def trigger_responding_cops__on_match_var(node)
-    @callbacks[:on_match_var]&.each do |cop|
+    callbacks_for(:on_match_var).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_match_var(node)
       end
@@ -4510,7 +4510,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_match_var
   def trigger_responding_cops__on_match_with_lvasgn(node)
-    @callbacks[:on_match_with_lvasgn]&.each do |cop|
+    callbacks_for(:on_match_with_lvasgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_match_with_lvasgn(node)
       end
@@ -4518,7 +4518,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_match_with_lvasgn
   def trigger_responding_cops__on_match_with_trailing_comma(node)
-    @callbacks[:on_match_with_trailing_comma]&.each do |cop|
+    callbacks_for(:on_match_with_trailing_comma).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_match_with_trailing_comma(node)
       end
@@ -4526,7 +4526,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_match_with_trailing_comma
   def trigger_responding_cops__on_mlhs(node)
-    @callbacks[:on_mlhs]&.each do |cop|
+    callbacks_for(:on_mlhs).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_mlhs(node)
       end
@@ -4534,7 +4534,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_mlhs
   def trigger_responding_cops__on_module(node)
-    @callbacks[:on_module]&.each do |cop|
+    callbacks_for(:on_module).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_module(node)
       end
@@ -4542,7 +4542,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_module
   def trigger_responding_cops__on_next(node)
-    @callbacks[:on_next]&.each do |cop|
+    callbacks_for(:on_next).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_next(node)
       end
@@ -4550,7 +4550,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_next
   def trigger_responding_cops__on_nil(node)
-    @callbacks[:on_nil]&.each do |cop|
+    callbacks_for(:on_nil).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_nil(node)
       end
@@ -4558,7 +4558,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_nil
   def trigger_responding_cops__on_not(node)
-    @callbacks[:on_not]&.each do |cop|
+    callbacks_for(:on_not).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_not(node)
       end
@@ -4566,7 +4566,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_not
   def trigger_responding_cops__on_nth_ref(node)
-    @callbacks[:on_nth_ref]&.each do |cop|
+    callbacks_for(:on_nth_ref).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_nth_ref(node)
       end
@@ -4574,7 +4574,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_nth_ref
   def trigger_responding_cops__on_numblock(node)
-    @callbacks[:on_numblock]&.each do |cop|
+    callbacks_for(:on_numblock).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_numblock(node)
       end
@@ -4582,7 +4582,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_numblock
   def trigger_responding_cops__on_op_asgn(node)
-    @callbacks[:on_op_asgn]&.each do |cop|
+    callbacks_for(:on_op_asgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_op_asgn(node)
       end
@@ -4590,7 +4590,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_op_asgn
   def trigger_responding_cops__on_optarg(node)
-    @callbacks[:on_optarg]&.each do |cop|
+    callbacks_for(:on_optarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_optarg(node)
       end
@@ -4598,7 +4598,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_optarg
   def trigger_responding_cops__on_or(node)
-    @callbacks[:on_or]&.each do |cop|
+    callbacks_for(:on_or).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_or(node)
       end
@@ -4606,7 +4606,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_or
   def trigger_responding_cops__on_or_asgn(node)
-    @callbacks[:on_or_asgn]&.each do |cop|
+    callbacks_for(:on_or_asgn).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_or_asgn(node)
       end
@@ -4614,7 +4614,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_or_asgn
   def trigger_responding_cops__on_pair(node)
-    @callbacks[:on_pair]&.each do |cop|
+    callbacks_for(:on_pair).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_pair(node)
       end
@@ -4622,7 +4622,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_pair
   def trigger_responding_cops__on_pin(node)
-    @callbacks[:on_pin]&.each do |cop|
+    callbacks_for(:on_pin).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_pin(node)
       end
@@ -4630,7 +4630,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_pin
   def trigger_responding_cops__on_postexe(node)
-    @callbacks[:on_postexe]&.each do |cop|
+    callbacks_for(:on_postexe).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_postexe(node)
       end
@@ -4638,7 +4638,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_postexe
   def trigger_responding_cops__on_preexe(node)
-    @callbacks[:on_preexe]&.each do |cop|
+    callbacks_for(:on_preexe).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_preexe(node)
       end
@@ -4646,7 +4646,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_preexe
   def trigger_responding_cops__on_procarg0(node)
-    @callbacks[:on_procarg0]&.each do |cop|
+    callbacks_for(:on_procarg0).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_procarg0(node)
       end
@@ -4654,7 +4654,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_procarg0
   def trigger_responding_cops__on_rational(node)
-    @callbacks[:on_rational]&.each do |cop|
+    callbacks_for(:on_rational).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_rational(node)
       end
@@ -4662,7 +4662,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_rational
   def trigger_responding_cops__on_redo(node)
-    @callbacks[:on_redo]&.each do |cop|
+    callbacks_for(:on_redo).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_redo(node)
       end
@@ -4670,7 +4670,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_redo
   def trigger_responding_cops__on_regexp(node)
-    @callbacks[:on_regexp]&.each do |cop|
+    callbacks_for(:on_regexp).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_regexp(node)
       end
@@ -4678,7 +4678,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_regexp
   def trigger_responding_cops__on_regopt(node)
-    @callbacks[:on_regopt]&.each do |cop|
+    callbacks_for(:on_regopt).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_regopt(node)
       end
@@ -4686,7 +4686,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_regopt
   def trigger_responding_cops__on_resbody(node)
-    @callbacks[:on_resbody]&.each do |cop|
+    callbacks_for(:on_resbody).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_resbody(node)
       end
@@ -4694,7 +4694,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_resbody
   def trigger_responding_cops__on_rescue(node)
-    @callbacks[:on_rescue]&.each do |cop|
+    callbacks_for(:on_rescue).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_rescue(node)
       end
@@ -4702,7 +4702,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_rescue
   def trigger_responding_cops__on_restarg(node)
-    @callbacks[:on_restarg]&.each do |cop|
+    callbacks_for(:on_restarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_restarg(node)
       end
@@ -4710,7 +4710,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_restarg
   def trigger_responding_cops__on_retry(node)
-    @callbacks[:on_retry]&.each do |cop|
+    callbacks_for(:on_retry).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_retry(node)
       end
@@ -4718,7 +4718,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_retry
   def trigger_responding_cops__on_return(node)
-    @callbacks[:on_return]&.each do |cop|
+    callbacks_for(:on_return).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_return(node)
       end
@@ -4726,7 +4726,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_return
   def trigger_responding_cops__on_sclass(node)
-    @callbacks[:on_sclass]&.each do |cop|
+    callbacks_for(:on_sclass).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_sclass(node)
       end
@@ -4734,7 +4734,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_sclass
   def trigger_responding_cops__on_self(node)
-    @callbacks[:on_self]&.each do |cop|
+    callbacks_for(:on_self).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_self(node)
       end
@@ -4742,7 +4742,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_self
   def trigger_responding_cops__on_send(node)
-    @callbacks[:on_send]&.each do |cop|
+    callbacks_for(:on_send).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_send(node)
       end
@@ -4750,7 +4750,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_send
   def trigger_responding_cops__on_shadowarg(node)
-    @callbacks[:on_shadowarg]&.each do |cop|
+    callbacks_for(:on_shadowarg).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_shadowarg(node)
       end
@@ -4758,7 +4758,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_shadowarg
   def trigger_responding_cops__on_splat(node)
-    @callbacks[:on_splat]&.each do |cop|
+    callbacks_for(:on_splat).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_splat(node)
       end
@@ -4766,7 +4766,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_splat
   def trigger_responding_cops__on_str(node)
-    @callbacks[:on_str]&.each do |cop|
+    callbacks_for(:on_str).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_str(node)
       end
@@ -4774,7 +4774,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_str
   def trigger_responding_cops__on_super(node)
-    @callbacks[:on_super]&.each do |cop|
+    callbacks_for(:on_super).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_super(node)
       end
@@ -4782,7 +4782,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_super
   def trigger_responding_cops__on_sym(node)
-    @callbacks[:on_sym]&.each do |cop|
+    callbacks_for(:on_sym).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_sym(node)
       end
@@ -4790,7 +4790,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_sym
   def trigger_responding_cops__on_true(node)
-    @callbacks[:on_true]&.each do |cop|
+    callbacks_for(:on_true).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_true(node)
       end
@@ -4798,7 +4798,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_true
   def trigger_responding_cops__on_undef(node)
-    @callbacks[:on_undef]&.each do |cop|
+    callbacks_for(:on_undef).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_undef(node)
       end
@@ -4806,7 +4806,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_undef
   def trigger_responding_cops__on_unless_guard(node)
-    @callbacks[:on_unless_guard]&.each do |cop|
+    callbacks_for(:on_unless_guard).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_unless_guard(node)
       end
@@ -4814,7 +4814,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_unless_guard
   def trigger_responding_cops__on_until(node)
-    @callbacks[:on_until]&.each do |cop|
+    callbacks_for(:on_until).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_until(node)
       end
@@ -4822,7 +4822,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_until
   def trigger_responding_cops__on_until_post(node)
-    @callbacks[:on_until_post]&.each do |cop|
+    callbacks_for(:on_until_post).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_until_post(node)
       end
@@ -4830,7 +4830,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_until_post
   def trigger_responding_cops__on_when(node)
-    @callbacks[:on_when]&.each do |cop|
+    callbacks_for(:on_when).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_when(node)
       end
@@ -4838,7 +4838,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_when
   def trigger_responding_cops__on_while(node)
-    @callbacks[:on_while]&.each do |cop|
+    callbacks_for(:on_while).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_while(node)
       end
@@ -4846,7 +4846,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_while
   def trigger_responding_cops__on_while_post(node)
-    @callbacks[:on_while_post]&.each do |cop|
+    callbacks_for(:on_while_post).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_while_post(node)
       end
@@ -4854,7 +4854,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_while_post
   def trigger_responding_cops__on_xstr(node)
-    @callbacks[:on_xstr]&.each do |cop|
+    callbacks_for(:on_xstr).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_xstr(node)
       end
@@ -4862,7 +4862,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_xstr
   def trigger_responding_cops__on_yield(node)
-    @callbacks[:on_yield]&.each do |cop|
+    callbacks_for(:on_yield).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_yield(node)
       end
@@ -4870,7 +4870,7 @@ class Commissioner
   end
   private :trigger_responding_cops__on_yield
   def trigger_responding_cops__on_zsuper(node)
-    @callbacks[:on_zsuper]&.each do |cop|
+    callbacks_for(:on_zsuper).each do |cop|
       with_cop_error_handling(cop, node) do
         cop.on_zsuper(node)
       end

@@ -87,7 +87,7 @@ index 112d591..7a7d00b 100644
  
        ### Reserved for Commissioner
 diff --git a/lib/rubocop/cop/commissioner.rb b/lib/rubocop/cop/commissioner.rb
-index d91acb1..32a1e8c 100644
+index d91acb1..c7f025a 100644
 --- a/lib/rubocop/cop/commissioner.rb
 +++ b/lib/rubocop/cop/commissioner.rb
 @@ -56,6 +56,9 @@ module RuboCop
@@ -151,7 +151,7 @@ index d91acb1..32a1e8c 100644
          end
          reports = @cops.map { |cop| cop.send(:complete_investigation) }
          InvestigationReport.new(processed_source, reports, @errors)
-@@ -103,10 +114,15 @@ module RuboCop
+@@ -103,14 +114,30 @@ module RuboCop
          end
        end
  
@@ -171,7 +171,22 @@ index d91acb1..32a1e8c 100644
            end
          end
        end
-@@ -138,11 +154,16 @@ module RuboCop
+ 
++      # The callback methods that evals.rb holds for Spinel read @callbacks
++      # only through here. Spinel writes a lookup in a hash of mixed values
++      # as a branch for every class that has a [] method, so one lookup
++      # keeps that out of each callback method.
++      def callbacks_for(callback)
++        cops = @callbacks[callback]
++        return cops if cops
++
++        []
++      end
++
+       def reset
+         @errors = []
+       end
+@@ -138,11 +165,16 @@ module RuboCop
          restricted
        end
  
@@ -193,7 +208,7 @@ index d91acb1..32a1e8c 100644
            end
          end
        end
-@@ -158,12 +179,14 @@ module RuboCop
+@@ -158,12 +190,14 @@ module RuboCop
          map
        end
  

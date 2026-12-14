@@ -14,13 +14,16 @@ unset CI
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# The inputs: the two small files in test/ and RuboCop's own Lint cops, in
+# The inputs: the two small files in test/, RuboCop's own Lint cops, and
+# Prism's node.rb, a large generated file with thousands of offenses, in
 # one directory under test/.rubocop.yml so that released RuboCop reads the
 # same configuration as config.rb.
 mkdir "$tmp/in"
 cp "$here/test/.rubocop.yml" "$here/test/a.rb" "$here/test/p.rb" "$tmp/in/"
 lint=$(bundle exec ruby -e 'print Gem.loaded_specs.fetch("rubocop").full_gem_path')/lib/rubocop/cop/lint
 for f in "$lint"/*.rb; do cp "$f" "$tmp/in/lint_$(basename "$f")"; done
+prism=$(bundle exec ruby -e 'print Gem.loaded_specs.fetch("prism").full_gem_path')
+cp "$prism/lib/prism/node.rb" "$tmp/in/prism_node.rb"
 cd "$tmp/in"
 files=(*.rb)
 
