@@ -23,6 +23,17 @@ module Phases
     value
   end
 
+  # The clock for add_since, or 0.0 when the timer is off.
+  def self.clock
+    ON ? now : 0.0
+  end
+
+  # Adds the time since STARTED, a value of clock, to the phase NAME. Code
+  # that defines locals for later lines uses this pair instead of time.
+  def self.add_since(name, started)
+    add(name, now - started) if ON
+  end
+
   def self.add(name, seconds)
     i = NAMES.index(name)
     if i

@@ -38,6 +38,8 @@ require "steep/type_inference/logic_type_interpreter"
 require "steep/type_inference/multiple_assignment"
 require "steep/type_inference/method_call"
 require "steep/type_inference/case_when"
+# The gems' module bodies and constants run while the requires above load.
+Phases.add_since("load", Phases::START[0])
 
 # Arguments: the rbs gem's root, then directories. Each directory is one
 # project: core signatures, the libraries its Steepfile names, and its own
@@ -217,11 +219,13 @@ dirs.each do |dir|
     out << "#{name} env-error #{ex.class}\n"
     next
   end
+  setup_started = Phases.clock
   builder = RBS::DefinitionBuilder.new(env: env)
   factory = Steep::AST::Types::Factory.new(builder: builder)
   interface_builder = Steep::Interface::Builder.new(factory, implicitly_returns_nil: true)
   subtyping = Steep::Subtyping::Check.new(builder: interface_builder)
   resolver = RBS::Resolver::ConstantResolver.new(builder: builder)
+  Phases.add_since("setup", setup_started)
 
   lines = [] #: Array[String]
   Dir.glob(dir + "/*.rb").sort.each do |p|
