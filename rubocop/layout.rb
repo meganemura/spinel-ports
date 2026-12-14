@@ -1,5 +1,6 @@
-# RuboCop with every Layout and Lint cop that default.yml enables, on the
-# files named: no CLI, no config files. Prints offenses as `rubocop -f emacs` does.
+# RuboCop with every Layout and Lint cop that the default configuration
+# enables, and one cop of rubocop-rails, on the files named: no CLI, no
+# config files. Prints offenses as `rubocop -f emacs` does.
 require_relative "load"
 
 # Spinel cannot run the string evals that define these methods, so its
@@ -37,12 +38,17 @@ class PortConfig
   def for_enabled_cop(cop) = cop_enabled?(cop) ? for_cop(cop) : EMPTY
   def target_ruby_version = 3.4
   def parser_engine = :prism
-  def active_support_extensions_enabled? = false
+  def active_support_extensions_enabled? = CopData::ALL.fetch("ActiveSupportExtensionsEnabled")
   def string_literals_frozen_by_default? = false
   def gem_versions_in_target = nil
-  # Only Lint/TopLevelReturnWithArgument sets a pattern in default.yml
-  # (Exclude **/*.jb), and the port reads only .rb files.
-  def clusivity_config_for_badge?(_badge) = false
+  # Many Rails cops look only at some paths (Include **/app/models/**/*.rb).
+  # The patterns are relative to the directory the port runs in, as RuboCop
+  # reads them relative to the directory of .rubocop.yml.
+  def clusivity_config_for_badge?(badge)
+    h = for_badge(badge)
+    h["Include"] || h["Exclude"]
+  end
+  def path_relative_to_config(path) = RuboCop::PathUtil.relative_path(path, base_dir_for_path_parameters)
   def file_to_include?(_f) = true
   def file_to_exclude?(_f) = false
   def for_all_cops = CopData::ALL
@@ -66,7 +72,11 @@ CopData::UNLOADED.each_key { |n| RuboCop::Cop::Registry.global.lazy_load(n, "Rub
 LEFT_OUT_COPS = %w[Lint::Syntax Lint::RedundantCopDisableDirective Lint::ShadowedException].freeze
 klasses = CopData::ENABLED.reject { |n| LEFT_OUT_COPS.include?(n) }.map do |n|
   department, name = n.split("::")
-  department == "Lint" ? RuboCop::Cop::Lint.const_get(name) : RuboCop::Cop::Layout.const_get(name)
+  case department
+  when "Lint" then RuboCop::Cop::Lint.const_get(name)
+  when "Rails" then RuboCop::Cop::Rails.const_get(name)
+  else RuboCop::Cop::Layout.const_get(name)
+  end
 end
 # A cop for syntax newer or older than Ruby 3.4 does not run, as in Team.
 klasses = klasses.select { |k| !k.respond_to?(:support_target_ruby_version?) || k.support_target_ruby_version?(3.4) }

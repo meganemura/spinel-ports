@@ -4,11 +4,16 @@
 # listed file names, until nothing more is added.
 # Run: bundle exec ruby tools/deps.rb
 require "rubocop"
+require "rubocop-rails"
 require "prism"
 require_relative "departments"
 require_relative "../config"
-lib = Gem.loaded_specs.fetch("rubocop").full_gem_path + "/lib/"
+# Both gems keep their files under lib/rubocop/, so one require path names either.
+libs = %w[rubocop rubocop-rails].map { Gem.loaded_specs.fetch(_1).full_gem_path + "/lib/" }
+lib = libs[0]
+lib_of = ->(path) { libs.find { path&.start_with?(_1) } }
 DEPARTMENTS.each { |d| m = RuboCop::Cop.const_get(d); m.constants.each { m.const_get(_1) } }
+PLUGIN_COPS.each { |n| d, c = n.split("/"); RuboCop::Cop.const_get(d).const_get(c) }
 RuboCop::Cop.constants.each { RuboCop::Cop.const_get(_1) rescue nil }
 # The files load.rb requires before the cops; they are not listed again.
 core = File.read(File.expand_path("../load.rb", __dir__)).scan(/^require "(rubocop\/[^"]+)"/).flatten.map { lib + _1 + ".rb" }
@@ -19,7 +24,7 @@ seen = {}
 # Only helpers are followed. A cop of another department or a file of the
 # command line that a cop names (in autocorrect_incompatible_with, say) is
 # never reached in the port, and following it would load most of RuboCop.
-FOLLOW = %r{\Arubocop/(cop/(mixin|correctors|variable_force|utils)/|cop/(force|variable_force)\.rb|name_similarity\.rb|file_finder\.rb)}
+FOLLOW = %r{\Arubocop/(cop/(mixin|correctors|variable_force|utils)/|cop/(force|variable_force)\.rb|name_similarity\.rb|file_finder\.rb|rails/(schema_loader|migration_file_skippable))}
 # Every constant a file names, with the namespaces it is written in, so a
 # short name resolves the way Ruby resolves it.
 def names(path)
@@ -54,8 +59,8 @@ until todo.empty?
   seen[path] = true
   names(path).each do |name, nest|
     file = resolve(name, nest)
-    todo << file if file&.start_with?(lib) && FOLLOW.match?(file.delete_prefix(lib)) && !core.include?(file) && !seen[file]
+    todo << file if lib_of.(file) && FOLLOW.match?(file.delete_prefix(lib_of.(file))) && !core.include?(file) && !seen[file]
   end
 end
-order = $LOADED_FEATURES.select { _1.start_with?(lib) }
-puts seen.keys.sort_by { order.index(_1) || 99_999 }.map { _1.delete_prefix(lib).delete_suffix(".rb") }
+order = $LOADED_FEATURES.select { lib_of.(_1) }
+puts seen.keys.sort_by { order.index(_1) || 99_999 }.map { _1.delete_prefix(lib_of.(_1)).delete_suffix(".rb") }

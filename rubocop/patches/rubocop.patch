@@ -658,10 +658,10 @@ index d6924bc..2060269 100644
  
          def ignored_method?(body)
 diff --git a/lib/rubocop/cop/lint/useless_access_modifier.rb b/lib/rubocop/cop/lint/useless_access_modifier.rb
-index 93cc5ef..6d4d058 100644
+index 93cc5ef..9211109 100644
 --- a/lib/rubocop/cop/lint/useless_access_modifier.rb
 +++ b/lib/rubocop/cop/lint/useless_access_modifier.rb
-@@ -271,20 +271,31 @@ module RuboCop
+@@ -271,20 +271,32 @@ module RuboCop
              any_method_definition?(child)
          end
  
@@ -670,14 +670,21 @@ index 93cc5ef..6d4d058 100644
 -            # Some users still have `"included"` in their `MethodCreatingMethods` configurations,
 -            # so to prevent Ruby method redefinition warnings let's just skip this value.
 -            next if m == 'included'
-+        # Spinel cannot build a node pattern at run time, and the default
-+        # configuration lists no MethodCreatingMethods.
+-
+-            matcher_name = :"#{m}_method?"
+-            unless respond_to?(matcher_name)
+-              self.class.def_node_matcher matcher_name, <<~PATTERN
+-                {def (send nil? :#{m} ...)}
+-              PATTERN
++        # Spinel cannot build a node pattern at run time, so the Spinel build
++        # matches what the pattern below matches by hand.
 +        if RUBY_ENGINE == 'spinel'
-+          def any_method_definition?(_child)
-+            names = cop_config.fetch('MethodCreatingMethods', []) - ['included']
-+            raise NotImplementedError, 'MethodCreatingMethods needs a node pattern built at run time' unless names.empty?
++          def any_method_definition?(child)
++            cop_config.fetch('MethodCreatingMethods', []).any? do |m|
++              next if m == 'included'
 +
-+            false
++              child.def_type? || (child.send_type? && child.children[0].nil? && child.children[1].to_s == m)
+             end
 +          end
 +        else
 +          def any_method_definition?(child)
@@ -693,19 +700,13 @@ index 93cc5ef..6d4d058 100644
 +                PATTERN
 +              end
  
--            matcher_name = :"#{m}_method?"
--            unless respond_to?(matcher_name)
--              self.class.def_node_matcher matcher_name, <<~PATTERN
--                {def (send nil? :#{m} ...)}
--              PATTERN
-+              public_send(matcher_name, child)
-             end
--
 -            public_send(matcher_name, child)
++              public_send(matcher_name, child)
++            end
            end
          end
  
-@@ -298,20 +309,31 @@ module RuboCop
+@@ -298,20 +310,35 @@ module RuboCop
              any_context_creating_methods?(child)
          end
  
@@ -720,16 +721,18 @@ index 93cc5ef..6d4d058 100644
 -              self.class.def_node_matcher matcher_name, <<~PATTERN
 -                (any_block (send {nil? const} {:#{m}} ...) ...)
 -              PATTERN
--            end
-+        # Spinel cannot build a node pattern at run time, and the default
-+        # configuration lists no ContextCreatingMethods.
++        # Spinel cannot build a node pattern at run time, so the Spinel build
++        # matches what the pattern below matches by hand.
 +        if RUBY_ENGINE == 'spinel'
-+          def any_context_creating_methods?(_child)
-+            names = cop_config.fetch('ContextCreatingMethods', []) - ['included']
-+            raise NotImplementedError, 'ContextCreatingMethods needs a node pattern built at run time' unless names.empty?
- 
--            public_send(matcher_name, child)
-+            false
++          def any_context_creating_methods?(child)
++            cop_config.fetch('ContextCreatingMethods', []).any? do |m|
++              next if m == 'included'
++              next false unless child.any_block_type?
++
++              send_node = child.children[0]
++              receiver = send_node.children[0]
++              send_node.send_type? && (receiver.nil? || receiver.const_type?) && send_node.children[1].to_s == m
+             end
 +          end
 +        else
 +          def any_context_creating_methods?(child)
@@ -744,7 +747,8 @@ index 93cc5ef..6d4d058 100644
 +                  (any_block (send {nil? const} {:#{m}} ...) ...)
 +                PATTERN
 +              end
-+
+ 
+-            public_send(matcher_name, child)
 +              public_send(matcher_name, child)
 +            end
            end

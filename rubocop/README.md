@@ -1,6 +1,7 @@
-# RuboCop Layout and Lint
+# RuboCop Layout and Lint, and a first plugin cop
 
 [RuboCop](https://github.com/rubocop/rubocop) 1.93.0 with every Layout and Lint cop that its `default.yml` enables, built with Spinel.
+It also builds one cop of the plugin [rubocop-rails](https://github.com/rubocop/rubocop-rails) 2.38.0, `Rails/HasManyOrHasOneDependent`, to set up how a plugin goes into the build: its configuration, its path patterns, and its changes to every cop.
 It uses the patched parser and the C parser archive of the [Steep port](../steep/), and parses with Prism.
 
 Run from the repository root with Ruby 4.0 and the [Spinel build dependencies](../README.md).
@@ -19,31 +20,35 @@ It has no command line options and reads no configuration file.
 The configuration is `config.rb`: RuboCop's defaults with new cops enabled, written by `tools/gen_config.rb`.
 `OPT=2 rubocop/bin/build "$WORK"` builds at `-O2`, which takes several times longer.
 
-`rubocop/bin/test` runs released RuboCop (`rubocop --only Layout,Lint`, without the cops the port leaves out), the CRuby twin (`layout.rb` on CRuby), and the Spinel build on the files in `test/` (`test/lint.rb` trips many Lint cops), RuboCop's own Lint and Style cops, and Prism's `node.rb`, and compares their offenses.
+`rubocop/bin/test` runs released RuboCop (`rubocop --only Layout,Lint,Rails/HasManyOrHasOneDependent` with the rubocop-rails plugin, without the cops the port leaves out), the CRuby twin (`layout.rb` on CRuby), and the Spinel build on the files in `test/` (`test/lint.rb` trips many Lint cops, and `test/bakery` is an invented Rails app), RuboCop's own Lint and Style cops, and Prism's `node.rb`, and compares their offenses.
 
 ## Results
 
-Measured on a 4-core Linux machine, with CRuby 4.0.6 and a Spinel build at `-O0`, on the 463 files `rubocop/bin/test` checks.
-The three outputs were the same: 4203 offenses.
+Measured on a 4-core Linux machine, with CRuby 4.0.6 and a Spinel build at `-O0`, on the 479 files `rubocop/bin/test` checks.
+The three outputs were the same: 4249 offenses.
 
 | Run | Wall | Max RSS |
 | --- | --- | --- |
-| CRuby (`layout.rb`) | 14.72 s | 170 MB |
-| Spinel, `-O0` | 24.72 s | 727 MB |
+| CRuby (`layout.rb`) | 17.66 s | 160 MB |
+| Spinel, `-O0` | 27.07 s | 866 MB |
 
-The build took 40 minutes: 28 minutes of analysis (42 rounds of type inference), 6 minutes of writing C, and 6 minutes of C compilation.
+The build took 41 minutes: 28 minutes of analysis, 6 minutes of writing C, and 7 minutes of C compilation.
 With the Layout cops alone it took 11 minutes.
 
 ## What the port leaves out
 
-The program is the core of one RuboCop run and nothing more: no CLI, no options, no configuration files, no cache, no formatter, no autocorrection, no LSP or MCP server, and no cops outside Layout and Lint.
+The program is the core of one RuboCop run and nothing more: no CLI, no options, no configuration files, no cache, no formatter, no autocorrection, no LSP or MCP server, and no cops outside Layout and Lint but the one of rubocop-rails.
 `load.rb` requires only the files these cops need, in the order RuboCop loads them.
 
 Three Lint cops are left out.
 `Lint/Syntax` and `Lint/RedundantCopDisableDirective` are run by the runner, not by the cops' commissioner: the first reports the parser's diagnostics, and the second reads the offenses of every other cop.
 `Lint/ShadowedException` finds exception classes by the names in the source (`Kernel.const_get`), and Spinel cannot look up a constant by a name it gets at run time.
 `Lint/RedundantSafeNavigation` runs without `InferNonNilReceiver`, which is off by default; its helper is not loaded.
-`Lint/UselessAccessModifier` raises when `ContextCreatingMethods` or `MethodCreatingMethods` is set, because it builds node patterns from them at run time.
+
+`tools/departments.rb` lists the departments and the plugin cops that the port builds.
+
+rubocop-rails changes the configuration of RuboCop's own cops too (for example `ActiveSupportExtensionsEnabled`, and the `ContextCreatingMethods` of `Lint/UselessAccessModifier`), and `tools/gen_config.rb` writes the merged configuration.
+The port reads the `Include` and `Exclude` patterns of each cop relative to the directory it runs in, as RuboCop reads them relative to the directory of `.rubocop.yml`.
 
 ## Workarounds
 
@@ -58,6 +63,8 @@ The patches in `patches/` keep the CRuby output the same.
 - Spinel's `any?`, `none?` and the like without a block give wrong answers on an enumerator such as `each_node`. The Lint cops pass `{ |n| n }`, which means the same on CRuby.
 - An enumerator without a block runs on a fiber with a small stack in Spinel, and the large frames of `VariableForce::Branch` overflow it. `Variable#exception_may_reach?` walks the ancestors with a block.
 - Spinel loses `proc?` on a lambda node in one generated method. `evals.rb` calls it through `[node].first`.
+- `Lint/UselessAccessModifier` builds a node pattern for each of its `ContextCreatingMethods` and `MethodCreatingMethods` at run time. Under Spinel it matches the same nodes by hand.
+- rubocop-rails prepends a module to `Cop::Base` after all cops are loaded, and the module asks for a method object. Spinel wants a module mixed into a class before any call that could reach it, and has no method objects, so `load.rb` prepends it right after `Cop::Base` and the module calls `super` directly.
 - The other changes replace forms Spinel does not compile yet: an `alias` of a method that a subclass overrides, `Object#tap` on a new hash, `to_enum`, array methods of `CollectionNode`, `each_codepoint`, and `(...)` forwarding.
 
 [日本語](README.ja.md)

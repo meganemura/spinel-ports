@@ -42,6 +42,12 @@ require "rubocop/cop/exclude_limit"
 require "rubocop/cop/badge"
 require "rubocop/cop/registry"
 require "rubocop/cop/base"
+# rubocop-rails makes every cop skip a migration that the schema already
+# holds. rubocop-rails prepends this after all cops are loaded; Spinel wants a
+# module mixed into a class before the first call that could reach it, and
+# where it goes in the load makes no difference at run time.
+require "rubocop/rails/migration_file_skippable"
+RuboCop::Cop::Base.prepend(RuboCop::Rails::MigrationFileSkippable)
 require "rubocop/cop/commissioner"
 require "rubocop/cop/corrector"
 require "rubocop/cop/severity"
@@ -341,6 +347,8 @@ require "rubocop/cop/mixin/duplication"
 require "rubocop/cop/lint/duplicate_hash_key"
 require "rubocop/cop/lint/duplicate_magic_comment"
 require "rubocop/cop/lint/duplicate_match_pattern"
+# rubocop-rails: the one cop of the plugin that the port builds.
+require "rubocop/cop/rails/has_many_or_has_one_dependent"
 require "rubocop/cop/correctors/alignment_corrector"
 require "rubocop/cop/correctors/empty_line_corrector"
 require "rubocop/cop/correctors/multiline_literal_brace_corrector"

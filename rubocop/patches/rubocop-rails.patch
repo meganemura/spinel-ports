@@ -1,0 +1,44 @@
+diff --git a/lib/rubocop/rails/migration_file_skippable.rb b/lib/rubocop/rails/migration_file_skippable.rb
+index 7089129..805aac4 100644
+--- a/lib/rubocop/rails/migration_file_skippable.rb
++++ b/lib/rubocop/rails/migration_file_skippable.rb
+@@ -17,16 +17,32 @@ module RuboCop
+     #
+     # @api private
+     module MigrationFileSkippable
+-      def add_global_offense(message = nil, severity: nil)
+-        return if already_migrated_file?
++      if RUBY_ENGINE == 'spinel'
++        # Cop::Base, which the module is prepended to, defines both methods,
++        # and Spinel has no method objects to ask.
++        def add_global_offense(message = nil, severity: nil)
++          return if already_migrated_file?
+ 
+-        super if method(__method__).super_method
+-      end
++          super
++        end
++
++        def add_offense(node_or_range, message: nil, severity: nil, &block)
++          return if already_migrated_file?
++
++          super
++        end
++      else
++        def add_global_offense(message = nil, severity: nil)
++          return if already_migrated_file?
++
++          super if method(__method__).super_method
++        end
+ 
+-      def add_offense(node_or_range, message: nil, severity: nil, &block)
+-        return if already_migrated_file?
++        def add_offense(node_or_range, message: nil, severity: nil, &block)
++          return if already_migrated_file?
+ 
+-        super if method(__method__).super_method
++          super if method(__method__).super_method
++        end
+       end
+ 
+       private

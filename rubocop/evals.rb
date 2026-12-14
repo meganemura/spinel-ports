@@ -1,4 +1,4 @@
-# Generated from what the string evals in rubocop-ast and RuboCop define under
+# Generated from what the string evals in rubocop-ast, RuboCop, and rubocop-rails define under
 # CRuby: the same methods as plain defs, which Spinel compiles. Do not edit.
 # AS_SPINEL=1 runs the CRuby twin with them (see README.md).
 module RuboCop::AST::NodePattern::Sets
@@ -22,6 +22,7 @@ module RuboCop::AST::NodePattern::Sets
   SET_FILE_DIR = ::Set.new([:File, :Dir]).freeze
   SET_FIXNUM_BIGNUM = ::Set.new([:Fixnum, :Bignum]).freeze
   SET_GETHOSTBYADDR_GETHOSTBYNAME = ::Set.new([:gethostbyaddr, :gethostbyname]).freeze
+  SET_HAS_MANY_HAS_ONE = ::Set.new([:has_many, :has_one]).freeze
   SET_INSTANCE_EVAL_CLASS_EVAL_MODULE_EVAL = ::Set.new([:instance_eval, :class_eval, :module_eval]).freeze
   SET_INSTANCE_EXEC_CLASS_EXEC_MODULE_EXEC = ::Set.new([:instance_exec, :class_exec, :module_exec]).freeze
   SET_INTEGER_BIGDECIMAL_COMPLEX_RATIONAL = ::Set.new([:Integer, :BigDecimal, :Complex, :Rational]).freeze
@@ -5663,6 +5664,132 @@ end
 end
 module RuboCop
 module Cop
+module Rails
+class HasManyOrHasOneDependent
+  # rubocop-rails-2.38.0/lib/rubocop/cop/rails/has_many_or_has_one_dependent.rb:39
+  def active_resource_class?(param0)
+  
+  
+    param0.each_node do |node|
+      if node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.const_type? &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :ActiveResource === sequence2.children[-1]) &&
+  :Base === node.children[-1]
+        return true
+      end
+    end
+    nil
+  end
+  # rubocop-rails-2.38.0/lib/rubocop/cop/rails/has_many_or_has_one_dependent.rb:66
+  def association_extension_block?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.send_type? &&
+  sequence2.children[-3].nil?() &&
+  :has_many === sequence2.children[-2] &&
+  true) &&
+  (sequence2 = node.children[1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 1 &&
+  sequence2.args_type?) &&
+  true
+  block_given? ? yield() : true
+    end
+  # rubocop-rails-2.38.0/lib/rubocop/cop/rails/has_many_or_has_one_dependent.rb:47
+  def association_with_options?(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
+  node.send_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_HAS_MANY_HAS_ONE === node.children[1] &&
+  true &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 1 &&
+  sequence2.hash_type? &&
+  true && (captures[0] = sequence2.children[0...sequence2.children.size - 0]))
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-rails-2.38.0/lib/rubocop/cop/rails/has_many_or_has_one_dependent.rb:43
+  def association_without_options?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_HAS_MANY_HAS_ONE === node.children[-2] &&
+  true
+  block_given? ? yield() : true
+    end
+  # rubocop-rails-2.38.0/lib/rubocop/cop/rails/has_many_or_has_one_dependent.rb:51
+  def dependent_option?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.pair_type? &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.sym_type? &&
+  :dependent === sequence2.children[-1]) &&
+  (union2 = node.children[-1]; (!(union2.is_a?(::RuboCop::AST::Node) && union2.nil_type?) || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 1 &&
+  union2.nil_type?))
+  block_given? ? yield() : true
+    end
+  # rubocop-rails-2.38.0/lib/rubocop/cop/rails/has_many_or_has_one_dependent.rb:55
+  def present_option?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.pair_type? &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.sym_type? &&
+  :through === sequence2.children[-1]) &&
+  !(node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].nil_type?)
+  block_given? ? yield() : true
+    end
+  # rubocop-rails-2.38.0/lib/rubocop/cop/rails/has_many_or_has_one_dependent.rb:72
+  def readonly?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.def_type? &&
+  :readonly? === node.children[-3] &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 1 &&
+  sequence2.args_type?) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 1 &&
+  sequence2.true_type?)
+  block_given? ? yield() : true
+    end
+  # rubocop-rails-2.38.0/lib/rubocop/cop/rails/has_many_or_has_one_dependent.rb:59
+  def with_options_block(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.send_type? &&
+  sequence2.children[-3].nil?() &&
+  :with_options === sequence2.children[-2] &&
+  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 >= 1 &&
+  sequence4.hash_type? &&
+  true && (captures[0] = sequence4.children[0...sequence4.children.size - 0]))) &&
+  (sequence2 = node.children[1]; sequence2.is_a?(::RuboCop::AST::Node) && (1..2).cover?(sequence2.children.size  + 1) &&
+  sequence2.args_type? &&
+  (cur_child3 = sequence2.children[cur_index3 = 0]; cur_child3 || true) && ([sequence2.children.size  - cur_index3 - 0, 1].min).times do
+    break sequence2.children.size  - cur_index3 <= 0 unless true && (cur_child3 = sequence2.children[cur_index3 +=1]; cur_child3 || true)
+  end \
+  ) &&
+  true
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
 module RationalLiteral
   # rubocop-1.93.0/lib/rubocop/cop/mixin/rational_literal.rb:12
   def rational_literal?(param0 = self)
@@ -7641,7 +7768,7 @@ end
 end
 class RuboCop::Cop::Layout::AccessModifierIndentation
   def self.callbacks_needed
-    [:on_sclass, :on_class, :on_block, :on_module]
+    [:on_block, :on_module, :on_sclass, :on_class]
   end
 end
 class RuboCop::Cop::Layout::ArgumentAlignment
@@ -7656,7 +7783,7 @@ class RuboCop::Cop::Layout::ArrayAlignment
 end
 class RuboCop::Cop::Layout::AssignmentIndentation
   def self.callbacks_needed
-    [:on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_masgn, :on_casgn, :on_op_asgn, :on_or_asgn, :on_and_asgn]
+    [:on_gvasgn, :on_cvasgn, :on_op_asgn, :on_or_asgn, :on_and_asgn, :on_send, :on_lvasgn, :on_ivasgn, :on_casgn, :on_masgn]
   end
 end
 class RuboCop::Cop::Layout::BeginEndAlignment
@@ -7676,17 +7803,17 @@ class RuboCop::Cop::Layout::BlockEndNewline
 end
 class RuboCop::Cop::Layout::CaseIndentation
   def self.callbacks_needed
-    [:on_case_match, :on_case]
+    [:on_case, :on_case_match]
   end
 end
 class RuboCop::Cop::Layout::ClosingHeredocIndentation
   def self.callbacks_needed
-    [:on_heredoc, :on_dstr, :on_xstr, :on_str]
+    [:on_heredoc, :on_str, :on_dstr, :on_xstr]
   end
 end
 class RuboCop::Cop::Layout::ClosingParenthesisIndentation
   def self.callbacks_needed
-    [:on_begin, :on_def, :on_defs, :on_send, :on_csend]
+    [:on_def, :on_defs, :on_send, :on_csend, :on_begin]
   end
 end
 class RuboCop::Cop::Layout::CommentIndentation
@@ -7696,12 +7823,12 @@ class RuboCop::Cop::Layout::CommentIndentation
 end
 class RuboCop::Cop::Layout::ConditionPosition
   def self.callbacks_needed
-    [:on_if, :on_while, :on_until]
+    [:on_if, :on_until, :on_while]
   end
 end
 class RuboCop::Cop::Layout::DefEndAlignment
   def self.callbacks_needed
-    [:on_defs, :on_send, :on_def]
+    [:on_def, :on_defs, :on_send]
   end
 end
 class RuboCop::Cop::Layout::DotPosition
@@ -7711,7 +7838,7 @@ class RuboCop::Cop::Layout::DotPosition
 end
 class RuboCop::Cop::Layout::ElseAlignment
   def self.callbacks_needed
-    [:on_case_match, :on_if, :on_csend, :on_case, :on_rescue, :on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_masgn, :on_casgn, :on_op_asgn, :on_or_asgn, :on_and_asgn]
+    [:on_if, :on_csend, :on_case, :on_rescue, :on_case_match, :on_gvasgn, :on_cvasgn, :on_op_asgn, :on_or_asgn, :on_and_asgn, :on_send, :on_lvasgn, :on_ivasgn, :on_casgn, :on_masgn]
   end
 end
 class RuboCop::Cop::Layout::EmptyComment
@@ -7741,17 +7868,17 @@ class RuboCop::Cop::Layout::EmptyLines
 end
 class RuboCop::Cop::Layout::EmptyLinesAfterModuleInclusion
   def self.callbacks_needed
-    [:on_send, :on_new_investigation]
+    [:on_new_investigation, :on_send]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundAccessModifier
   def self.callbacks_needed
-    [:on_class, :on_block, :on_module, :on_sclass, :on_itblock, :on_send, :on_numblock]
+    [:on_block, :on_numblock, :on_module, :on_sclass, :on_itblock, :on_send, :on_class]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundArguments
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundAttributeAccessor
@@ -7766,7 +7893,7 @@ class RuboCop::Cop::Layout::EmptyLinesAroundBeginBody
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundBlockBody
   def self.callbacks_needed
-    [:on_itblock, :on_block, :on_numblock]
+    [:on_block, :on_numblock, :on_itblock]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundClassBody
@@ -7776,12 +7903,12 @@ class RuboCop::Cop::Layout::EmptyLinesAroundClassBody
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundExceptionHandlingKeywords
   def self.callbacks_needed
-    [:on_kwbegin, :on_def, :on_block, :on_numblock, :on_itblock, :on_defs]
+    [:on_def, :on_block, :on_numblock, :on_itblock, :on_defs, :on_kwbegin]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundMethodBody
   def self.callbacks_needed
-    [:on_defs, :on_def]
+    [:on_def, :on_defs]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundModuleBody
@@ -7791,7 +7918,7 @@ class RuboCop::Cop::Layout::EmptyLinesAroundModuleBody
 end
 class RuboCop::Cop::Layout::EndAlignment
   def self.callbacks_needed
-    [:on_case_match, :on_class, :on_if, :on_until, :on_module, :on_sclass, :on_csend, :on_while, :on_case, :on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_masgn, :on_casgn, :on_op_asgn, :on_or_asgn, :on_and_asgn]
+    [:on_if, :on_while, :on_module, :on_sclass, :on_until, :on_csend, :on_case, :on_case_match, :on_class, :on_gvasgn, :on_cvasgn, :on_op_asgn, :on_or_asgn, :on_and_asgn, :on_send, :on_lvasgn, :on_ivasgn, :on_casgn, :on_masgn]
   end
 end
 class RuboCop::Cop::Layout::EndOfLine
@@ -7821,7 +7948,7 @@ class RuboCop::Cop::Layout::FirstHashElementIndentation
 end
 class RuboCop::Cop::Layout::FirstParameterIndentation
   def self.callbacks_needed
-    [:on_defs, :on_def]
+    [:on_def, :on_defs]
   end
 end
 class RuboCop::Cop::Layout::HashAlignment
@@ -7831,12 +7958,12 @@ class RuboCop::Cop::Layout::HashAlignment
 end
 class RuboCop::Cop::Layout::HeredocIndentation
   def self.callbacks_needed
-    [:on_heredoc, :on_new_investigation, :on_dstr, :on_xstr, :on_str]
+    [:on_new_investigation, :on_heredoc, :on_str, :on_dstr, :on_xstr]
   end
 end
 class RuboCop::Cop::Layout::IndentationConsistency
   def self.callbacks_needed
-    [:on_begin, :on_kwbegin]
+    [:on_kwbegin, :on_begin]
   end
 end
 class RuboCop::Cop::Layout::IndentationStyle
@@ -7846,7 +7973,7 @@ class RuboCop::Cop::Layout::IndentationStyle
 end
 class RuboCop::Cop::Layout::IndentationWidth
   def self.callbacks_needed
-    [:on_case_match, :on_class, :on_def, :on_if, :on_block, :on_numblock, :on_itblock, :on_defs, :on_send, :on_csend, :on_while, :on_until, :on_module, :on_sclass, :on_begin, :on_kwbegin, :on_case, :on_rescue, :on_resbody, :on_ensure, :on_for, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_masgn, :on_casgn, :on_op_asgn, :on_or_asgn, :on_and_asgn]
+    [:on_while, :on_until, :on_module, :on_sclass, :on_begin, :on_kwbegin, :on_case, :on_rescue, :on_resbody, :on_ensure, :on_for, :on_case_match, :on_class, :on_def, :on_if, :on_block, :on_numblock, :on_itblock, :on_defs, :on_send, :on_csend, :on_gvasgn, :on_cvasgn, :on_op_asgn, :on_or_asgn, :on_and_asgn, :on_lvasgn, :on_ivasgn, :on_casgn, :on_masgn]
   end
 end
 class RuboCop::Cop::Layout::InitialIndentation
@@ -7881,7 +8008,7 @@ class RuboCop::Cop::Layout::LineEndStringConcatenationIndentation
 end
 class RuboCop::Cop::Layout::LineLength
   def self.callbacks_needed
-    [:on_def, :on_block, :on_numblock, :on_itblock, :on_defs, :on_send, :on_csend, :on_str, :on_dstr, :on_new_investigation, :on_array, :on_hash, :on_investigation_end, :on_potential_breakable_node]
+    [:on_new_investigation, :on_investigation_end, :on_dstr, :on_array, :on_hash, :on_def, :on_block, :on_numblock, :on_itblock, :on_defs, :on_send, :on_csend, :on_str, :on_potential_breakable_node]
   end
 end
 class RuboCop::Cop::Layout::MultilineArrayBraceLayout
@@ -7901,7 +8028,7 @@ class RuboCop::Cop::Layout::MultilineHashBraceLayout
 end
 class RuboCop::Cop::Layout::MultilineMethodCallBraceLayout
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Layout::MultilineMethodCallIndentation
@@ -7911,7 +8038,7 @@ class RuboCop::Cop::Layout::MultilineMethodCallIndentation
 end
 class RuboCop::Cop::Layout::MultilineMethodDefinitionBraceLayout
   def self.callbacks_needed
-    [:on_defs, :on_def]
+    [:on_def, :on_defs]
   end
 end
 class RuboCop::Cop::Layout::MultilineOperationIndentation
@@ -7921,7 +8048,7 @@ class RuboCop::Cop::Layout::MultilineOperationIndentation
 end
 class RuboCop::Cop::Layout::ParameterAlignment
   def self.callbacks_needed
-    [:on_defs, :on_def]
+    [:on_def, :on_defs]
   end
 end
 class RuboCop::Cop::Layout::RescueEnsureAlignment
@@ -7931,7 +8058,7 @@ class RuboCop::Cop::Layout::RescueEnsureAlignment
 end
 class RuboCop::Cop::Layout::SpaceAfterColon
   def self.callbacks_needed
-    [:on_pair, :on_kwoptarg]
+    [:on_kwoptarg, :on_pair]
   end
 end
 class RuboCop::Cop::Layout::SpaceAfterComma
@@ -7941,7 +8068,7 @@ class RuboCop::Cop::Layout::SpaceAfterComma
 end
 class RuboCop::Cop::Layout::SpaceAfterMethodName
   def self.callbacks_needed
-    [:on_defs, :on_def]
+    [:on_def, :on_defs]
   end
 end
 class RuboCop::Cop::Layout::SpaceAfterNot
@@ -7966,7 +8093,7 @@ class RuboCop::Cop::Layout::SpaceAroundEqualsInParameterDefault
 end
 class RuboCop::Cop::Layout::SpaceAroundKeyword
   def self.callbacks_needed
-    [:on_case_match, :on_in_pattern, :on_match_pattern, :on_match_pattern_p, :on_if, :on_block, :on_numblock, :on_itblock, :on_send, :on_zsuper, :on_defined?, :on_if_guard, :on_unless_guard, :on_preexe, :on_postexe, :on_while, :on_until, :on_super, :on_yield, :on_or, :on_and, :on_kwbegin, :on_return, :on_break, :on_next, :on_case, :on_rescue, :on_resbody, :on_ensure, :on_for, :on_when]
+    [:on_while, :on_until, :on_super, :on_yield, :on_or, :on_and, :on_kwbegin, :on_return, :on_break, :on_next, :on_case, :on_rescue, :on_resbody, :on_ensure, :on_for, :on_when, :on_case_match, :on_in_pattern, :on_match_pattern, :on_match_pattern_p, :on_if, :on_block, :on_numblock, :on_itblock, :on_send, :on_zsuper, :on_defined?, :on_if_guard, :on_unless_guard, :on_preexe, :on_postexe]
   end
 end
 class RuboCop::Cop::Layout::SpaceAroundMethodCallOperator
@@ -7976,7 +8103,7 @@ class RuboCop::Cop::Layout::SpaceAroundMethodCallOperator
 end
 class RuboCop::Cop::Layout::SpaceAroundOperators
   def self.callbacks_needed
-    [:on_match_pattern, :on_casgn, :on_class, :on_def, :on_op_asgn, :on_if, :on_defs, :on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_sclass, :on_pair, :on_setter_method, :on_masgn, :on_or_asgn, :on_binary, :on_assignment, :on_and_asgn, :on_or, :on_and, :on_match_alt, :on_match_as, :on_resbody]
+    [:on_cvasgn, :on_sclass, :on_ivasgn, :on_gvasgn, :on_lvasgn, :on_pair, :on_masgn, :on_or_asgn, :on_and_asgn, :on_or, :on_and, :on_match_alt, :on_match_as, :on_resbody, :on_match_pattern, :on_casgn, :on_def, :on_op_asgn, :on_if, :on_class, :on_defs, :on_send, :on_setter_method, :on_assignment, :on_binary]
   end
 end
 class RuboCop::Cop::Layout::SpaceBeforeBlockBraces
@@ -8001,7 +8128,7 @@ class RuboCop::Cop::Layout::SpaceBeforeComment
 end
 class RuboCop::Cop::Layout::SpaceBeforeFirstArg
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Layout::SpaceBeforeSemicolon
@@ -8021,12 +8148,12 @@ class RuboCop::Cop::Layout::SpaceInsideArrayLiteralBrackets
 end
 class RuboCop::Cop::Layout::SpaceInsideArrayPercentLiteral
   def self.callbacks_needed
-    [:on_array, :on_percent_literal]
+    [:on_percent_literal, :on_array]
   end
 end
 class RuboCop::Cop::Layout::SpaceInsideBlockBraces
   def self.callbacks_needed
-    [:on_block, :on_itblock, :on_numblock]
+    [:on_block, :on_numblock, :on_itblock]
   end
 end
 class RuboCop::Cop::Layout::SpaceInsideHashLiteralBraces
@@ -8056,7 +8183,7 @@ class RuboCop::Cop::Layout::SpaceInsideReferenceBrackets
 end
 class RuboCop::Cop::Layout::SpaceInsideStringInterpolation
   def self.callbacks_needed
-    [:on_interpolation, :on_node_with_interpolations, :on_dstr, :on_dsym, :on_xstr, :on_regexp]
+    [:on_interpolation, :on_dsym, :on_xstr, :on_regexp, :on_node_with_interpolations, :on_dstr]
   end
 end
 class RuboCop::Cop::Layout::TrailingEmptyLines
@@ -8066,17 +8193,17 @@ class RuboCop::Cop::Layout::TrailingEmptyLines
 end
 class RuboCop::Cop::Layout::TrailingWhitespace
   def self.callbacks_needed
-    [:on_heredoc, :on_new_investigation, :on_dstr, :on_xstr, :on_str]
+    [:on_new_investigation, :on_heredoc, :on_str, :on_dstr, :on_xstr]
   end
 end
 class RuboCop::Cop::Lint::AmbiguousAssignment
   def self.callbacks_needed
-    [:on_csend, :on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_masgn, :on_casgn, :on_op_asgn, :on_or_asgn, :on_and_asgn]
+    [:on_csend, :on_gvasgn, :on_cvasgn, :on_op_asgn, :on_or_asgn, :on_and_asgn, :on_send, :on_lvasgn, :on_ivasgn, :on_casgn, :on_masgn]
   end
 end
 class RuboCop::Cop::Lint::AmbiguousBlockAssociation
   def self.callbacks_needed
-    [:on_itblock, :on_send, :on_csend, :on_block, :on_numblock]
+    [:on_block, :on_numblock, :on_itblock, :on_send, :on_csend]
   end
 end
 class RuboCop::Cop::Lint::AmbiguousOperator
@@ -8091,7 +8218,7 @@ class RuboCop::Cop::Lint::AmbiguousOperatorPrecedence
 end
 class RuboCop::Cop::Lint::AmbiguousRange
   def self.callbacks_needed
-    [:on_irange, :on_erange]
+    [:on_erange, :on_irange]
   end
 end
 class RuboCop::Cop::Lint::AmbiguousRegexpLiteral
@@ -8101,17 +8228,17 @@ class RuboCop::Cop::Lint::AmbiguousRegexpLiteral
 end
 class RuboCop::Cop::Lint::ArgumentMismatch
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Lint::ArrayLiteralInRegexp
   def self.callbacks_needed
-    [:on_interpolation, :on_node_with_interpolations, :on_dstr, :on_dsym, :on_xstr, :on_regexp]
+    [:on_interpolation, :on_dsym, :on_xstr, :on_regexp, :on_node_with_interpolations, :on_dstr]
   end
 end
 class RuboCop::Cop::Lint::AssignmentInCondition
   def self.callbacks_needed
-    [:on_if, :on_while, :on_until]
+    [:on_if, :on_until, :on_while]
   end
 end
 class RuboCop::Cop::Lint::BigDecimalNew
@@ -8136,7 +8263,7 @@ class RuboCop::Cop::Lint::CircularArgumentReference
 end
 class RuboCop::Cop::Lint::ConstantDefinitionInBlock
   def self.callbacks_needed
-    [:on_casgn, :on_class, :on_module]
+    [:on_class, :on_module, :on_casgn]
   end
 end
 class RuboCop::Cop::Lint::ConstantOverwrittenInRescue
@@ -8146,7 +8273,7 @@ class RuboCop::Cop::Lint::ConstantOverwrittenInRescue
 end
 class RuboCop::Cop::Lint::ConstantReassignment
   def self.callbacks_needed
-    [:on_casgn, :on_class, :on_module, :on_send]
+    [:on_module, :on_send, :on_casgn, :on_class]
   end
 end
 class RuboCop::Cop::Lint::CopDirectiveSyntax
@@ -8181,7 +8308,7 @@ class RuboCop::Cop::Lint::DeprecatedOpenSSLConstant
 end
 class RuboCop::Cop::Lint::DeprecatedReference
   def self.callbacks_needed
-    [:on_const, :on_send, :on_csend, :on_new_investigation]
+    [:on_new_investigation, :on_send, :on_csend, :on_const]
   end
 end
 class RuboCop::Cop::Lint::DisjunctiveAssignmentInConstructor
@@ -8191,7 +8318,7 @@ class RuboCop::Cop::Lint::DisjunctiveAssignmentInConstructor
 end
 class RuboCop::Cop::Lint::DuplicateBranch
   def self.callbacks_needed
-    [:on_case_match, :on_if, :on_case, :on_rescue, :on_branching_statement]
+    [:on_if, :on_branching_statement, :on_case, :on_rescue, :on_case_match]
   end
 end
 class RuboCop::Cop::Lint::DuplicateCaseCondition
@@ -8221,7 +8348,7 @@ class RuboCop::Cop::Lint::DuplicateMatchPattern
 end
 class RuboCop::Cop::Lint::DuplicateMethods
   def self.callbacks_needed
-    [:on_def, :on_defs, :on_send, :on_new_investigation, :on_alias, :on_undef]
+    [:on_new_investigation, :on_undef, :on_alias, :on_def, :on_defs, :on_send]
   end
 end
 class RuboCop::Cop::Lint::DuplicateRegexpCharacterClassElement
@@ -8231,7 +8358,7 @@ class RuboCop::Cop::Lint::DuplicateRegexpCharacterClassElement
 end
 class RuboCop::Cop::Lint::DuplicateRequire
   def self.callbacks_needed
-    [:on_send, :on_new_investigation]
+    [:on_new_investigation, :on_send]
   end
 end
 class RuboCop::Cop::Lint::DuplicateRescueException
@@ -8241,7 +8368,7 @@ class RuboCop::Cop::Lint::DuplicateRescueException
 end
 class RuboCop::Cop::Lint::DuplicateSetElement
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Lint::EachWithObjectArgument
@@ -8291,7 +8418,7 @@ class RuboCop::Cop::Lint::EmptyInPattern
 end
 class RuboCop::Cop::Lint::EmptyInterpolation
   def self.callbacks_needed
-    [:on_interpolation, :on_node_with_interpolations, :on_dstr, :on_dsym, :on_xstr, :on_regexp]
+    [:on_interpolation, :on_dsym, :on_xstr, :on_regexp, :on_node_with_interpolations, :on_dstr]
   end
 end
 class RuboCop::Cop::Lint::EmptyWhen
@@ -8311,7 +8438,7 @@ class RuboCop::Cop::Lint::ErbNewArguments
 end
 class RuboCop::Cop::Lint::FlipFlop
   def self.callbacks_needed
-    [:on_iflipflop, :on_eflipflop]
+    [:on_eflipflop, :on_iflipflop]
   end
 end
 class RuboCop::Cop::Lint::FloatComparison
@@ -8356,7 +8483,7 @@ class RuboCop::Cop::Lint::IncompatibleIoSelectWithFiberScheduler
 end
 class RuboCop::Cop::Lint::IneffectiveAccessModifier
   def self.callbacks_needed
-    [:on_class, :on_module]
+    [:on_module, :on_class]
   end
 end
 class RuboCop::Cop::Lint::InheritException
@@ -8366,7 +8493,7 @@ class RuboCop::Cop::Lint::InheritException
 end
 class RuboCop::Cop::Lint::InterpolationCheck
   def self.callbacks_needed
-    [:on_dstr, :on_str]
+    [:on_str, :on_dstr]
   end
 end
 class RuboCop::Cop::Lint::ItWithoutArgumentsInBlock
@@ -8381,17 +8508,17 @@ class RuboCop::Cop::Lint::LambdaWithoutLiteralBlock
 end
 class RuboCop::Cop::Lint::LiteralAsCondition
   def self.callbacks_needed
-    [:on_case_match, :on_if, :on_while, :on_until, :on_send, :on_or, :on_and, :on_while_post, :on_until_post, :on_case]
+    [:on_if, :on_while, :on_until, :on_send, :on_or, :on_and, :on_while_post, :on_until_post, :on_case, :on_case_match]
   end
 end
 class RuboCop::Cop::Lint::LiteralAssignmentInCondition
   def self.callbacks_needed
-    [:on_if, :on_while, :on_until]
+    [:on_if, :on_until, :on_while]
   end
 end
 class RuboCop::Cop::Lint::LiteralInInterpolation
   def self.callbacks_needed
-    [:on_interpolation, :on_node_with_interpolations, :on_dstr, :on_dsym, :on_xstr, :on_regexp]
+    [:on_interpolation, :on_dsym, :on_xstr, :on_regexp, :on_node_with_interpolations, :on_dstr]
   end
 end
 class RuboCop::Cop::Lint::Loop
@@ -8411,7 +8538,7 @@ class RuboCop::Cop::Lint::MissingCopEnableDirective
 end
 class RuboCop::Cop::Lint::MissingSuper
   def self.callbacks_needed
-    [:on_defs, :on_def]
+    [:on_def, :on_defs]
   end
 end
 class RuboCop::Cop::Lint::MixedCaseRange
@@ -8431,27 +8558,27 @@ class RuboCop::Cop::Lint::MultipleComparison
 end
 class RuboCop::Cop::Lint::NameTypo
   def self.callbacks_needed
-    [:on_const, :on_send, :on_csend, :on_new_investigation]
+    [:on_new_investigation, :on_send, :on_csend, :on_const]
   end
 end
 class RuboCop::Cop::Lint::NestedMethodDefinition
   def self.callbacks_needed
-    [:on_defs, :on_def]
+    [:on_def, :on_defs]
   end
 end
 class RuboCop::Cop::Lint::NestedPercentLiteral
   def self.callbacks_needed
-    [:on_array, :on_percent_literal]
+    [:on_percent_literal, :on_array]
   end
 end
 class RuboCop::Cop::Lint::NextWithoutAccumulator
   def self.callbacks_needed
-    [:on_itblock, :on_block_body_of_reduce, :on_block, :on_numblock]
+    [:on_block_body_of_reduce, :on_block, :on_numblock, :on_itblock]
   end
 end
 class RuboCop::Cop::Lint::NoReturnInBeginEndBlocks
   def self.callbacks_needed
-    [:on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_or_asgn, :on_casgn, :on_op_asgn]
+    [:on_or_asgn, :on_op_asgn, :on_gvasgn, :on_lvasgn, :on_ivasgn, :on_casgn, :on_cvasgn]
   end
 end
 class RuboCop::Cop::Lint::NonAtomicFileOperation
@@ -8461,7 +8588,7 @@ class RuboCop::Cop::Lint::NonAtomicFileOperation
 end
 class RuboCop::Cop::Lint::NonDeterministicRequireOrder
   def self.callbacks_needed
-    [:on_block_pass, :on_block, :on_numblock]
+    [:on_block, :on_numblock, :on_block_pass]
   end
 end
 class RuboCop::Cop::Lint::NonLocalExitFromIterator
@@ -8476,7 +8603,7 @@ class RuboCop::Cop::Lint::NumberedParameterAssignment
 end
 class RuboCop::Cop::Lint::NumericOperationWithConstantResult
   def self.callbacks_needed
-    [:on_send, :on_csend, :on_op_asgn]
+    [:on_csend, :on_op_asgn, :on_send]
   end
 end
 class RuboCop::Cop::Lint::OrAssignmentToConstant
@@ -8491,7 +8618,7 @@ class RuboCop::Cop::Lint::OrderedMagicComments
 end
 class RuboCop::Cop::Lint::OutOfRangeRegexpRef
   def self.callbacks_needed
-    [:on_in_pattern, :on_match_with_lvasgn, :after_send, :after_csend, :on_new_investigation, :on_nth_ref, :on_when]
+    [:on_new_investigation, :on_nth_ref, :on_when, :on_in_pattern, :after_csend, :after_send, :on_match_with_lvasgn]
   end
 end
 class RuboCop::Cop::Lint::ParenthesesAsGroupedExpression
@@ -8506,7 +8633,7 @@ class RuboCop::Cop::Lint::PercentStringArray
 end
 class RuboCop::Cop::Lint::PercentSymbolArray
   def self.callbacks_needed
-    [:on_percent_literal, :on_array]
+    [:on_array, :on_percent_literal]
   end
 end
 class RuboCop::Cop::Lint::RaiseException
@@ -8556,7 +8683,7 @@ class RuboCop::Cop::Lint::RedundantSplatExpansion
 end
 class RuboCop::Cop::Lint::RedundantStringCoercion
   def self.callbacks_needed
-    [:on_send, :on_interpolation, :on_node_with_interpolations, :on_dstr, :on_dsym, :on_xstr, :on_regexp]
+    [:on_interpolation, :on_send, :on_dsym, :on_xstr, :on_regexp, :on_node_with_interpolations, :on_dstr]
   end
 end
 class RuboCop::Cop::Lint::RedundantTypeConversion
@@ -8566,12 +8693,12 @@ class RuboCop::Cop::Lint::RedundantTypeConversion
 end
 class RuboCop::Cop::Lint::RedundantWithIndex
   def self.callbacks_needed
-    [:on_itblock, :on_block, :on_numblock]
+    [:on_block, :on_numblock, :on_itblock]
   end
 end
 class RuboCop::Cop::Lint::RedundantWithObject
   def self.callbacks_needed
-    [:on_itblock, :on_block, :on_numblock]
+    [:on_block, :on_numblock, :on_itblock]
   end
 end
 class RuboCop::Cop::Lint::RefinementImportMethods
@@ -8586,12 +8713,12 @@ class RuboCop::Cop::Lint::RegexpAsCondition
 end
 class RuboCop::Cop::Lint::RequireParentheses
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Lint::RequireRangeParentheses
   def self.callbacks_needed
-    [:on_irange, :on_erange]
+    [:on_erange, :on_irange]
   end
 end
 class RuboCop::Cop::Lint::RequireRelativeSelfPath
@@ -8636,7 +8763,7 @@ class RuboCop::Cop::Lint::ScriptPermission
 end
 class RuboCop::Cop::Lint::SelfAssignment
   def self.callbacks_needed
-    [:on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_casgn, :on_send, :on_csend, :on_masgn, :on_or_asgn, :on_and_asgn]
+    [:on_ivasgn, :on_gvasgn, :on_send, :on_csend, :on_masgn, :on_or_asgn, :on_and_asgn, :on_lvasgn, :on_casgn, :on_cvasgn]
   end
 end
 class RuboCop::Cop::Lint::SendWithMixinArgument
@@ -8696,7 +8823,7 @@ class RuboCop::Cop::Lint::ToEnumArguments
 end
 class RuboCop::Cop::Lint::ToJSON
   def self.callbacks_needed
-    [:on_defs, :on_def]
+    [:on_def, :on_defs]
   end
 end
 class RuboCop::Cop::Lint::TopLevelReturnWithArgument
@@ -8726,7 +8853,7 @@ class RuboCop::Cop::Lint::UnescapedBracketInRegexp
 end
 class RuboCop::Cop::Lint::UnexpectedBlockArity
   def self.callbacks_needed
-    [:on_itblock, :on_numblock, :on_block]
+    [:on_block, :on_numblock, :on_itblock]
   end
 end
 class RuboCop::Cop::Lint::UnifiedInteger
@@ -8741,12 +8868,12 @@ class RuboCop::Cop::Lint::UnmodifiedReduceAccumulator
 end
 class RuboCop::Cop::Lint::UnreachableCode
   def self.callbacks_needed
-    [:on_begin, :on_kwbegin, :on_block, :on_numblock, :on_itblock, :after_block]
+    [:on_block, :after_block, :on_numblock, :on_itblock, :on_begin, :on_kwbegin]
   end
 end
 class RuboCop::Cop::Lint::UnreachableLoop
   def self.callbacks_needed
-    [:on_while_post, :on_until_post, :on_while, :on_until, :on_numblock, :on_itblock, :on_block, :on_for]
+    [:on_while, :on_block, :on_until, :on_numblock, :on_itblock, :on_for, :on_while_post, :on_until_post]
   end
 end
 class RuboCop::Cop::Lint::UnreachablePatternBranch
@@ -8776,7 +8903,7 @@ class RuboCop::Cop::Lint::UriRegexp
 end
 class RuboCop::Cop::Lint::UselessAccessModifier
   def self.callbacks_needed
-    [:on_class, :on_block, :on_module, :on_sclass, :on_itblock, :on_numblock, :on_begin]
+    [:on_block, :on_numblock, :on_module, :on_sclass, :on_itblock, :on_begin, :on_class]
   end
 end
 class RuboCop::Cop::Lint::UselessAssignment
@@ -8791,7 +8918,7 @@ class RuboCop::Cop::Lint::UselessConstantScoping
 end
 class RuboCop::Cop::Lint::UselessDefaultValueArgument
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Lint::UselessDefined
@@ -8806,12 +8933,12 @@ class RuboCop::Cop::Lint::UselessElseWithoutRescue
 end
 class RuboCop::Cop::Lint::UselessMethodDefinition
   def self.callbacks_needed
-    [:on_defs, :on_def]
+    [:on_def, :on_defs]
   end
 end
 class RuboCop::Cop::Lint::UselessNumericOperation
   def self.callbacks_needed
-    [:on_send, :on_csend, :on_op_asgn]
+    [:on_op_asgn, :on_send, :on_csend]
   end
 end
 class RuboCop::Cop::Lint::UselessOr
@@ -8831,7 +8958,7 @@ class RuboCop::Cop::Lint::UselessRuby2Keywords
 end
 class RuboCop::Cop::Lint::UselessSetterCall
   def self.callbacks_needed
-    [:on_defs, :on_def]
+    [:on_def, :on_defs]
   end
 end
 class RuboCop::Cop::Lint::UselessTimes
@@ -8842,5 +8969,10 @@ end
 class RuboCop::Cop::Lint::Void
   def self.callbacks_needed
     [:on_block, :on_numblock, :on_itblock, :on_begin, :on_kwbegin, :on_ensure]
+  end
+end
+class RuboCop::Cop::Rails::HasManyOrHasOneDependent
+  def self.callbacks_needed
+    [:on_send]
   end
 end
