@@ -3,6 +3,7 @@
 # diagnostic, then the type Steep gave each node, so the CRuby and Spinel
 # runs can be compared line by line.
 require_relative "steep_prelude"
+require_relative "phases"
 require "rbs/constant"
 require "securerandom"
 require "parser"
@@ -41,6 +42,8 @@ require "steep/type_inference/logic_type_interpreter"
 require "steep/type_inference/multiple_assignment"
 require "steep/type_inference/method_call"
 require "steep/type_inference/case_when"
+# The gems' module bodies and constants run while the requires above load.
+Phases.add_since("load", Phases::START[0])
 
 # Arguments: the rbs gem's root, then directories. Each directory is one
 # project: core signatures, the libraries its Steepfile names, and its own
@@ -210,14 +213,19 @@ plan.each do |line|
   end
 end
 
-env = RBS::Environment.new
-(libs + sigs).each {|p| env.add_source(parse_rbs(Pathname.new(p))) }
-env = env.resolve_type_names
+sources = Phases.time("rbs parse") { (libs + sigs).map {|p| parse_rbs(Pathname.new(p)) } }
+env = Phases.time("environment") do
+  e = RBS::Environment.new
+  sources.each {|source| e.add_source(source) }
+  e.resolve_type_names
+end
+setup_started = Phases.clock
 builder = RBS::DefinitionBuilder.new(env: env)
 factory = Steep::AST::Types::Factory.new(builder: builder)
 interface_builder = Steep::Interface::Builder.new(factory, implicitly_returns_nil: nil_returns)
 subtyping = Steep::Subtyping::Check.new(builder: interface_builder)
 resolver = RBS::Resolver::ConstantResolver.new(builder: builder)
+Phases.add_since("setup", setup_started)
 
 def sev_line(file, d, sev)
   s = sev.fetch(d.diagnostic_code, "error")
@@ -231,10 +239,12 @@ def check_files(files, root, factory, subtyping, resolver, sev)
     p = root + "/" + file
     text = File.read(p, encoding: "UTF-8")
     begin
-      source = Steep::Source.parse(text, path: Pathname.new(file), factory: factory)
-      typing = type_check(source: source, subtyping: subtyping, constant_resolver: resolver, cursor: nil)
-      ignores = Steep::Source::IgnoreRanges.new(ignores: source.ignores)
-      filter_ignored(typing, ignores).each {|d| l = sev_line(file, d, sev); lines << l if l }
+      source = Phases.time("ruby parse") { Steep::Source.parse(text, path: Pathname.new(file), factory: factory) }
+      typing = Phases.time("type check") { type_check(source: source, subtyping: subtyping, constant_resolver: resolver, cursor: nil) }
+      Phases.time("diagnostics") do
+        ignores = Steep::Source::IgnoreRanges.new(ignores: source.ignores)
+        filter_ignored(typing, ignores).each {|d| l = sev_line(file, d, sev); lines << l if l }
+      end
     rescue Steep::AnnotationParser::SyntaxError => exn
       l = sev_line(file, Steep::Diagnostic::Ruby::AnnotationSyntaxError.new(message: exn.message, location: exn.location), sev)
       lines << l if l
@@ -284,4 +294,5 @@ else
   readers.each {|r| lines.concat(r.read.lines) }
   pids.each {|pid| Process.wait(pid) }
 end
-lines.uniq.sort.each {|l| print l }
+Phases.time("output") { lines.uniq.sort.each {|l| print l } }
+Phases.report

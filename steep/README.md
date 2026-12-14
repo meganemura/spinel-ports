@@ -5,6 +5,63 @@ The command line, the language server, and the worker processes are left out. Th
 
 ## Results
 
+### Compared with Steep and Scarp on one machine
+
+These runs compare the Spinel build with CRuby, with Steep itself, and with [Scarp](https://github.com/meganemura/scarp), a Rust port of Steep's checker that gives the same diagnostics.
+All of them ran on one cloud machine: 4 cores of an Intel Xeon at 2.30 GHz, 15 GB of memory, Ubuntu 24.04 and GCC 13.3.
+CRuby is 4.0.6 without YJIT, with the same patched gems as the Spinel build. Steep is 2.1.0 from `Gemfile`.
+The Spinel binaries were built at `-O2` with `OPT=2` from the rungs of `498b1f5`. Scarp is a release build of `c9fba96`, given the rbs gem and the gem path in `SCARP_RBS_DIR` and `SCARP_GEM_PATH`.
+Each row ran three times, the tools in turn, and each cell gives the middle run: wall seconds, user seconds, system seconds and maximum RSS.
+Every run gave the same diagnostics: the Spinel binary the same bytes as CRuby, and Steep's 1,007 lines on its own code.
+
+Steep 2.1.0 checking its own `app` target at hint level (`lib/`, 142 files):
+
+| | 1 process | 4 processes |
+| --- | --- | --- |
+| Spinel, rung 9 | 10.9 / 10.1 / 0.7, 2.1 GB | 4.4 / 12.3 / 1.8, 1.2 GB |
+| CRuby, rung 9 | 13.5 / 13.2 / 0.3, 432 MB | 5.0 / 15.0 / 0.4, 243 MB |
+| `steep check` | 31.1 / 30.6 / 0.6, 701 MB | 12.6 / 38.6 / 0.9, 382 MB |
+| Scarp, with its cache | 1.46 / 1.40 / 0.06, 163 MB | 0.55 / 1.42 / 0.10, 194 MB |
+| Scarp, without its cache | 1.43 / 1.35 / 0.08, 169 MB | 0.62 / 1.46 / 0.08, 202 MB |
+
+The Spinel binary takes about 7.5 times the time of Scarp with one process, and 8 times with four.
+
+Small projects, one process for each: the 43 smoke projects of Steep 2.1.0 without `diagnostics-rbs`, and a project of one Ruby file with no signatures.
+For the 43 projects the cell gives the wall time of all of them, the sums of user and system time, and the largest RSS.
+
+| | 43 smoke projects | One file |
+| --- | --- | --- |
+| Spinel `-O2`, rung 8 | 10.0 / 7.6 / 1.3, 240 MB | 0.21 / 0.17 / 0.03, 231 MB |
+| Spinel `-O0`, rung 8 | 17.3 / 15.0 / 1.4, 247 MB | 0.39 / 0.34 / 0.03, 238 MB |
+| CRuby, rung 8 | 17.0 / 14.9 / 1.2, 63 MB | 0.39 / 0.35 / 0.01, 55 MB |
+| `steep check` | 39.0 / 48.3 / 7.8, 84 MB | 0.82 / 1.02 / 0.13, 71 MB |
+| Scarp, with its cache | 0.92 / 0.26 / 0.15, 21 MB | 0.02 / 0.00 / 0.00, 18 MB |
+| Scarp, without its cache | 2.01 / 1.19 / 0.13, 24 MB | 0.05 / 0.03 / 0.00, 20 MB |
+
+On a small project almost all of the Spinel binary's time goes to the core signatures, which it reads and resolves again in each run.
+
+`STEEP_PHASES=1` makes rungs 8 and 9 print the time of each phase to standard error (see `rungs/phases.rb`). With one process, in seconds:
+
+| Phase | Spinel, `app` | CRuby, `app` | Spinel, one file | CRuby, one file |
+| --- | ---: | ---: | ---: | ---: |
+| Loading the gems | | | 0.00 | 0.10 |
+| Reading RBS (C parser and deserializer) | 0.37 | 0.23 | 0.08 | 0.06 |
+| `RBS::Environment` and `resolve_type_names` | 0.24 | 0.30 | 0.03 | 0.03 |
+| Parsing Ruby (Prism to the `parser` tree) | 1.33 | 1.23 | 0.00 | 0.00 |
+| Type checking | 7.39 | 11.07 | 0.01 | 0.01 |
+| From start to end, all phases and the rest | 9.37 | 13.01 | 0.22 | 0.26 |
+
+In the one-file run, about 0.1 s of the Spinel binary's time is in no phase yet.
+Type checking is four fifths of the large run. Parsing Ruby alone takes the Spinel binary about as long as Scarp takes for the whole check.
+
+Inside the large run, 600 stack samples with gdb of a build with `--profile` (one process) show where the type checking goes.
+A sample counts for a part when any frame of its stack is in that part, so the parts overlap.
+`RBS::DefinitionBuilder` is in 15 percent of the samples, `Interface::Builder#shape` in 20, `Subtyping::Check#check` in 26, and the conversion of RBS types to Steep types (`AST::Types::Factory`) in 11.
+By the innermost frame, 21 percent of the samples allocate memory, 20 percent work on hashes, and 15 percent collect garbage.
+The units that `tools/cc-o2.sh` compiles at `-O1` hold the innermost generated frame of 26 samples (4 percent), so the `-O2` numbers above are close to a build with every unit at `-O2`.
+
+### Earlier results
+
 Measured on a 4-core Linux machine. The Spinel builds are compiled at `-O0` unless noted.
 
 | Program | Steep 2.1.0 (`steep check`) | CRuby 3.3 | Spinel |
@@ -114,6 +171,7 @@ steep/bin/check 8 "$WORK" "$WORK/gems/rbs-4.2.0" path/to/steep/smoke/*/
 `.github/workflows/steep.yml` is the whole sequence, rung 9 included: it writes `app.plan` from Steep's Steepfile with `rungs/plan9.rb`, and Steep's own expectations with `steep check --save-expectations`.
 
 Rung 9 takes the number of workers as a second argument (`rung9 app.plan 4`). Each worker is a forked process that checks every Nth file from the environment the parent built, as Steep's workers do, and the output is the same for any number.
+`OPT=2 steep/bin/build N "$WORK"` builds at `-O2`. `tools/cc-o2.sh` then compiles the few units GCC takes too long on at `-O1` or `-O0`, and the build takes about 30 minutes.
 A cold build of rung 9 takes about 10 minutes: 7 for Spinel's analysis, 1.5 to write the C, and the rest to compile it. `--incremental` with `SPINEL_CACHE_DIR` and ccache make the next build compile only the units that changed.
 
 ## Rungs
