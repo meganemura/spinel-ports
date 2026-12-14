@@ -1,5 +1,5 @@
-# RuboCop with every Layout cop that default.yml enables, on the files named:
-# no CLI, no config files. Prints offenses as `rubocop -f emacs` does.
+# RuboCop with every Layout and Lint cop that default.yml enables, on the
+# files named: no CLI, no config files. Prints offenses as `rubocop -f emacs` does.
 require_relative "load"
 
 # Spinel cannot run the string evals that define these methods, so its
@@ -14,31 +14,38 @@ elsif ENV["AS_SPINEL"]
   %i[trigger_responding_cops trigger_restricted_cops invoke invoke_with_argument].each do |name|
     RuboCop::Cop::Commissioner.send(:remove_method, name) if RuboCop::Cop::Commissioner.private_method_defined?(name, false)
   end
+  # Under Spinel a collection node answers only the Array methods that
+  # collection_node.rb defines for it there. The twin keeps the same ones.
+  spinel_array_methods = %i[[] each empty? first last length size map any? count reject select filter_map]
+  (RuboCop::AST::CollectionNode.public_instance_methods(false) - spinel_array_methods).each do |name|
+    RuboCop::AST::CollectionNode.send(:remove_method, name)
+  end
 end
 
 # What the cops read of their configuration: config.rb, written from
 # RuboCop's default.yml before the build.
-class LayoutConfig
+class PortConfig
   EMPTY = {}.freeze
 
   def for_cop(cop)
     name = cop.is_a?(String) ? cop : cop.cop_name
-    LayoutData::COPS.fetch(name) { raise "config for #{name} not written" }
+    CopData::COPS.fetch(name) { CopData::UNLOADED.fetch(name) { raise "config for #{name} not written" } }
   end
   def for_badge(badge) = for_cop(badge.to_s)
   # Comment directives ask whether a cop is enabled outright.
-  def dig(name, key) = LayoutData::COPS.fetch(name, EMPTY)[key]
+  def dig(name, key) = CopData::COPS.fetch(name, EMPTY)[key]
   def for_enabled_cop(cop) = cop_enabled?(cop) ? for_cop(cop) : EMPTY
   def target_ruby_version = 3.4
   def parser_engine = :prism
   def active_support_extensions_enabled? = false
   def string_literals_frozen_by_default? = false
   def gem_versions_in_target = nil
-  # No Layout cop sets Include or Exclude in default.yml.
+  # Only Lint/TopLevelReturnWithArgument sets a pattern in default.yml
+  # (Exclude **/*.jb), and the port reads only .rb files.
   def clusivity_config_for_badge?(_badge) = false
   def file_to_include?(_f) = true
   def file_to_exclude?(_f) = false
-  def for_all_cops = LayoutData::ALL
+  def for_all_cops = CopData::ALL
   def loaded_path = nil
   def base_dir_for_path_parameters = Dir.pwd
   def cop_enabled?(name) = !!for_cop(name)["Enabled"]
@@ -47,8 +54,33 @@ class LayoutConfig
   def enabled_new_cop?(_name) = true
 end
 
-config = LayoutConfig.new
-klasses = LayoutData::ENABLED.map { |n| RuboCop::Cop::Layout.const_get(n.delete_prefix("Layout::")) }
+config = PortConfig.new
+# The cops the port does not load are registered by name, as RuboCop
+# registers every cop before it loads one.
+CopData::UNLOADED.each_key { |n| RuboCop::Cop::Registry.global.lazy_load(n, "RuboCop::Cop::#{n.sub('/', '::')}") }
+# The runner, not the commissioner, runs these two: Lint/Syntax reports the
+# parser's diagnostics, and Lint/RedundantCopDisableDirective reads the
+# offenses of every other cop. Lint/ShadowedException finds the exception
+# classes by the names in the source (Kernel.const_get), and Spinel cannot look
+# up a constant by a name it gets at run time. The port leaves out all three.
+LEFT_OUT_COPS = %w[Lint::Syntax Lint::RedundantCopDisableDirective Lint::ShadowedException].freeze
+klasses = CopData::ENABLED.reject { |n| LEFT_OUT_COPS.include?(n) }.map do |n|
+  department, name = n.split("::")
+  department == "Lint" ? RuboCop::Cop::Lint.const_get(name) : RuboCop::Cop::Layout.const_get(name)
+end
+# A cop for syntax newer or older than Ruby 3.4 does not run, as in Team.
+klasses = klasses.select { |k| !k.respond_to?(:support_target_ruby_version?) || k.support_target_ruby_version?(3.4) }
+
+# The forces the cops join, one of each, as Team.forces_for makes them.
+def forces_for(cops)
+  needed = {}
+  cops.each do |cop|
+    forces = cop.class.joining_forces
+    list = forces.is_a?(Array) ? forces : [forces].compact
+    list.each { |force| (needed[force] ||= []) << cop }
+  end
+  needed.map { |force_class, joining| force_class.new(joining) }
+end
 status = 0
 ARGV.each do |path|
   source = RuboCop::ProcessedSource.from_file(path, 3.4, parser_engine: :prism)
@@ -57,10 +89,12 @@ ARGV.each do |path|
   # A parse that raised leaves the file with no tokens, which would read as clean.
   warn "#{path}: parser error: #{source.parser_error.class}: #{source.parser_error.message}" if source.parser_error
   cops = klasses.map { |k| k.new(config) }.reject { |c| c.excluded_file?(path) }
-  report = RuboCop::Cop::Commissioner.new(cops).investigate(source)
+  report = RuboCop::Cop::Commissioner.new(cops, forces_for(cops)).investigate(source)
   report.errors.each do |e|
-    warn "#{path}: error #{e.cop.class}: #{e.cause.class}: #{e.cause.message}"
-    (e.cause.backtrace || []).first(6).each { |l| warn "  #{l}" } if ENV["BACKTRACE"]
+    # A force wraps the error of the cop it called, as Team unwraps it.
+    cop, cause = e.cause.is_a?(RuboCop::Cop::Force::HookError) ? [e.cause.joining_cop, e.cause.cause] : [e.cop, e.cause]
+    warn "#{path}: error #{cop.class}: #{cause.class}: #{cause.message}"
+    (cause.backtrace || []).first(6).each { |l| warn "  #{l}" } if ENV["BACKTRACE"]
   end
   # Offenses on lines that a rubocop:disable comment covers come back marked
   # disabled; the runner leaves them out, as here.

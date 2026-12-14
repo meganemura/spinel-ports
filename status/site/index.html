@@ -60,7 +60,7 @@ A port is done when its output is the same and it needs no patch. Each workflow 
 <ul class="ports" id="ports"></ul>
 
 <h2>Next</h2>
-<p class="note">RuboCop is in progress and is not built by a workflow yet. A build with one cop gives the same output as CRuby on about 1,200 files; the next step is every Layout cop.</p>
+<p class="note">RuboCop runs every default Layout and Lint cop, but three Lint cops. The next step is a plugin such as rubocop-rails, built in with the cops it adds.</p>
 
 <h2>Spinel time against CRuby</h2>
 <p class="note">The Spinel binary's wall time as a share of CRuby's, for each timed check. Below 100% the binary is faster. The workflows compile the C at <code>-O0</code> to keep a build short, so a binary built at <code>-O2</code> runs faster than these runs show.</p>
@@ -82,7 +82,7 @@ const PORTS = [
   { id: 'rbs-inline', title: 'rbs-inline', what: 'Writes RBS from the type comments in Ruby code', color: '--s2' },
   { id: 'typegap', title: 'typegap', what: 'Steep\'s checker and the typegap rules, on a small project', color: '--s3' },
   { id: 'rbs', title: 'rbs validate', what: 'Validates the core and every stdlib signature', color: '--s4' },
-  { id: 'rubocop', title: 'RuboCop Layout', what: 'Every default Layout cop, on RuboCop\'s own Lint and Style cops and Prism\'s node.rb', color: '--s6' }
+  { id: 'rubocop', title: 'RuboCop Layout and Lint', what: 'Every default Layout and Lint cop, on RuboCop\'s own Lint and Style cops and Prism\'s node.rb', color: '--s6' }
 ];
 
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();

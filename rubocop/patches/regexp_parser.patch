@@ -221,6 +221,45 @@ index c687b23..3ce4379 100644
    end
  end
 +end
+diff --git a/lib/regexp_parser/syntax/base.rb b/lib/regexp_parser/syntax/base.rb
+index e123c46..b905172 100644
+--- a/lib/regexp_parser/syntax/base.rb
++++ b/lib/regexp_parser/syntax/base.rb
+@@ -117,19 +117,23 @@ module Regexp::Syntax
+            "and will no longer be supported in v3.0.0."
+     end
+ 
+-    def method_missing(name, *args)
+-      if self.class.respond_to?(name)
+-        warn 'Using instances of Regexp::Parser::Syntax is deprecated ' \
+-             "and will no longer be supported in v3.0.0. Please call "\
+-             "methods on the class directly, e.g.: #{self.class}.#{name}"
+-        self.class.send(name, *args)
+-      else
+-        super
++    # Spinel compiles the send by a name held in a variable as a branch
++    # over every method of the program. The port never calls an instance.
++    unless RUBY_ENGINE == 'spinel'
++      def method_missing(name, *args)
++        if self.class.respond_to?(name)
++          warn 'Using instances of Regexp::Parser::Syntax is deprecated ' \
++               "and will no longer be supported in v3.0.0. Please call "\
++               "methods on the class directly, e.g.: #{self.class}.#{name}"
++          self.class.send(name, *args)
++        else
++          super
++        end
+       end
+-    end
+ 
+-    def respond_to_missing?(name, include_private = false)
+-      self.class.respond_to?(name) || super
++      def respond_to_missing?(name, include_private = false)
++        self.class.respond_to?(name) || super
++      end
+     end
+     # end of backwards compatibility code
+   end
 diff --git a/lib/regexp_parser/syntax/versions.rb b/lib/regexp_parser/syntax/versions.rb
 index f0fc07a..e1336f1 100644
 --- a/lib/regexp_parser/syntax/versions.rb

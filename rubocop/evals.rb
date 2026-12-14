@@ -2,14 +2,97 @@
 # CRuby: the same methods as plain defs, which Spinel compiles. Do not edit.
 # AS_SPINEL=1 runs the CRuby twin with them (see README.md).
 module RuboCop::AST::NodePattern::Sets
+  SET_10_10 = ::Set.new([-1.0, 1.0]).freeze
+  SET_1_1 = ::Set.new([-1, 1]).freeze
+  SET_ARRAY_HASH = ::Set.new([:Array, :Hash]).freeze
   SET_ATTR_READER_ATTR_WRITER_ATTR_ACCESSOR_ATTR = ::Set.new([:attr_reader, :attr_writer, :attr_accessor, :attr]).freeze
+  SET_CIPHER_DIGEST = ::Set.new([:Cipher, :Digest]).freeze
+  SET_CLASS_EVAL_INSTANCE_EVAL = ::Set.new([:class_eval, :instance_eval]).freeze
   SET_CLASS_MODULE = ::Set.new([:Class, :Module]).freeze
   SET_CLASS_MODULE_STRUCT = ::Set.new([:Class, :Module, :Struct]).freeze
+  SET_CLONE_DUP_FREEZE = ::Set.new([:clone, :dup, :freeze]).freeze
+  SET_DEFINE_METHOD_DEFINE_SINGLETON_METHOD = ::Set.new([:define_method, :define_singleton_method]).freeze
+  SET_DEF_DELEGATORS_DEF_INSTANCE_DELEGATORS = ::Set.new([:def_delegators, :def_instance_delegators]).freeze
+  SET_DEF_DELEGATOR_DEF_INSTANCE_DELEGATOR = ::Set.new([:def_delegator, :def_instance_delegator]).freeze
+  SET_EACH_WITH_INDEX_WITH_INDEX = ::Set.new([:each_with_index, :with_index]).freeze
+  SET_EACH_WITH_OBJECT_WITH_OBJECT = ::Set.new([:each_with_object, :with_object]).freeze
+  SET_ESCAPE_ENCODE_UNESCAPE_DECODE = ::Set.new([:escape, :encode, :unescape, :decode]).freeze
+  SET_EXIST_EXISTS = ::Set.new([:exist?, :exists?]).freeze
+  SET_FILETEST_FILE_DIR_SHELL = ::Set.new([:FileTest, :File, :Dir, :Shell]).freeze
+  SET_FILE_DIR = ::Set.new([:File, :Dir]).freeze
+  SET_FIXNUM_BIGNUM = ::Set.new([:Fixnum, :Bignum]).freeze
+  SET_GETHOSTBYADDR_GETHOSTBYNAME = ::Set.new([:gethostbyaddr, :gethostbyname]).freeze
+  SET_INSTANCE_EVAL_CLASS_EVAL_MODULE_EVAL = ::Set.new([:instance_eval, :class_eval, :module_eval]).freeze
+  SET_INSTANCE_EXEC_CLASS_EXEC_MODULE_EXEC = ::Set.new([:instance_exec, :class_exec, :module_exec]).freeze
+  SET_INTEGER_BIGDECIMAL_COMPLEX_RATIONAL = ::Set.new([:Integer, :BigDecimal, :Complex, :Rational]).freeze
+  SET_KEY_HAS_KEY_FETCH_ETC = ::Set.new([:key?, :has_key?, :fetch, :[], :[]=]).freeze
+  SET_NEW_ = ::Set.new([:new, :[]]).freeze
+  SET_NEW_COMPILE = ::Set.new([:new, :compile]).freeze
   SET_PRIVATE_PROTECTED_PUBLIC = ::Set.new([:private, :protected, :public]).freeze
   SET_PUBLIC_PROTECTED_PRIVATE_MODULE_FUNCTION = ::Set.new([:public, :protected, :private, :module_function]).freeze
   SET_RAISE_FAIL = ::Set.new([:raise, :fail]).freeze
+  SET_RAISE_FAIL_THROW_ETC = ::Set.new([:raise, :fail, :throw, :exit, :exit!, :abort]).freeze
+  SET_REDUCE_INJECT = ::Set.new([:reduce, :inject]).freeze
+  SET_REMOVE_METHOD_UNDEF_METHOD = ::Set.new([:remove_method, :undef_method]).freeze
+  SET_REQUIRE_REQUIRE_RELATIVE = ::Set.new([:require, :require_relative]).freeze
+  SET_SEND_PUBLIC_SEND___SEND__ = ::Set.new([:send, :public_send, :__send__]).freeze
+  SET_SET_SORTEDSET = ::Set.new([:Set, :SortedSet]).freeze
+  SET_SILENCE_REDEFINITION_OF_METHOD_REDEFINE_METHOD = ::Set.new([:silence_redefinition_of_method, :redefine_method]).freeze
   SET_SQUISH_SQUISH = ::Set.new([:squish, :squish!]).freeze
   SET_STRUCT_CLASS = ::Set.new([:Struct, :Class]).freeze
+  SET_TO_ENUM_ENUM_FOR = ::Set.new([:to_enum, :enum_for]).freeze
+  SET_TRUE_FALSE = ::Set.new([:true, :false]).freeze
+  SET__ = ::Set.new([:==, :!=]).freeze
+  SET__GLOB = ::Set.new([:[], :glob]).freeze
+  SET___2 = ::Set.new([:[], :[]=]).freeze
+  SET___METHOD_____CALLEE__ = ::Set.new([:__method__, :__callee__]).freeze
+  SET____ = ::Set.new([:<, :>, :<=, :>=]).freeze
+end
+class Regexp
+module Expression
+class Subexpression
+  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
+  def [](*args, &block)
+    expressions.[](*args, &block)
+  end
+  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
+  def at(*args, &block)
+    expressions.at(*args, &block)
+  end
+  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
+  def each(*args, &block)
+    expressions.each(*args, &block)
+  end
+  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
+  def empty?(*args, &block)
+    expressions.empty?(*args, &block)
+  end
+  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
+  def fetch(*args, &block)
+    expressions.fetch(*args, &block)
+  end
+  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
+  def join(*args, &block)
+    expressions.join(*args, &block)
+  end
+  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
+  def last(*args, &block)
+    expressions.last(*args, &block)
+  end
+  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
+  def length(*args, &block)
+    expressions.length(*args, &block)
+  end
+  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
+  def values_at(*args, &block)
+    expressions.values_at(*args, &block)
+  end
+  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
+  def zip(*args, &block)
+    expressions.zip(*args, &block)
+  end
+end
+end
 end
 module RuboCop
 module AST
@@ -183,7 +266,7 @@ class Node
   def cbase_type?          # def block_type?
     @type == :cbase    #   @type == :block
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:660
+  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:685
   def class_constructor?(param0 = self)
     node = param0
   
@@ -209,7 +292,7 @@ class Node
   true)
   block_given? ? yield() : true
     end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:678
+  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:703
   def class_definition?(param0 = self)
     node = param0
     captures = Array.new(1)
@@ -370,7 +453,7 @@ class Node
   def forwarded_restarg_type?          # def block_type?
     @type == :forwarded_restarg    #   @type == :block
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:657
+  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:682
   def global_const?(param0 = self,param1)
     node = param0
   
@@ -480,7 +563,7 @@ class Node
   def kwsplat_type?          # def block_type?
     @type == :kwsplat    #   @type == :block
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:651
+  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:676
   def lambda?(param0 = self)
     node = param0
   
@@ -493,11 +576,11 @@ class Node
   true
   block_given? ? yield() : true
     end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:654
+  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:679
   def lambda_or_proc?(param0 = self)
     node = param0
   
-    return unless (node.lambda?() || node.proc?())
+    return unless ([node].first.lambda?() || [node].first.proc?())
   block_given? ? yield() : true
     end
   # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:204
@@ -528,7 +611,7 @@ class Node
   def match_current_line_type?          # def block_type?
     @type == :match_current_line    #   @type == :block
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:639
+  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:664
   def match_guard_clause?(param0 = self)
     node = param0
     captures = Array.new(1)
@@ -571,7 +654,7 @@ class Node
   def mlhs_type?          # def block_type?
     @type == :mlhs    #   @type == :block
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:685
+  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:710
   def module_definition?(param0 = self)
     node = param0
     captures = Array.new(1)
@@ -593,7 +676,7 @@ class Node
   def module_type?          # def block_type?
     @type == :module    #   @type == :block
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:823
+  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:848
   def new_class_or_module_block?(param0 = self)
     node = param0
   
@@ -681,7 +764,7 @@ class Node
   def preexe_type?          # def block_type?
     @type == :preexe    #   @type == :block
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:644
+  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:669
   def proc?(param0 = self)
     node = param0
   
@@ -818,7 +901,7 @@ class Node
   def str_type?          # def block_type?
     @type == :str    #   @type == :block
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:673
+  # rubocop-ast-1.54.0/lib/rubocop/ast/node.rb:698
   def struct_constructor?(param0 = self)
     node = param0
     captures = Array.new(1)
@@ -931,7 +1014,7 @@ end
 module RuboCop
 module AST
 module Traversal
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:188
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:195
   def on_(node)        # def on_send(node)
     node.children.each do |child|
     next unless child.instance_of?(Node)
@@ -940,53 +1023,53 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on___ENCODING__(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on___FILE__(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on___LINE__(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_alias(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_and(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_and_asgn(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_arg(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:142
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:149
   def on_arg_expr(node)        # def on_send(node)
   
   child = node.children[0]
@@ -994,44 +1077,44 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_args(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_array(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_array_pattern(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_array_pattern_with_tail(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_back_ref(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_begin(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:165
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:172
   def on_block(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1043,7 +1126,7 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:143
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_block_pass(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1051,39 +1134,39 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_blockarg(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_blocknilarg(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_break(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_case(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_case_match(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:167
   def on_casgn(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1094,14 +1177,14 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_cbase(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:161
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:168
   def on_class(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1113,14 +1196,14 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_complex(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:159
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:166
   def on_const(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1129,13 +1212,13 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_const_pattern(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:170
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:177
   def on_csend(node)        # def on_send(node)
     node.children.each_with_index do |child, i|
     next if i == 1
@@ -1145,14 +1228,14 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_cvar(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:145
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:152
   def on_cvasgn(node)        # def on_send(node)
   
   
@@ -1161,7 +1244,7 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:162
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:169
   def on_def(node)        # def on_send(node)
   
   
@@ -1172,7 +1255,7 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:142
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:149
   def on_defined?(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1180,7 +1263,7 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:168
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:175
   def on_defs(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1193,112 +1276,112 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_dstr(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_dsym(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_eflipflop(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_empty_else(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_ensure(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_erange(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_false(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_find_pattern(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_float(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_for(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_forward_arg(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_forward_args(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_forwarded_args(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_forwarded_kwrestarg(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_forwarded_restarg(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_gvar(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:145
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:152
   def on_gvasgn(node)        # def on_send(node)
   
   
@@ -1307,19 +1390,19 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_hash(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_hash_pattern(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:164
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:171
   def on_if(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1331,7 +1414,7 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:142
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:149
   def on_if_guard(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1339,50 +1422,50 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_iflipflop(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_in_match(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_in_pattern(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_index(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_indexasgn(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_int(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_irange(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:167
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:174
   def on_itblock(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1393,14 +1476,14 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_ivar(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:145
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:152
   def on_ivasgn(node)        # def on_send(node)
   
   
@@ -1409,33 +1492,33 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_kwarg(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_kwargs(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_kwbegin(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_kwnilarg(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:146
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_kwoptarg(node)        # def on_send(node)
   
   
@@ -1444,14 +1527,14 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:138
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:145
   def on_kwrestarg(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:139
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:146
   def on_kwsplat(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1459,21 +1542,21 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_lambda(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_lvar(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:145
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:152
   def on_lvasgn(node)        # def on_send(node)
   
   
@@ -1482,25 +1565,25 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_masgn(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_match_alt(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_match_as(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:142
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:149
   def on_match_current_line(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1508,26 +1591,26 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_match_nil_pattern(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_match_pattern(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_match_pattern_p(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:139
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:146
   def on_match_rest(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1535,20 +1618,20 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_match_var(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_match_with_lvasgn(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:142
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:149
   def on_match_with_trailing_comma(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1556,13 +1639,13 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_mlhs(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:147
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:154
   def on_module(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1572,26 +1655,26 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_mrasgn(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_next(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_nil(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:142
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:149
   def on_not(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1599,14 +1682,14 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_nth_ref(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:166
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:173
   def on_numblock(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1617,7 +1700,7 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:163
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:170
   def on_op_asgn(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1628,7 +1711,7 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:146
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_optarg(node)        # def on_send(node)
   
   
@@ -1637,25 +1720,25 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_or(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_or_asgn(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_pair(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:142
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:149
   def on_pin(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1663,7 +1746,7 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:143
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_postexe(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1671,7 +1754,7 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:143
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_preexe(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1679,78 +1762,78 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_procarg0(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_rasgn(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_rational(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_redo(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_regexp(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:149
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:156
   def on_regopt(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_resbody(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_rescue(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:138
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:145
   def on_restarg(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_retry(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_return(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:147
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:154
   def on_sclass(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1760,14 +1843,14 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_self(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:170
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:177
   def on_send(node)        # def on_send(node)
     node.children.each_with_index do |child, i|
     next if i == 1
@@ -1777,14 +1860,14 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_shadowarg(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:139
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:146
   def on_splat(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1792,40 +1875,40 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_str(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_super(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:141
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:148
   def on_sym(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_true(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_undef(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:142
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:149
   def on_unless_guard(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1833,7 +1916,7 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:147
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:154
   def on_until(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1843,19 +1926,19 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_until_post(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:160
   def on_when(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:147
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:154
   def on_while(node)        # def on_send(node)
   
   child = node.children[0]
@@ -1865,168 +1948,31 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_while_post(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_xstr(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:157
   def on_yield(node)        # def on_send(node)
     node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
-  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:137
+  # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:144
   def on_zsuper(node)        # def on_send(node)
   
   
                      #   # body ...
     nil                       #   nil
   end
-  def visit_node(node)
-    case node.type
-    when :__ENCODING__ then on___ENCODING__(node)
-    when :__FILE__ then on___FILE__(node)
-    when :__LINE__ then on___LINE__(node)
-    when :alias then on_alias(node)
-    when :and then on_and(node)
-    when :and_asgn then on_and_asgn(node)
-    when :arg then on_arg(node)
-    when :arg_expr then on_arg_expr(node)
-    when :args then on_args(node)
-    when :array then on_array(node)
-    when :array_pattern then on_array_pattern(node)
-    when :array_pattern_with_tail then on_array_pattern_with_tail(node)
-    when :back_ref then on_back_ref(node)
-    when :begin then on_begin(node)
-    when :block then on_block(node)
-    when :block_pass then on_block_pass(node)
-    when :blockarg then on_blockarg(node)
-    when :blocknilarg then on_blocknilarg(node)
-    when :break then on_break(node)
-    when :case then on_case(node)
-    when :case_match then on_case_match(node)
-    when :casgn then on_casgn(node)
-    when :cbase then on_cbase(node)
-    when :class then on_class(node)
-    when :complex then on_complex(node)
-    when :const then on_const(node)
-    when :const_pattern then on_const_pattern(node)
-    when :csend then on_csend(node)
-    when :cvar then on_cvar(node)
-    when :cvasgn then on_cvasgn(node)
-    when :def then on_def(node)
-    when :defined? then on_defined?(node)
-    when :defs then on_defs(node)
-    when :dstr then on_dstr(node)
-    when :dsym then on_dsym(node)
-    when :eflipflop then on_eflipflop(node)
-    when :empty_else then on_empty_else(node)
-    when :ensure then on_ensure(node)
-    when :erange then on_erange(node)
-    when :false then on_false(node)
-    when :find_pattern then on_find_pattern(node)
-    when :float then on_float(node)
-    when :for then on_for(node)
-    when :forward_arg then on_forward_arg(node)
-    when :forward_args then on_forward_args(node)
-    when :forwarded_args then on_forwarded_args(node)
-    when :forwarded_kwrestarg then on_forwarded_kwrestarg(node)
-    when :forwarded_restarg then on_forwarded_restarg(node)
-    when :gvar then on_gvar(node)
-    when :gvasgn then on_gvasgn(node)
-    when :hash then on_hash(node)
-    when :hash_pattern then on_hash_pattern(node)
-    when :if then on_if(node)
-    when :if_guard then on_if_guard(node)
-    when :iflipflop then on_iflipflop(node)
-    when :in_match then on_in_match(node)
-    when :in_pattern then on_in_pattern(node)
-    when :index then on_index(node)
-    when :indexasgn then on_indexasgn(node)
-    when :int then on_int(node)
-    when :irange then on_irange(node)
-    when :itblock then on_itblock(node)
-    when :ivar then on_ivar(node)
-    when :ivasgn then on_ivasgn(node)
-    when :kwarg then on_kwarg(node)
-    when :kwargs then on_kwargs(node)
-    when :kwbegin then on_kwbegin(node)
-    when :kwnilarg then on_kwnilarg(node)
-    when :kwoptarg then on_kwoptarg(node)
-    when :kwrestarg then on_kwrestarg(node)
-    when :kwsplat then on_kwsplat(node)
-    when :lambda then on_lambda(node)
-    when :lvar then on_lvar(node)
-    when :lvasgn then on_lvasgn(node)
-    when :masgn then on_masgn(node)
-    when :match_alt then on_match_alt(node)
-    when :match_as then on_match_as(node)
-    when :match_current_line then on_match_current_line(node)
-    when :match_nil_pattern then on_match_nil_pattern(node)
-    when :match_pattern then on_match_pattern(node)
-    when :match_pattern_p then on_match_pattern_p(node)
-    when :match_rest then on_match_rest(node)
-    when :match_var then on_match_var(node)
-    when :match_with_lvasgn then on_match_with_lvasgn(node)
-    when :match_with_trailing_comma then on_match_with_trailing_comma(node)
-    when :mlhs then on_mlhs(node)
-    when :module then on_module(node)
-    when :mrasgn then on_mrasgn(node)
-    when :next then on_next(node)
-    when :nil then on_nil(node)
-    when :not then on_not(node)
-    when :nth_ref then on_nth_ref(node)
-    when :numblock then on_numblock(node)
-    when :op_asgn then on_op_asgn(node)
-    when :optarg then on_optarg(node)
-    when :or then on_or(node)
-    when :or_asgn then on_or_asgn(node)
-    when :pair then on_pair(node)
-    when :pin then on_pin(node)
-    when :postexe then on_postexe(node)
-    when :preexe then on_preexe(node)
-    when :procarg0 then on_procarg0(node)
-    when :rasgn then on_rasgn(node)
-    when :rational then on_rational(node)
-    when :redo then on_redo(node)
-    when :regexp then on_regexp(node)
-    when :regopt then on_regopt(node)
-    when :resbody then on_resbody(node)
-    when :rescue then on_rescue(node)
-    when :restarg then on_restarg(node)
-    when :retry then on_retry(node)
-    when :return then on_return(node)
-    when :sclass then on_sclass(node)
-    when :self then on_self(node)
-    when :send then on_send(node)
-    when :shadowarg then on_shadowarg(node)
-    when :splat then on_splat(node)
-    when :str then on_str(node)
-    when :super then on_super(node)
-    when :sym then on_sym(node)
-    when :true then on_true(node)
-    when :undef then on_undef(node)
-    when :unless_guard then on_unless_guard(node)
-    when :until then on_until(node)
-    when :until_post then on_until_post(node)
-    when :when then on_when(node)
-    when :while then on_while(node)
-    when :while_post then on_while_post(node)
-    when :xstr then on_xstr(node)
-    when :yield then on_yield(node)
-    when :zsuper then on_zsuper(node)
-    else raise NoMethodError, "undefined method 'on_#{node.type}' for #{self.class}"
-    end
-  end
-  private :visit_node
 end
 end
 end
@@ -2050,7 +1996,7 @@ class Commissioner
             trigger_responding_cops__on___ENCODING__(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on___ENCODING__, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after___ENCODING__, node) unless callbacks_for(:after___ENCODING__).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after___ENCODING__, node) unless callbacks_for(:after___ENCODING__).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after___ENCODING__, node) unless @restricted_map[:after___ENCODING__].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2058,7 +2004,7 @@ class Commissioner
             trigger_responding_cops__on___FILE__(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on___FILE__, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after___FILE__, node) unless callbacks_for(:after___FILE__).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after___FILE__, node) unless callbacks_for(:after___FILE__).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after___FILE__, node) unless @restricted_map[:after___FILE__].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2066,7 +2012,7 @@ class Commissioner
             trigger_responding_cops__on___LINE__(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on___LINE__, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after___LINE__, node) unless callbacks_for(:after___LINE__).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after___LINE__, node) unless callbacks_for(:after___LINE__).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after___LINE__, node) unless @restricted_map[:after___LINE__].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2074,7 +2020,7 @@ class Commissioner
             trigger_responding_cops__on_alias(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_alias, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_alias(node) unless callbacks_for(:after_alias).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_alias(node) unless callbacks_for(:after_alias).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_alias, node) unless @restricted_map[:after_alias].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2082,7 +2028,7 @@ class Commissioner
             trigger_responding_cops__on_and(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_and, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_and(node) unless callbacks_for(:after_and).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_and(node) unless callbacks_for(:after_and).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_and, node) unless @restricted_map[:after_and].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2090,7 +2036,7 @@ class Commissioner
             trigger_responding_cops__on_and_asgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_and_asgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_and_asgn(node) unless callbacks_for(:after_and_asgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_and_asgn(node) unless callbacks_for(:after_and_asgn).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_and_asgn, node) unless @restricted_map[:after_and_asgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2098,7 +2044,7 @@ class Commissioner
             trigger_responding_cops__on_arg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_arg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_arg, node) unless callbacks_for(:after_arg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_arg, node) unless callbacks_for(:after_arg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_arg, node) unless @restricted_map[:after_arg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2106,7 +2052,7 @@ class Commissioner
             trigger_responding_cops__on_arg_expr(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_arg_expr, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_arg_expr(node) unless callbacks_for(:after_arg_expr).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_arg_expr(node) unless callbacks_for(:after_arg_expr).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_arg_expr, node) unless @restricted_map[:after_arg_expr].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2114,7 +2060,7 @@ class Commissioner
             trigger_responding_cops__on_args(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_args, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_args(node) unless callbacks_for(:after_args).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_args(node) unless callbacks_for(:after_args).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_args, node) unless @restricted_map[:after_args].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2122,7 +2068,7 @@ class Commissioner
             trigger_responding_cops__on_array(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_array, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_array(node) unless callbacks_for(:after_array).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_array(node) unless callbacks_for(:after_array).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_array, node) unless @restricted_map[:after_array].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2130,7 +2076,7 @@ class Commissioner
             trigger_responding_cops__on_array_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_array_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_array_pattern(node) unless callbacks_for(:after_array_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_array_pattern(node) unless callbacks_for(:after_array_pattern).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_array_pattern, node) unless @restricted_map[:after_array_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2138,7 +2084,7 @@ class Commissioner
             trigger_responding_cops__on_array_pattern_with_tail(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_array_pattern_with_tail, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_array_pattern_with_tail(node) unless callbacks_for(:after_array_pattern_with_tail).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_array_pattern_with_tail(node) unless callbacks_for(:after_array_pattern_with_tail).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_array_pattern_with_tail, node) unless @restricted_map[:after_array_pattern_with_tail].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2146,7 +2092,7 @@ class Commissioner
             trigger_responding_cops__on_back_ref(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_back_ref, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_back_ref, node) unless callbacks_for(:after_back_ref).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_back_ref, node) unless callbacks_for(:after_back_ref).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_back_ref, node) unless @restricted_map[:after_back_ref].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2154,7 +2100,7 @@ class Commissioner
             trigger_responding_cops__on_begin(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_begin, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_begin(node) unless callbacks_for(:after_begin).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_begin(node) unless callbacks_for(:after_begin).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_begin, node) unless @restricted_map[:after_begin].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2162,7 +2108,7 @@ class Commissioner
             trigger_responding_cops__on_block(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_block, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_block(node) unless callbacks_for(:after_block).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_block(node) unless callbacks_for(:after_block).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_block, node) unless @restricted_map[:after_block].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2170,7 +2116,7 @@ class Commissioner
             trigger_responding_cops__on_block_pass(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_block_pass, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_block_pass(node) unless callbacks_for(:after_block_pass).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_block_pass(node) unless callbacks_for(:after_block_pass).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_block_pass, node) unless @restricted_map[:after_block_pass].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2178,7 +2124,7 @@ class Commissioner
             trigger_responding_cops__on_blockarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_blockarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_blockarg, node) unless callbacks_for(:after_blockarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_blockarg, node) unless callbacks_for(:after_blockarg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_blockarg, node) unless @restricted_map[:after_blockarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2186,7 +2132,7 @@ class Commissioner
             trigger_responding_cops__on_blocknilarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_blocknilarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_blocknilarg, node) unless callbacks_for(:after_blocknilarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_blocknilarg, node) unless callbacks_for(:after_blocknilarg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_blocknilarg, node) unless @restricted_map[:after_blocknilarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2194,7 +2140,7 @@ class Commissioner
             trigger_responding_cops__on_break(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_break, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_break(node) unless callbacks_for(:after_break).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_break(node) unless callbacks_for(:after_break).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_break, node) unless @restricted_map[:after_break].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2202,7 +2148,7 @@ class Commissioner
             trigger_responding_cops__on_case(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_case, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_case(node) unless callbacks_for(:after_case).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_case(node) unless callbacks_for(:after_case).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_case, node) unless @restricted_map[:after_case].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2210,7 +2156,7 @@ class Commissioner
             trigger_responding_cops__on_case_match(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_case_match, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_case_match(node) unless callbacks_for(:after_case_match).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_case_match(node) unless callbacks_for(:after_case_match).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_case_match, node) unless @restricted_map[:after_case_match].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2218,7 +2164,7 @@ class Commissioner
             trigger_responding_cops__on_casgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_casgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_casgn(node) unless callbacks_for(:after_casgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_casgn(node) unless callbacks_for(:after_casgn).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_casgn, node) unless @restricted_map[:after_casgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2226,7 +2172,7 @@ class Commissioner
             trigger_responding_cops__on_cbase(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_cbase, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_cbase, node) unless callbacks_for(:after_cbase).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_cbase, node) unless callbacks_for(:after_cbase).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_cbase, node) unless @restricted_map[:after_cbase].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2234,7 +2180,7 @@ class Commissioner
             trigger_responding_cops__on_class(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_class, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_class(node) unless callbacks_for(:after_class).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_class(node) unless callbacks_for(:after_class).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_class, node) unless @restricted_map[:after_class].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2242,7 +2188,7 @@ class Commissioner
             trigger_responding_cops__on_complex(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_complex, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_complex, node) unless callbacks_for(:after_complex).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_complex, node) unless callbacks_for(:after_complex).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_complex, node) unless @restricted_map[:after_complex].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2250,7 +2196,7 @@ class Commissioner
             trigger_responding_cops__on_const(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_const, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_const(node) unless callbacks_for(:after_const).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_const(node) unless callbacks_for(:after_const).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_const, node) unless @restricted_map[:after_const].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2258,7 +2204,7 @@ class Commissioner
             trigger_responding_cops__on_const_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_const_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_const_pattern(node) unless callbacks_for(:after_const_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_const_pattern(node) unless callbacks_for(:after_const_pattern).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_const_pattern, node) unless @restricted_map[:after_const_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2266,7 +2212,7 @@ class Commissioner
           trigger_responding_cops__on_csend(node)                                                        #   trigger_responding_cops(:on_send, node)
       trigger_restricted_cops__on_csend(node)                                                        #   trigger_restricted_cops(:on_send, node)
       super(node)                                                                                            #   super(node)
-      trigger_responding_cops__after_csend(node) unless callbacks_for(:after_csend).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+      trigger_responding_cops__after_csend(node) unless callbacks_for(:after_csend).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   trigger_restricted_cops__after_csend(node) unless @restricted_map[:after_csend].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
         end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2274,7 +2220,7 @@ class Commissioner
             trigger_responding_cops__on_cvar(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_cvar, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_cvar, node) unless callbacks_for(:after_cvar).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_cvar, node) unless callbacks_for(:after_cvar).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_cvar, node) unless @restricted_map[:after_cvar].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2282,7 +2228,7 @@ class Commissioner
             trigger_responding_cops__on_cvasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_cvasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_cvasgn(node) unless callbacks_for(:after_cvasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_cvasgn(node) unless callbacks_for(:after_cvasgn).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_cvasgn, node) unless @restricted_map[:after_cvasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2290,7 +2236,7 @@ class Commissioner
             trigger_responding_cops__on_def(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_def, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_def(node) unless callbacks_for(:after_def).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_def(node) unless callbacks_for(:after_def).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_def, node) unless @restricted_map[:after_def].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2298,7 +2244,7 @@ class Commissioner
             trigger_responding_cops__on_defined?(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_defined?, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_defined?(node) unless callbacks_for(:after_defined?).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_defined?(node) unless callbacks_for(:after_defined?).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_defined?, node) unless @restricted_map[:after_defined?].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2306,7 +2252,7 @@ class Commissioner
             trigger_responding_cops__on_defs(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_defs, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_defs(node) unless callbacks_for(:after_defs).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_defs(node) unless callbacks_for(:after_defs).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_defs, node) unless @restricted_map[:after_defs].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2314,7 +2260,7 @@ class Commissioner
             trigger_responding_cops__on_dstr(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_dstr, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_dstr(node) unless callbacks_for(:after_dstr).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_dstr(node) unless callbacks_for(:after_dstr).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_dstr, node) unless @restricted_map[:after_dstr].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2322,7 +2268,7 @@ class Commissioner
             trigger_responding_cops__on_dsym(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_dsym, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_dsym(node) unless callbacks_for(:after_dsym).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_dsym(node) unless callbacks_for(:after_dsym).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_dsym, node) unless @restricted_map[:after_dsym].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2330,7 +2276,7 @@ class Commissioner
             trigger_responding_cops__on_eflipflop(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_eflipflop, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_eflipflop(node) unless callbacks_for(:after_eflipflop).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_eflipflop(node) unless callbacks_for(:after_eflipflop).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_eflipflop, node) unless @restricted_map[:after_eflipflop].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2338,7 +2284,7 @@ class Commissioner
             trigger_responding_cops__on_empty_else(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_empty_else, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_empty_else, node) unless callbacks_for(:after_empty_else).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_empty_else, node) unless callbacks_for(:after_empty_else).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_empty_else, node) unless @restricted_map[:after_empty_else].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2346,7 +2292,7 @@ class Commissioner
             trigger_responding_cops__on_ensure(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_ensure, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_ensure(node) unless callbacks_for(:after_ensure).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_ensure(node) unless callbacks_for(:after_ensure).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_ensure, node) unless @restricted_map[:after_ensure].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2354,7 +2300,7 @@ class Commissioner
             trigger_responding_cops__on_erange(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_erange, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_erange(node) unless callbacks_for(:after_erange).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_erange(node) unless callbacks_for(:after_erange).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_erange, node) unless @restricted_map[:after_erange].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2362,7 +2308,7 @@ class Commissioner
             trigger_responding_cops__on_false(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_false, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_false, node) unless callbacks_for(:after_false).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_false, node) unless callbacks_for(:after_false).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_false, node) unless @restricted_map[:after_false].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2370,7 +2316,7 @@ class Commissioner
             trigger_responding_cops__on_find_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_find_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_find_pattern(node) unless callbacks_for(:after_find_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_find_pattern(node) unless callbacks_for(:after_find_pattern).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_find_pattern, node) unless @restricted_map[:after_find_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2378,7 +2324,7 @@ class Commissioner
             trigger_responding_cops__on_float(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_float, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_float, node) unless callbacks_for(:after_float).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_float, node) unless callbacks_for(:after_float).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_float, node) unless @restricted_map[:after_float].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2386,7 +2332,7 @@ class Commissioner
             trigger_responding_cops__on_for(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_for, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_for(node) unless callbacks_for(:after_for).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_for(node) unless callbacks_for(:after_for).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_for, node) unless @restricted_map[:after_for].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2394,7 +2340,7 @@ class Commissioner
             trigger_responding_cops__on_forward_arg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_forward_arg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_forward_arg, node) unless callbacks_for(:after_forward_arg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_forward_arg, node) unless callbacks_for(:after_forward_arg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_forward_arg, node) unless @restricted_map[:after_forward_arg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2402,7 +2348,7 @@ class Commissioner
             trigger_responding_cops__on_forward_args(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_forward_args, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_forward_args, node) unless callbacks_for(:after_forward_args).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_forward_args, node) unless callbacks_for(:after_forward_args).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_forward_args, node) unless @restricted_map[:after_forward_args].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2410,7 +2356,7 @@ class Commissioner
             trigger_responding_cops__on_forwarded_args(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_forwarded_args, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_forwarded_args, node) unless callbacks_for(:after_forwarded_args).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_forwarded_args, node) unless callbacks_for(:after_forwarded_args).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_forwarded_args, node) unless @restricted_map[:after_forwarded_args].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2418,7 +2364,7 @@ class Commissioner
             trigger_responding_cops__on_forwarded_kwrestarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_forwarded_kwrestarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_forwarded_kwrestarg, node) unless callbacks_for(:after_forwarded_kwrestarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_forwarded_kwrestarg, node) unless callbacks_for(:after_forwarded_kwrestarg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_forwarded_kwrestarg, node) unless @restricted_map[:after_forwarded_kwrestarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2426,7 +2372,7 @@ class Commissioner
             trigger_responding_cops__on_forwarded_restarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_forwarded_restarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_forwarded_restarg, node) unless callbacks_for(:after_forwarded_restarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_forwarded_restarg, node) unless callbacks_for(:after_forwarded_restarg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_forwarded_restarg, node) unless @restricted_map[:after_forwarded_restarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2434,7 +2380,7 @@ class Commissioner
             trigger_responding_cops__on_gvar(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_gvar, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_gvar, node) unless callbacks_for(:after_gvar).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_gvar, node) unless callbacks_for(:after_gvar).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_gvar, node) unless @restricted_map[:after_gvar].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2442,7 +2388,7 @@ class Commissioner
             trigger_responding_cops__on_gvasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_gvasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_gvasgn(node) unless callbacks_for(:after_gvasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_gvasgn(node) unless callbacks_for(:after_gvasgn).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_gvasgn, node) unless @restricted_map[:after_gvasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2450,7 +2396,7 @@ class Commissioner
             trigger_responding_cops__on_hash(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_hash, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_hash(node) unless callbacks_for(:after_hash).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_hash(node) unless callbacks_for(:after_hash).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_hash, node) unless @restricted_map[:after_hash].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2458,7 +2404,7 @@ class Commissioner
             trigger_responding_cops__on_hash_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_hash_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_hash_pattern(node) unless callbacks_for(:after_hash_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_hash_pattern(node) unless callbacks_for(:after_hash_pattern).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_hash_pattern, node) unless @restricted_map[:after_hash_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2466,7 +2412,7 @@ class Commissioner
             trigger_responding_cops__on_if(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_if, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_if(node) unless callbacks_for(:after_if).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_if(node) unless callbacks_for(:after_if).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_if, node) unless @restricted_map[:after_if].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2474,7 +2420,7 @@ class Commissioner
             trigger_responding_cops__on_if_guard(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_if_guard, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_if_guard(node) unless callbacks_for(:after_if_guard).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_if_guard(node) unless callbacks_for(:after_if_guard).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_if_guard, node) unless @restricted_map[:after_if_guard].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2482,7 +2428,7 @@ class Commissioner
             trigger_responding_cops__on_iflipflop(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_iflipflop, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_iflipflop(node) unless callbacks_for(:after_iflipflop).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_iflipflop(node) unless callbacks_for(:after_iflipflop).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_iflipflop, node) unless @restricted_map[:after_iflipflop].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2490,7 +2436,7 @@ class Commissioner
             trigger_responding_cops__on_in_match(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_in_match, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_in_match(node) unless callbacks_for(:after_in_match).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_in_match(node) unless callbacks_for(:after_in_match).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_in_match, node) unless @restricted_map[:after_in_match].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2498,7 +2444,7 @@ class Commissioner
             trigger_responding_cops__on_in_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_in_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_in_pattern(node) unless callbacks_for(:after_in_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_in_pattern(node) unless callbacks_for(:after_in_pattern).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_in_pattern, node) unless @restricted_map[:after_in_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2506,7 +2452,7 @@ class Commissioner
             trigger_responding_cops__on_index(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_index, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_index(node) unless callbacks_for(:after_index).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_index(node) unless callbacks_for(:after_index).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_index, node) unless @restricted_map[:after_index].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2514,7 +2460,7 @@ class Commissioner
             trigger_responding_cops__on_indexasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_indexasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_indexasgn(node) unless callbacks_for(:after_indexasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_indexasgn(node) unless callbacks_for(:after_indexasgn).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_indexasgn, node) unless @restricted_map[:after_indexasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2522,7 +2468,7 @@ class Commissioner
             trigger_responding_cops__on_int(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_int, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_int, node) unless callbacks_for(:after_int).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_int, node) unless callbacks_for(:after_int).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_int, node) unless @restricted_map[:after_int].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2530,7 +2476,7 @@ class Commissioner
             trigger_responding_cops__on_irange(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_irange, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_irange(node) unless callbacks_for(:after_irange).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_irange(node) unless callbacks_for(:after_irange).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_irange, node) unless @restricted_map[:after_irange].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2538,7 +2484,7 @@ class Commissioner
             trigger_responding_cops__on_itblock(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_itblock, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_itblock(node) unless callbacks_for(:after_itblock).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_itblock(node) unless callbacks_for(:after_itblock).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_itblock, node) unless @restricted_map[:after_itblock].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2546,7 +2492,7 @@ class Commissioner
             trigger_responding_cops__on_ivar(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_ivar, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_ivar, node) unless callbacks_for(:after_ivar).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_ivar, node) unless callbacks_for(:after_ivar).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_ivar, node) unless @restricted_map[:after_ivar].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2554,7 +2500,7 @@ class Commissioner
             trigger_responding_cops__on_ivasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_ivasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_ivasgn(node) unless callbacks_for(:after_ivasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_ivasgn(node) unless callbacks_for(:after_ivasgn).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_ivasgn, node) unless @restricted_map[:after_ivasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2562,7 +2508,7 @@ class Commissioner
             trigger_responding_cops__on_kwarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_kwarg, node) unless callbacks_for(:after_kwarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_kwarg, node) unless callbacks_for(:after_kwarg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_kwarg, node) unless @restricted_map[:after_kwarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2570,7 +2516,7 @@ class Commissioner
             trigger_responding_cops__on_kwargs(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwargs, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_kwargs(node) unless callbacks_for(:after_kwargs).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_kwargs(node) unless callbacks_for(:after_kwargs).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_kwargs, node) unless @restricted_map[:after_kwargs].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2578,7 +2524,7 @@ class Commissioner
             trigger_responding_cops__on_kwbegin(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwbegin, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_kwbegin(node) unless callbacks_for(:after_kwbegin).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_kwbegin(node) unless callbacks_for(:after_kwbegin).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_kwbegin, node) unless @restricted_map[:after_kwbegin].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2586,7 +2532,7 @@ class Commissioner
             trigger_responding_cops__on_kwnilarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwnilarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_kwnilarg, node) unless callbacks_for(:after_kwnilarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_kwnilarg, node) unless callbacks_for(:after_kwnilarg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_kwnilarg, node) unless @restricted_map[:after_kwnilarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2594,7 +2540,7 @@ class Commissioner
             trigger_responding_cops__on_kwoptarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwoptarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_kwoptarg(node) unless callbacks_for(:after_kwoptarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_kwoptarg(node) unless callbacks_for(:after_kwoptarg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_kwoptarg, node) unless @restricted_map[:after_kwoptarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2602,7 +2548,7 @@ class Commissioner
             trigger_responding_cops__on_kwrestarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwrestarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_kwrestarg, node) unless callbacks_for(:after_kwrestarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_kwrestarg, node) unless callbacks_for(:after_kwrestarg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_kwrestarg, node) unless @restricted_map[:after_kwrestarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2610,7 +2556,7 @@ class Commissioner
             trigger_responding_cops__on_kwsplat(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_kwsplat, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_kwsplat(node) unless callbacks_for(:after_kwsplat).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_kwsplat(node) unless callbacks_for(:after_kwsplat).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_kwsplat, node) unless @restricted_map[:after_kwsplat].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2618,7 +2564,7 @@ class Commissioner
             trigger_responding_cops__on_lambda(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_lambda, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_lambda, node) unless callbacks_for(:after_lambda).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_lambda, node) unless callbacks_for(:after_lambda).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_lambda, node) unless @restricted_map[:after_lambda].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2626,7 +2572,7 @@ class Commissioner
             trigger_responding_cops__on_lvar(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_lvar, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_lvar, node) unless callbacks_for(:after_lvar).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_lvar, node) unless callbacks_for(:after_lvar).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_lvar, node) unless @restricted_map[:after_lvar].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2634,7 +2580,7 @@ class Commissioner
             trigger_responding_cops__on_lvasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_lvasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_lvasgn(node) unless callbacks_for(:after_lvasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_lvasgn(node) unless callbacks_for(:after_lvasgn).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_lvasgn, node) unless @restricted_map[:after_lvasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2642,7 +2588,7 @@ class Commissioner
             trigger_responding_cops__on_masgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_masgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_masgn(node) unless callbacks_for(:after_masgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_masgn(node) unless callbacks_for(:after_masgn).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_masgn, node) unless @restricted_map[:after_masgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2650,7 +2596,7 @@ class Commissioner
             trigger_responding_cops__on_match_alt(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_alt, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_alt(node) unless callbacks_for(:after_match_alt).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_alt(node) unless callbacks_for(:after_match_alt).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_match_alt, node) unless @restricted_map[:after_match_alt].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2658,7 +2604,7 @@ class Commissioner
             trigger_responding_cops__on_match_as(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_as, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_as(node) unless callbacks_for(:after_match_as).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_as(node) unless callbacks_for(:after_match_as).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_match_as, node) unless @restricted_map[:after_match_as].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2666,7 +2612,7 @@ class Commissioner
             trigger_responding_cops__on_match_current_line(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_current_line, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_current_line(node) unless callbacks_for(:after_match_current_line).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_current_line(node) unless callbacks_for(:after_match_current_line).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_match_current_line, node) unless @restricted_map[:after_match_current_line].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2674,7 +2620,7 @@ class Commissioner
             trigger_responding_cops__on_match_nil_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_nil_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_match_nil_pattern, node) unless callbacks_for(:after_match_nil_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_match_nil_pattern, node) unless callbacks_for(:after_match_nil_pattern).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_match_nil_pattern, node) unless @restricted_map[:after_match_nil_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2682,7 +2628,7 @@ class Commissioner
             trigger_responding_cops__on_match_pattern(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_pattern, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_pattern(node) unless callbacks_for(:after_match_pattern).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_pattern(node) unless callbacks_for(:after_match_pattern).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_match_pattern, node) unless @restricted_map[:after_match_pattern].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2690,7 +2636,7 @@ class Commissioner
             trigger_responding_cops__on_match_pattern_p(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_pattern_p, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_pattern_p(node) unless callbacks_for(:after_match_pattern_p).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_pattern_p(node) unless callbacks_for(:after_match_pattern_p).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_match_pattern_p, node) unless @restricted_map[:after_match_pattern_p].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2698,7 +2644,7 @@ class Commissioner
             trigger_responding_cops__on_match_rest(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_rest, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_rest(node) unless callbacks_for(:after_match_rest).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_rest(node) unless callbacks_for(:after_match_rest).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_match_rest, node) unless @restricted_map[:after_match_rest].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2706,7 +2652,7 @@ class Commissioner
             trigger_responding_cops__on_match_var(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_var, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_match_var, node) unless callbacks_for(:after_match_var).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_match_var, node) unless callbacks_for(:after_match_var).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_match_var, node) unless @restricted_map[:after_match_var].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2714,7 +2660,7 @@ class Commissioner
             trigger_responding_cops__on_match_with_lvasgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_with_lvasgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_with_lvasgn(node) unless callbacks_for(:after_match_with_lvasgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_with_lvasgn(node) unless callbacks_for(:after_match_with_lvasgn).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_match_with_lvasgn, node) unless @restricted_map[:after_match_with_lvasgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2722,7 +2668,7 @@ class Commissioner
             trigger_responding_cops__on_match_with_trailing_comma(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_match_with_trailing_comma, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_match_with_trailing_comma(node) unless callbacks_for(:after_match_with_trailing_comma).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_match_with_trailing_comma(node) unless callbacks_for(:after_match_with_trailing_comma).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_match_with_trailing_comma, node) unless @restricted_map[:after_match_with_trailing_comma].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2730,7 +2676,7 @@ class Commissioner
             trigger_responding_cops__on_mlhs(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_mlhs, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_mlhs(node) unless callbacks_for(:after_mlhs).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_mlhs(node) unless callbacks_for(:after_mlhs).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_mlhs, node) unless @restricted_map[:after_mlhs].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2738,7 +2684,7 @@ class Commissioner
             trigger_responding_cops__on_module(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_module, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_module(node) unless callbacks_for(:after_module).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_module(node) unless callbacks_for(:after_module).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_module, node) unless @restricted_map[:after_module].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2746,7 +2692,7 @@ class Commissioner
             trigger_responding_cops__on_next(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_next, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_next(node) unless callbacks_for(:after_next).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_next(node) unless callbacks_for(:after_next).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_next, node) unless @restricted_map[:after_next].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2754,7 +2700,7 @@ class Commissioner
             trigger_responding_cops__on_nil(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_nil, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_nil, node) unless callbacks_for(:after_nil).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_nil, node) unless callbacks_for(:after_nil).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_nil, node) unless @restricted_map[:after_nil].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2762,7 +2708,7 @@ class Commissioner
             trigger_responding_cops__on_not(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_not, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_not(node) unless callbacks_for(:after_not).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_not(node) unless callbacks_for(:after_not).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_not, node) unless @restricted_map[:after_not].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2770,7 +2716,7 @@ class Commissioner
             trigger_responding_cops__on_nth_ref(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_nth_ref, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_nth_ref, node) unless callbacks_for(:after_nth_ref).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_nth_ref, node) unless callbacks_for(:after_nth_ref).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_nth_ref, node) unless @restricted_map[:after_nth_ref].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2778,7 +2724,7 @@ class Commissioner
             trigger_responding_cops__on_numblock(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_numblock, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_numblock(node) unless callbacks_for(:after_numblock).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_numblock(node) unless callbacks_for(:after_numblock).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_numblock, node) unless @restricted_map[:after_numblock].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2786,7 +2732,7 @@ class Commissioner
             trigger_responding_cops__on_op_asgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_op_asgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_op_asgn(node) unless callbacks_for(:after_op_asgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_op_asgn(node) unless callbacks_for(:after_op_asgn).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_op_asgn, node) unless @restricted_map[:after_op_asgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2794,7 +2740,7 @@ class Commissioner
             trigger_responding_cops__on_optarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_optarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_optarg(node) unless callbacks_for(:after_optarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_optarg(node) unless callbacks_for(:after_optarg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_optarg, node) unless @restricted_map[:after_optarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2802,7 +2748,7 @@ class Commissioner
             trigger_responding_cops__on_or(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_or, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_or(node) unless callbacks_for(:after_or).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_or(node) unless callbacks_for(:after_or).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_or, node) unless @restricted_map[:after_or].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2810,7 +2756,7 @@ class Commissioner
             trigger_responding_cops__on_or_asgn(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_or_asgn, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_or_asgn(node) unless callbacks_for(:after_or_asgn).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_or_asgn(node) unless callbacks_for(:after_or_asgn).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_or_asgn, node) unless @restricted_map[:after_or_asgn].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2818,7 +2764,7 @@ class Commissioner
             trigger_responding_cops__on_pair(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_pair, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_pair(node) unless callbacks_for(:after_pair).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_pair(node) unless callbacks_for(:after_pair).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_pair, node) unless @restricted_map[:after_pair].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2826,7 +2772,7 @@ class Commissioner
             trigger_responding_cops__on_pin(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_pin, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_pin(node) unless callbacks_for(:after_pin).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_pin(node) unless callbacks_for(:after_pin).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_pin, node) unless @restricted_map[:after_pin].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2834,7 +2780,7 @@ class Commissioner
             trigger_responding_cops__on_postexe(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_postexe, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_postexe(node) unless callbacks_for(:after_postexe).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_postexe(node) unless callbacks_for(:after_postexe).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_postexe, node) unless @restricted_map[:after_postexe].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2842,7 +2788,7 @@ class Commissioner
             trigger_responding_cops__on_preexe(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_preexe, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_preexe(node) unless callbacks_for(:after_preexe).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_preexe(node) unless callbacks_for(:after_preexe).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_preexe, node) unless @restricted_map[:after_preexe].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2850,7 +2796,7 @@ class Commissioner
             trigger_responding_cops__on_procarg0(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_procarg0, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_procarg0(node) unless callbacks_for(:after_procarg0).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_procarg0(node) unless callbacks_for(:after_procarg0).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_procarg0, node) unless @restricted_map[:after_procarg0].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2858,7 +2804,7 @@ class Commissioner
             trigger_responding_cops__on_rational(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_rational, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_rational, node) unless callbacks_for(:after_rational).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_rational, node) unless callbacks_for(:after_rational).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_rational, node) unless @restricted_map[:after_rational].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2866,7 +2812,7 @@ class Commissioner
             trigger_responding_cops__on_redo(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_redo, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_redo, node) unless callbacks_for(:after_redo).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_redo, node) unless callbacks_for(:after_redo).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_redo, node) unless @restricted_map[:after_redo].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2874,7 +2820,7 @@ class Commissioner
             trigger_responding_cops__on_regexp(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_regexp, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_regexp(node) unless callbacks_for(:after_regexp).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_regexp(node) unless callbacks_for(:after_regexp).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_regexp, node) unless @restricted_map[:after_regexp].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2882,7 +2828,7 @@ class Commissioner
             trigger_responding_cops__on_regopt(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_regopt, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_regopt(node) unless callbacks_for(:after_regopt).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_regopt(node) unless callbacks_for(:after_regopt).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_regopt, node) unless @restricted_map[:after_regopt].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2890,7 +2836,7 @@ class Commissioner
             trigger_responding_cops__on_resbody(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_resbody, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_resbody(node) unless callbacks_for(:after_resbody).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_resbody(node) unless callbacks_for(:after_resbody).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_resbody, node) unless @restricted_map[:after_resbody].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2898,7 +2844,7 @@ class Commissioner
             trigger_responding_cops__on_rescue(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_rescue, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_rescue(node) unless callbacks_for(:after_rescue).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_rescue(node) unless callbacks_for(:after_rescue).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_rescue, node) unless @restricted_map[:after_rescue].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2906,7 +2852,7 @@ class Commissioner
             trigger_responding_cops__on_restarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_restarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_restarg, node) unless callbacks_for(:after_restarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_restarg, node) unless callbacks_for(:after_restarg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_restarg, node) unless @restricted_map[:after_restarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2914,7 +2860,7 @@ class Commissioner
             trigger_responding_cops__on_retry(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_retry, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_retry, node) unless callbacks_for(:after_retry).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_retry, node) unless callbacks_for(:after_retry).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_retry, node) unless @restricted_map[:after_retry].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2922,7 +2868,7 @@ class Commissioner
             trigger_responding_cops__on_return(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_return, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_return(node) unless callbacks_for(:after_return).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_return(node) unless callbacks_for(:after_return).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_return, node) unless @restricted_map[:after_return].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2930,7 +2876,7 @@ class Commissioner
             trigger_responding_cops__on_sclass(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_sclass, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_sclass(node) unless callbacks_for(:after_sclass).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_sclass(node) unless callbacks_for(:after_sclass).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_sclass, node) unless @restricted_map[:after_sclass].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2938,7 +2884,7 @@ class Commissioner
             trigger_responding_cops__on_self(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_self, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_self, node) unless callbacks_for(:after_self).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_self, node) unless callbacks_for(:after_self).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_self, node) unless @restricted_map[:after_self].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2946,7 +2892,7 @@ class Commissioner
           trigger_responding_cops__on_send(node)                                                        #   trigger_responding_cops(:on_send, node)
       trigger_restricted_cops__on_send(node)                                                        #   trigger_restricted_cops(:on_send, node)
       super(node)                                                                                            #   super(node)
-      trigger_responding_cops__after_send(node) unless callbacks_for(:after_send).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+      trigger_responding_cops__after_send(node) unless callbacks_for(:after_send).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   trigger_restricted_cops__after_send(node) unless @restricted_map[:after_send].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
         end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2954,7 +2900,7 @@ class Commissioner
             trigger_responding_cops__on_shadowarg(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_shadowarg, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_shadowarg, node) unless callbacks_for(:after_shadowarg).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_shadowarg, node) unless callbacks_for(:after_shadowarg).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_shadowarg, node) unless @restricted_map[:after_shadowarg].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2962,7 +2908,7 @@ class Commissioner
             trigger_responding_cops__on_splat(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_splat, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_splat(node) unless callbacks_for(:after_splat).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_splat(node) unless callbacks_for(:after_splat).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_splat, node) unless @restricted_map[:after_splat].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2970,7 +2916,7 @@ class Commissioner
             trigger_responding_cops__on_str(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_str, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_str, node) unless callbacks_for(:after_str).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_str, node) unless callbacks_for(:after_str).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_str, node) unless @restricted_map[:after_str].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2978,7 +2924,7 @@ class Commissioner
             trigger_responding_cops__on_super(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_super, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_super(node) unless callbacks_for(:after_super).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_super(node) unless callbacks_for(:after_super).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_super, node) unless @restricted_map[:after_super].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2986,7 +2932,7 @@ class Commissioner
             trigger_responding_cops__on_sym(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_sym, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_sym, node) unless callbacks_for(:after_sym).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_sym, node) unless callbacks_for(:after_sym).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_sym, node) unless @restricted_map[:after_sym].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -2994,7 +2940,7 @@ class Commissioner
             trigger_responding_cops__on_true(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_true, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_true, node) unless callbacks_for(:after_true).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_true, node) unless callbacks_for(:after_true).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_true, node) unless @restricted_map[:after_true].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -3002,7 +2948,7 @@ class Commissioner
             trigger_responding_cops__on_undef(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_undef, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_undef(node) unless callbacks_for(:after_undef).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_undef(node) unless callbacks_for(:after_undef).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_undef, node) unless @restricted_map[:after_undef].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -3010,7 +2956,7 @@ class Commissioner
             trigger_responding_cops__on_unless_guard(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_unless_guard, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_unless_guard(node) unless callbacks_for(:after_unless_guard).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_unless_guard(node) unless callbacks_for(:after_unless_guard).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_unless_guard, node) unless @restricted_map[:after_unless_guard].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -3018,7 +2964,7 @@ class Commissioner
             trigger_responding_cops__on_until(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_until, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_until(node) unless callbacks_for(:after_until).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_until(node) unless callbacks_for(:after_until).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_until, node) unless @restricted_map[:after_until].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -3026,7 +2972,7 @@ class Commissioner
             trigger_responding_cops__on_until_post(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_until_post, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_until_post(node) unless callbacks_for(:after_until_post).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_until_post(node) unless callbacks_for(:after_until_post).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_until_post, node) unless @restricted_map[:after_until_post].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -3034,7 +2980,7 @@ class Commissioner
             trigger_responding_cops__on_when(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_when, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_when(node) unless callbacks_for(:after_when).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_when(node) unless callbacks_for(:after_when).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_when, node) unless @restricted_map[:after_when].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -3042,7 +2988,7 @@ class Commissioner
             trigger_responding_cops__on_while(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_while, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_while(node) unless callbacks_for(:after_while).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_while(node) unless callbacks_for(:after_while).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_while, node) unless @restricted_map[:after_while].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -3050,7 +2996,7 @@ class Commissioner
             trigger_responding_cops__on_while_post(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_while_post, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_while_post(node) unless callbacks_for(:after_while_post).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_while_post(node) unless callbacks_for(:after_while_post).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_while_post, node) unless @restricted_map[:after_while_post].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -3058,7 +3004,7 @@ class Commissioner
             trigger_responding_cops__on_xstr(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_xstr, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_xstr(node) unless callbacks_for(:after_xstr).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_xstr(node) unless callbacks_for(:after_xstr).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_xstr, node) unless @restricted_map[:after_xstr].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -3066,7 +3012,7 @@ class Commissioner
             trigger_responding_cops__on_yield(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_yield, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops__after_yield(node) unless callbacks_for(:after_yield).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_yield(node) unless callbacks_for(:after_yield).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   #  trigger_restricted_cops(:after_yield, node) unless @restricted_map[:after_yield].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -3074,7 +3020,7 @@ class Commissioner
             trigger_responding_cops__on_zsuper(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_zsuper, node)                                                        #   trigger_restricted_cops(:on_send, node)
   #      super(node)                                                                                            #   super(node)
-  #      trigger_responding_cops(:after_zsuper, node) unless callbacks_for(:after_zsuper).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+  #      trigger_responding_cops(:after_zsuper, node) unless callbacks_for(:after_zsuper).empty?                  #   trigger_responding_cops(:after_send, node) unless callbacks_for(:after_send).empty?
   ##  trigger_restricted_cops(:after_zsuper, node) unless @restricted_map[:after_zsuper].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
 end
@@ -3218,6 +3164,2505 @@ end
 end
 module RuboCop
 module Cop
+module Lint
+class BigDecimalNew
+  # rubocop-1.93.0/lib/rubocop/cop/lint/big_decimal_new.rb:24
+  def big_decimal_new(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (captures[0] = sequence2.children[-2]; (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?))) &&
+  :BigDecimal === sequence2.children[-1]) &&
+  :new === node.children[1] &&
+  true
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class BooleanSymbol
+  # rubocop-1.93.0/lib/rubocop/cop/lint/boolean_symbol.rb:33
+  def boolean_symbol?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.sym_type? &&
+  ::RuboCop::AST::NodePattern::Sets::SET_TRUE_FALSE === node.children[-1]
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class ConstantDefinitionInBlock
+  # rubocop-1.93.0/lib/rubocop/cop/lint/constant_definition_in_block.rb:70
+  def constant_assigned_in_block?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  ((ascend2 = node) && (ascend2 = ascend2.parent) && ascend2.is_a?(::RuboCop::AST::Node) && ascend2.any_block_type? || (ascend2 = node) && (ascend2 = ascend2.parent) && ascend2.is_a?(::RuboCop::AST::Node) && ascend2.begin_type? && (ascend2 = node) && (ascend2 = ascend2.parent) && (ascend3 = ascend2.is_a?(::RuboCop::AST::Node) && ascend2) && (ascend3 = ascend3.parent) && ascend3.is_a?(::RuboCop::AST::Node) && ascend3.any_block_type?) &&
+  node.children[0].nil?() &&
+  true
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/constant_definition_in_block.rb:75
+  def module_defined_in_block?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 1 &&
+  ((ascend2 = node) && (ascend2 = ascend2.parent) && ascend2.is_a?(::RuboCop::AST::Node) && ascend2.any_block_type? || (ascend2 = node) && (ascend2 = ascend2.parent) && ascend2.is_a?(::RuboCop::AST::Node) && ascend2.begin_type? && (ascend2 = node) && (ascend2 = ascend2.parent) && (ascend3 = ascend2.is_a?(::RuboCop::AST::Node) && ascend2) && (ascend3 = ascend3.parent) && ascend3.is_a?(::RuboCop::AST::Node) && ascend3.any_block_type?) &&
+  true
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class ConstantOverwrittenInRescue
+  # rubocop-1.93.0/lib/rubocop/cop/lint/constant_overwritten_in_rescue.rb:33
+  def overwritten_constant(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.resbody_type? &&
+  node.children[-3].nil?() &&
+  (captures[0] = node.children[-2]; (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.casgn_type? &&
+  true &&
+  true)) &&
+  node.children[-1].nil?()
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class ConstantReassignment
+  # rubocop-1.93.0/lib/rubocop/cop/lint/constant_reassignment.rb:90
+  def remove_constant(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  (union2 = node.children[-3]; (union2.nil?() || union2.is_a?(::RuboCop::AST::Node) && union2.self_type?)) &&
+  :remove_const === node.children[-2] &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  (sequence2.sym_type? || sequence2.str_type?) &&
+  (captures[0] = sequence2.children[-1]; true))
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class DataDefineOverride
+  # rubocop-1.93.0/lib/rubocop/cop/lint/data_define_override.rb:41
+  def data_define(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Data === sequence2.children[-1]) &&
+  :define === node.children[1] &&
+  true
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class DeprecatedClassMethods
+  # rubocop-1.93.0/lib/rubocop/cop/lint/deprecated_class_methods.rb:53
+  def deprecated_class_method?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  :ENV === sequence2.children[-1]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_CLONE_DUP_FREEZE === node.children[-1] || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_FILE_DIR === sequence2.children[-1]) &&
+  :exists? === node.children[-2] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  :Socket === sequence2.children[-1]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_GETHOSTBYADDR_GETHOSTBYNAME === node.children[1] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 5 &&
+  node.send_type? &&
+  node.children[-4].nil?() &&
+  :attr === node.children[-3] &&
+  true &&
+  node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].boolean_type? || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.send_type? &&
+  node.children[-2].nil?() &&
+  :iterator? === node.children[-1])
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class DeprecatedOpenSSLConstant
+  # rubocop-1.93.0/lib/rubocop/cop/lint/deprecated_open_ssl_constant.rb:40
+  def algorithm_const(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.send_type? &&
+  (captures[0] = node.children[0]; (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (sequence4 = sequence2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  (sequence6 = sequence4.children[-2]; sequence6.is_a?(::RuboCop::AST::Node) && sequence6.children.size  + 1 == 3 &&
+  sequence6.const_type? &&
+  (union8 = sequence6.children[-2]; (union8.nil?() || union8.is_a?(::RuboCop::AST::Node) && union8.cbase_type?)) &&
+  :OpenSSL === sequence6.children[-1]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_CIPHER_DIGEST === sequence4.children[-1]) &&
+  true)) &&
+  true
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/deprecated_open_ssl_constant.rb:50
+  def digest_const?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.const_type? &&
+  true &&
+  :Digest === node.children[-1]
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class DuplicateMethods
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_methods.rb:302
+  def active_support_redefinition_marker(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  ::RuboCop::AST::NodePattern::Sets::SET_SILENCE_REDEFINITION_OF_METHOD_REDEFINE_METHOD === node.children[1] &&
+  (sequence2 = node.children[2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  (sequence2.sym_type? || sequence2.str_type?) &&
+  (captures[0] = sequence2.children[-1]; true)) &&
+  true
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_methods.rb:259
+  def alias_method?(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 5 &&
+  node.send_type? &&
+  node.children[-4].nil?() &&
+  :alias_method === node.children[-3] &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.sym_type? &&
+  (captures[0] = sequence2.children[-1]; (unify_name = sequence2.children[-1]; unify_name = unify_name; true))) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.sym_type? &&
+  (captures[1] = sequence2.children[-1]; (unify_original_name = sequence2.children[-1]; unify_original_name = unify_original_name; true)))
+  block_given? ? yield(*captures) : captures
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_methods.rb:317
+  def class_new_block?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.send_type? &&
+  (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  true &&
+  :Class === sequence4.children[-1]) &&
+  :new === sequence2.children[1] &&
+  true) &&
+  true
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_methods.rb:310
+  def class_or_module_new_block?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.send_type? &&
+  (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_CLASS_MODULE === sequence4.children[-1]) &&
+  :new === sequence2.children[1] &&
+  true) &&
+  true
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_methods.rb:272
+  def delegate_args(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 5 &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  true &&
+  (cur_child = node.children[cur_index = 2]; cur_child || true) && (accumulate2 = Array.new) &&
+  (node.children.size  - cur_index - 1).times do
+    break node.children.size  - cur_index <= 1 && cur_index - 2 >= 1 unless cur_child.is_a?(::RuboCop::AST::Node) && cur_child.children.size  + 1 == 2 &&
+  (cur_child.sym_type? || cur_child.str_type?) &&
+  (captures[0] = cur_child.children[-1]; true) && (cur_child = node.children[cur_index +=1]; cur_child || true) && accumulate2.push(captures[0...1])
+  end \
+   &&
+  (captures[0...1] = if accumulate2.empty?
+    (0...1).map{[]} # Transpose hack won't work for empty case
+  else
+    accumulate2.transpose
+  end) \
+   &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 2 &&
+  sequence2.hash_type? &&
+  (cur_child3 = sequence2.children[cur_index3 = 0]; cur_child3 || true) && (matched4 = {}; true) &&
+  (sequence2.children.size  - cur_index3 - 0).times do
+    break sequence2.children.size  - cur_index3 <= 0 && cur_index3 - 0 >= 1 unless case
+  when !matched4[0] && cur_child3.is_a?(::RuboCop::AST::Node) && cur_child3.children.size  + 1 == 3 &&
+  cur_child3.pair_type? &&
+  (sequence6 = cur_child3.children[-2]; sequence6.is_a?(::RuboCop::AST::Node) && sequence6.children.size  + 1 == 2 &&
+  sequence6.sym_type? &&
+  :to === sequence6.children[-1]) &&
+  (union6 = cur_child3.children[-1]; (union6.is_a?(::RuboCop::AST::Node) && union6.sym_type? || union6.is_a?(::RuboCop::AST::Node) && union6.str_type?)) then matched4[0] = true
+  else true
+  end \
+   && (cur_child3 = sequence2.children[cur_index3 +=1]; cur_child3 || true)
+  end \
+   &&
+  matched4.size == 1 \
+  )
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_methods.rb:280
+  def delegator?(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && (5..6).cover?(node.children.size  + 1) &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  ::RuboCop::AST::NodePattern::Sets::SET_DEF_DELEGATOR_DEF_INSTANCE_DELEGATOR === node.children[1] &&
+  (node.children.size  - 2 == 2 &&
+  (union2 = node.children[-2]; (union2.is_a?(::RuboCop::AST::Node) && union2.sym_type? || union2.is_a?(::RuboCop::AST::Node) && union2.str_type?)) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  (sequence2.sym_type? || sequence2.str_type?) &&
+  (captures[0] = sequence2.children[-1]; true)) || 
+  node.children.size  - 2 == 3 &&
+  (union2 = node.children[-3]; (union2.is_a?(::RuboCop::AST::Node) && union2.sym_type? || union2.is_a?(::RuboCop::AST::Node) && union2.str_type?)) &&
+  (union2 = node.children[-2]; (union2.is_a?(::RuboCop::AST::Node) && union2.sym_type? || union2.is_a?(::RuboCop::AST::Node) && union2.str_type?)) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  (sequence2.sym_type? || sequence2.str_type?) &&
+  (captures[0] = sequence2.children[-1]; true)))
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_methods.rb:290
+  def delegators?(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 5 &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  ::RuboCop::AST::NodePattern::Sets::SET_DEF_DELEGATORS_DEF_INSTANCE_DELEGATORS === node.children[1] &&
+  (union2 = node.children[2]; (union2.is_a?(::RuboCop::AST::Node) && union2.sym_type? || union2.is_a?(::RuboCop::AST::Node) && union2.str_type?)) &&
+  (cur_child = node.children[cur_index = 3]; cur_child || true) && (accumulate2 = Array.new) &&
+  (node.children.size  - cur_index - 0).times do
+    break node.children.size  - cur_index <= 0 && cur_index - 3 >= 1 unless cur_child.is_a?(::RuboCop::AST::Node) && cur_child.children.size  + 1 == 2 &&
+  (cur_child.sym_type? || cur_child.str_type?) &&
+  (captures[0] = cur_child.children[-1]; true) && (cur_child = node.children[cur_index +=1]; cur_child || true) && accumulate2.push(captures[0...1])
+  end \
+   &&
+  (captures[0...1] = if accumulate2.empty?
+    (0...1).map{[]} # Transpose hack won't work for empty case
+  else
+    accumulate2.transpose
+  end) \
+  
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_methods.rb:234
+  def method_alias?(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.alias_type? &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.sym_type? &&
+  (captures[0] = sequence2.children[-1]; (unify_name = sequence2.children[-1]; unify_name = unify_name; true))) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.sym_type? &&
+  (captures[1] = sequence2.children[-1]; (unify_original_name = sequence2.children[-1]; unify_original_name = unify_original_name; true)))
+  block_given? ? yield(*captures) : captures
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_methods.rb:264
+  def removed_method_names(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  ::RuboCop::AST::NodePattern::Sets::SET_REMOVE_METHOD_UNDEF_METHOD === node.children[1] &&
+  (cur_child = node.children[cur_index = 2]; cur_child || true) && (accumulate2 = Array.new) &&
+  (node.children.size  - cur_index - 0).times do
+    break node.children.size  - cur_index <= 0 && cur_index - 2 >= 1 unless cur_child.is_a?(::RuboCop::AST::Node) && cur_child.children.size  + 1 == 2 &&
+  (cur_child.sym_type? || cur_child.str_type?) &&
+  (captures[0] = cur_child.children[-1]; true) && (cur_child = node.children[cur_index +=1]; cur_child || true) && accumulate2.push(captures[0...1])
+  end \
+   &&
+  (captures[0...1] = if accumulate2.empty?
+    (0...1).map{[]} # Transpose hack won't work for empty case
+  else
+    accumulate2.transpose
+  end) \
+  
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_methods.rb:307
+  def sym_name(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.sym_type? &&
+  (captures[0] = node.children[-1]; (unify_name = node.children[-1]; unify_name = unify_name; true))
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class DuplicateRequire
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_require.rb:35
+  def require_call?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  (union2 = node.children[-3]; (union2.nil?() || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
+  union2.const_type? &&
+  (union4 = union2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Kernel === union2.children[-1])) &&
+  REQUIRE_METHODS === node.children[-2] &&
+  true
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class DuplicateSetElement
+  # rubocop-1.93.0/lib/rubocop/cop/lint/duplicate_set_element.rb:46
+  def set_init_elements(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_SET_SORTEDSET === sequence2.children[-1]) &&
+  :[] === node.children[1] &&
+  true && (captures[0] = node.children[2...node.children.size - 0]) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_SET_SORTEDSET === sequence2.children[-1]) &&
+  :new === node.children[-2] &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 1 &&
+  sequence2.array_type? &&
+  true && (captures[0] = sequence2.children[0...sequence2.children.size - 0])) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.call_type? &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 1 &&
+  sequence2.array_type? &&
+  true && (captures[0] = sequence2.children[0...sequence2.children.size - 0])) &&
+  :to_set === node.children[-1])
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class EachWithObjectArgument
+  # rubocop-1.93.0/lib/rubocop/cop/lint/each_with_object_argument.rb:25
+  def each_with_object?(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.call_type? &&
+  true &&
+  :each_with_object === node.children[-2] &&
+  (captures[0] = node.children[-1]; true)
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class ErbNewArguments
+  # rubocop-1.93.0/lib/rubocop/cop/lint/erb_new_arguments.rb:81
+  def erb_new_with_non_keyword_arguments(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :ERB === sequence2.children[-1]) &&
+  :new === node.children[1] &&
+  true && (captures[0] = node.children[2...node.children.size - 0])
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class FormatParameterMismatch
+  # rubocop-1.93.0/lib/rubocop/cop/lint/format_parameter_mismatch.rb:90
+  def called_on_string?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
+  node.send_type? &&
+  (union2 = node.children[0]; (union2.nil?() || union2.const_type?())) &&
+  true &&
+  (union2 = node.children[2]; (union2.is_a?(::RuboCop::AST::Node) && union2.str_type? || union2.is_a?(::RuboCop::AST::Node) && union2.dstr_type?)) &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.send_type? &&
+  (union2 = node.children[0]; (union2.is_a?(::RuboCop::AST::Node) && union2.str_type? || union2.is_a?(::RuboCop::AST::Node) && union2.dstr_type?)) &&
+  true)
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class HashCompareByIdentity
+  # rubocop-1.93.0/lib/rubocop/cop/lint/hash_compare_by_identity.rb:37
+  def id_as_hash_key?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
+  node.call_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_KEY_HAS_KEY_FETCH_ETC === node.children[1] &&
+  (sequence2 = node.children[2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.send_type? &&
+  true &&
+  :object_id === sequence2.children[-1]) &&
+  true
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class HashNewWithKeywordArgumentsAsDefault
+  # rubocop-1.93.0/lib/rubocop/cop/lint/hash_new_with_keyword_arguments_as_default.rb:42
+  def hash_new(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.children.size  + 1 == 1 &&
+  union4.cbase_type?)) &&
+  :Hash === sequence2.children[-1]) &&
+  :new === node.children[-2] &&
+  (captures[0] = node.children[-1]; (intersection2 = node.children[-1]; intersection2.is_a?(::RuboCop::AST::Node) && intersection2.hash_type? && !(intersection2.braces?())))
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class IdentityComparison
+  # rubocop-1.93.0/lib/rubocop/cop/lint/identity_comparison.rb:27
+  def object_id_comparison(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.send_type? &&
+  (unify_lhs_receiver = sequence2.children[-2]; unify_lhs_receiver = unify_lhs_receiver; true) &&
+  :object_id === sequence2.children[-1]) &&
+  (captures[0] = node.children[-2]; ::RuboCop::AST::NodePattern::Sets::SET__ === node.children[-2]) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.send_type? &&
+  (unify_rhs_receiver = sequence2.children[-2]; unify_rhs_receiver = unify_rhs_receiver; true) &&
+  :object_id === sequence2.children[-1])
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class IncompatibleIoSelectWithFiberScheduler
+  # rubocop-1.93.0/lib/rubocop/cop/lint/incompatible_io_select_with_fiber_scheduler.rb:41
+  def io_select(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :IO === sequence2.children[-1]) &&
+  :select === node.children[1] &&
+  true && (captures[0] = node.children[2...node.children.size - 0])
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class IneffectiveAccessModifier
+  # rubocop-1.93.0/lib/rubocop/cop/lint/ineffective_access_modifier.rb:48
+  def private_class_methods(param0)
+    captures = Array.new(1)
+    return enum_for(:private_class_methods,param0) unless block_given?
+  
+    param0.each_node do |node|
+      if node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  :private_class_method === node.children[1] &&
+  true && (captures[0] = node.children[2...node.children.size - 0])
+        yield(captures[0])
+      end
+    end
+    nil
+  end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class InheritException
+  # rubocop-1.93.0/lib/rubocop/cop/lint/inherit_exception.rb:60
+  def class_new_call?(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  :Class === sequence2.children[-1]) &&
+  :new === node.children[-2] &&
+  (captures[0] = node.children[-1]; (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  true))
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class LambdaWithoutLiteralBlock
+  # rubocop-1.93.0/lib/rubocop/cop/lint/lambda_without_literal_block.rb:35
+  def lambda_with_symbol_proc?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  node.children[-3].nil?() &&
+  :lambda === node.children[-2] &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.block_pass_type? &&
+  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
+  sequence4.sym_type? &&
+  true))
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class MissingSuper
+  # rubocop-1.93.0/lib/rubocop/cop/lint/missing_super.rb:108
+  def class_new_block(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.any_block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.send_type? &&
+  (sequence4 = sequence2.children[-3]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  (union6 = sequence4.children[-2]; (union6.nil?() || union6.is_a?(::RuboCop::AST::Node) && union6.cbase_type?)) &&
+  :Class === sequence4.children[-1]) &&
+  :new === sequence2.children[-2] &&
+  (captures[0] = sequence2.children[-1]; true)) &&
+  true
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class MultipleComparison
+  # rubocop-1.93.0/lib/rubocop/cop/lint/multiple_comparison.rb:29
+  def multiple_compare?(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.send_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET____ === sequence2.children[-2] &&
+  (captures[0] = sequence2.children[-1]; true)) &&
+  ::RuboCop::AST::NodePattern::Sets::SET____ === node.children[-2] &&
+  true
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class NestedMethodDefinition
+  # rubocop-1.93.0/lib/rubocop/cop/lint/nested_method_definition.rb:131
+  def eval_call?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.any_block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.send_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_INSTANCE_EVAL_CLASS_EVAL_MODULE_EVAL === sequence2.children[1] &&
+  true) &&
+  true
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/nested_method_definition.rb:136
+  def exec_call?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.any_block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.send_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_INSTANCE_EXEC_CLASS_EXEC_MODULE_EXEC === sequence2.children[1] &&
+  true) &&
+  true
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class NextWithoutAccumulator
+  # rubocop-1.93.0/lib/rubocop/cop/lint/next_without_accumulator.rb:39
+  def on_block_body_of_reduce(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.block_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.call_type? &&
+  (unify_recv = sequence2.children[-3]; unify_recv = unify_recv; true) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_REDUCE_INJECT === sequence2.children[-2] &&
+  !(sequence2.children[-1].is_a?(::RuboCop::AST::Node) && sequence2.children[-1].sym_type?)) &&
+  (unify_blockargs = node.children[-2]; unify_blockargs = unify_blockargs; true) &&
+  (captures[0] = node.children[-1]; (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 1 &&
+  sequence2.begin_type? &&
+  true)) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.numblock_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.call_type? &&
+  (unify_recv = sequence2.children[-3]; unify_recv = unify_recv; true) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_REDUCE_INJECT === sequence2.children[-2] &&
+  !(sequence2.children[-1].is_a?(::RuboCop::AST::Node) && sequence2.children[-1].sym_type?)) &&
+  (unify_argscount = node.children[-2]; unify_argscount = unify_argscount; true) &&
+  (captures[0] = node.children[-1]; (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 1 &&
+  sequence2.begin_type? &&
+  true)) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.itblock_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.call_type? &&
+  (unify_recv = sequence2.children[-3]; unify_recv = unify_recv; true) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_REDUCE_INJECT === sequence2.children[-2] &&
+  !(sequence2.children[-1].is_a?(::RuboCop::AST::Node) && sequence2.children[-1].sym_type?)) &&
+  (unify_argscount = node.children[-2]; unify_argscount = unify_argscount; true) &&
+  (captures[0] = node.children[-1]; (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 1 &&
+  sequence2.begin_type? &&
+  true)))
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class NonAtomicFileOperation
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_atomic_file_operation.rb:77
+  def explicit_not_force?(param0)
+  
+  
+    param0.each_node do |node|
+      if node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.pair_type? &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.sym_type? &&
+  :force === sequence2.children[-1]) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 1 &&
+  :false === sequence2.type)
+        return true
+      end
+    end
+    nil
+  end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_atomic_file_operation.rb:72
+  def force?(param0)
+  
+  
+    param0.each_node do |node|
+      if node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.pair_type? &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.sym_type? &&
+  :force === sequence2.children[-1]) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 1 &&
+  :true === sequence2.type)
+        return true
+      end
+    end
+    nil
+  end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_atomic_file_operation.rb:67
+  def receiver_and_method_name(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  (captures[0] = sequence2.children[-1]; true)) &&
+  (captures[1] = node.children[1]; true) &&
+  true
+  block_given? ? yield(*captures) : captures
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_atomic_file_operation.rb:62
+  def send_exist_node(param0)
+    captures = Array.new(1)
+    return enum_for(:send_exist_node,param0) unless block_given?
+  
+    param0.each_node do |node|
+      if (captures[0] = node; node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_FILETEST_FILE_DIR_SHELL === sequence2.children[-1]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_EXIST_EXISTS === node.children[1] &&
+  true)
+        yield(captures[0])
+      end
+    end
+    nil
+  end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class NonDeterministicRequireOrder
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_deterministic_require_order.rb:174
+  def loop_variable(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.args_type? &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.arg_type? &&
+  (captures[0] = sequence2.children[-1]; true))
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_deterministic_require_order.rb:157
+  def method_require?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.block_pass_type? &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.send_type? &&
+  sequence2.children[-3].nil?() &&
+  :method === sequence2.children[-2] &&
+  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
+  sequence4.sym_type? &&
+  ::RuboCop::AST::NodePattern::Sets::SET_REQUIRE_REQUIRE_RELATIVE === sequence4.children[-1]))
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_deterministic_require_order.rb:147
+  def unsorted_dir_block?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Dir === sequence2.children[-1]) &&
+  :glob === node.children[1] &&
+  true
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_deterministic_require_order.rb:152
+  def unsorted_dir_each?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.send_type? &&
+  (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  (union6 = sequence4.children[-2]; (union6.nil?() || union6.is_a?(::RuboCop::AST::Node) && union6.cbase_type?)) &&
+  :Dir === sequence4.children[-1]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET__GLOB === sequence2.children[1] &&
+  true) &&
+  :each === node.children[-1]
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_deterministic_require_order.rb:168
+  def unsorted_dir_each_pass?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.send_type? &&
+  (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  (union6 = sequence4.children[-2]; (union6.nil?() || union6.is_a?(::RuboCop::AST::Node) && union6.cbase_type?)) &&
+  :Dir === sequence4.children[-1]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET__GLOB === sequence2.children[1] &&
+  true) &&
+  :each === node.children[-2] &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.block_pass_type? &&
+  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 4 &&
+  sequence4.send_type? &&
+  sequence4.children[-3].nil?() &&
+  :method === sequence4.children[-2] &&
+  (sequence6 = sequence4.children[-1]; sequence6.is_a?(::RuboCop::AST::Node) && sequence6.children.size  + 1 == 2 &&
+  sequence6.sym_type? &&
+  ::RuboCop::AST::NodePattern::Sets::SET_REQUIRE_REQUIRE_RELATIVE === sequence6.children[-1])))
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_deterministic_require_order.rb:162
+  def unsorted_dir_glob_pass?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Dir === sequence2.children[-1]) &&
+  :glob === node.children[1] &&
+  true &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.block_pass_type? &&
+  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 4 &&
+  sequence4.send_type? &&
+  sequence4.children[-3].nil?() &&
+  :method === sequence4.children[-2] &&
+  (sequence6 = sequence4.children[-1]; sequence6.is_a?(::RuboCop::AST::Node) && sequence6.children.size  + 1 == 2 &&
+  sequence6.sym_type? &&
+  ::RuboCop::AST::NodePattern::Sets::SET_REQUIRE_REQUIRE_RELATIVE === sequence6.children[-1])))
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_deterministic_require_order.rb:179
+  def var_is_required?(param0,param1)
+  
+  
+    param0.each_node do |node|
+      if node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  node.children[-3].nil?() &&
+  ::RuboCop::AST::NodePattern::Sets::SET_REQUIRE_REQUIRE_RELATIVE === node.children[-2] &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.lvar_type? &&
+  param1 === sequence2.children[-1])
+        return true
+      end
+    end
+    nil
+  end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class NonLocalExitFromIterator
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_local_exit_from_iterator.rb:77
+  def chained_send?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.call_type? &&
+  !(node.children[0].nil?()) &&
+  true
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/non_local_exit_from_iterator.rb:80
+  def define_method?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_DEFINE_METHOD_DEFINE_SINGLETON_METHOD === node.children[-2] &&
+  true
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class NumericOperationWithConstantResult
+  # rubocop-1.93.0/lib/rubocop/cop/lint/numeric_operation_with_constant_result.rb:64
+  def abbreviated_assignment_with_constant_result?(param0 = self)
+    node = param0
+    captures = Array.new(3)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.op_asgn_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.lvasgn_type? &&
+  (captures[0] = sequence2.children[-1]; (unify_lhs = sequence2.children[-1]; unify_lhs = unify_lhs; true))) &&
+  (captures[1] = node.children[-2]; (unify_operation = node.children[-2]; unify_operation = unify_operation; true)) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  (sequence2.int_type? || sequence2.lvar_type?) &&
+  (captures[2] = sequence2.children[-1]; (unify_rhs = sequence2.children[-1]; unify_rhs = unify_rhs; true)))
+  block_given? ? yield(*captures) : captures
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/numeric_operation_with_constant_result.rb:60
+  def operation_with_constant_result?(param0 = self)
+    node = param0
+    captures = Array.new(3)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.call_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.call_type? &&
+  sequence2.children[-2].nil?() &&
+  (captures[0] = sequence2.children[-1]; (unify_lhs = sequence2.children[-1]; unify_lhs = unify_lhs; true))) &&
+  (captures[1] = node.children[-2]; (unify_operation = node.children[-2]; unify_operation = unify_operation; true)) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && (2..3).cover?(sequence2.children.size  + 1) &&
+  (sequence2.children.size  + 1 == 2 &&
+  sequence2.int_type? && (cur_child3 = sequence2.children[cur_index3 = 0]; cur_child3 || true) || 
+  sequence2.children.size  + 1 == 3 &&
+  sequence2.call_type? &&
+  sequence2.children[-2].nil?() && (cur_child3 = sequence2.children[cur_index3 = sequence2.children.size - 1]; cur_child3 || true)) &&
+  (captures[2] = sequence2.children[-1]; (unify_rhs = sequence2.children[-1]; unify_rhs = unify_rhs; true)))
+  block_given? ? yield(*captures) : captures
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class RaiseException
+  # rubocop-1.93.0/lib/rubocop/cop/lint/raise_exception.rb:60
+  def exception?(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  ::RuboCop::AST::NodePattern::Sets::SET_RAISE_FAIL === node.children[1] &&
+  (captures[0] = node.children[2]; (sequence2 = node.children[2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (captures[1] = sequence2.children[-2]; (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?()))) &&
+  :Exception === sequence2.children[-1])) &&
+  true
+  block_given? ? yield(*captures) : captures
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/raise_exception.rb:65
+  def exception_new_with_message?(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  node.children[-3].nil?() &&
+  ::RuboCop::AST::NodePattern::Sets::SET_RAISE_FAIL === node.children[-2] &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.send_type? &&
+  (captures[0] = sequence2.children[0]; (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  (captures[1] = sequence4.children[-2]; (union6 = sequence4.children[-2]; (union6.is_a?(::RuboCop::AST::Node) && union6.cbase_type? || union6.nil?()))) &&
+  :Exception === sequence4.children[-1])) &&
+  :new === sequence2.children[1] &&
+  true)
+  block_given? ? yield(*captures) : captures
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class RandOne
+  # rubocop-1.93.0/lib/rubocop/cop/lint/rand_one.rb:24
+  def rand_one?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  (union2 = node.children[-3]; (union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
+  union2.const_type? &&
+  (union4 = union2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Kernel === union2.children[-1] || union2.nil?())) &&
+  :rand === node.children[-2] &&
+  (union2 = node.children[-1]; (union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 2 &&
+  union2.int_type? &&
+  ::RuboCop::AST::NodePattern::Sets::SET_1_1 === union2.children[-1] || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 2 &&
+  union2.float_type? &&
+  ::RuboCop::AST::NodePattern::Sets::SET_10_10 === union2.children[-1]))
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class RedundantRequireStatement
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_require_statement.rb:47
+  def redundant_require_statement?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  node.children[-3].nil?() &&
+  :require === node.children[-2] &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.str_type? &&
+  redundant_feature?(sequence2.children[-1]))
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class RedundantSafeNavigation
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_safe_navigation.rb:183
+  def conversion_with_default?(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.or_type? &&
+  (captures[0] = node.children[-2]; (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.csend_type? &&
+  true &&
+  :to_h === sequence2.children[-1])) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 1 &&
+  sequence2.hash_type?) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.or_type? &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 2 &&
+  sequence2.any_block_type? &&
+  (captures[0] = sequence2.children[0]; (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.csend_type? &&
+  true &&
+  :to_h === sequence4.children[-1])) &&
+  true) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 1 &&
+  sequence2.hash_type?) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.or_type? &&
+  (captures[0] = node.children[-2]; (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.csend_type? &&
+  true &&
+  :to_a === sequence2.children[-1])) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 1 &&
+  sequence2.array_type?) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.or_type? &&
+  (captures[0] = node.children[-2]; (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.csend_type? &&
+  true &&
+  :to_i === sequence2.children[-1])) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.int_type? &&
+  0 === sequence2.children[-1]) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.or_type? &&
+  (captures[0] = node.children[-2]; (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.csend_type? &&
+  true &&
+  :to_f === sequence2.children[-1])) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.float_type? &&
+  0.0 === sequence2.children[-1]) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.or_type? &&
+  (captures[0] = node.children[-2]; (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.csend_type? &&
+  true &&
+  :to_s === sequence2.children[-1])) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.str_type? &&
+  sequence2.children[-1].empty?()))
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_safe_navigation.rb:178
+  def respond_to_nil_method?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.csend_type? &&
+  true &&
+  :respond_to? === node.children[-2] &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.sym_type? &&
+  NIL_METHODS === sequence2.children[-1])
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class RedundantSplatExpansion
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_splat_expansion.rb:83
+  def array_new?(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless ((captures[0] = node; node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Array === sequence2.children[-1]) &&
+  :new === node.children[1] &&
+  true) || (captures[0] = node; node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.send_type? &&
+  (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  (union6 = sequence4.children[-2]; (union6.nil?() || union6.is_a?(::RuboCop::AST::Node) && union6.cbase_type?)) &&
+  :Array === sequence4.children[-1]) &&
+  :new === sequence2.children[1] &&
+  true) &&
+  true))
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_splat_expansion.rb:91
+  def literal_expansion(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.splat_type? &&
+  (union2 = node.children[0]; ((captures[0] = union2; union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 >= 1 &&
+  (union2.str_type? || union2.dstr_type? || union2.int_type? || union2.float_type? || union2.array_type?) &&
+  true) || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 >= 2 &&
+  union2.block_type? &&
+  (captures[0] = union2.children[0]; array_new?(union2.children[0])) &&
+  true || (captures[0] = union2; array_new?(union2)))) &&
+  true
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class RedundantStringCoercion
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_string_coercion.rb:32
+  def to_s_without_args?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.call_type? &&
+  true &&
+  :to_s === node.children[-1]
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class RedundantTypeConversion
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_type_conversion.rb:167
+  def array_constructor?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  :Array === sequence2.children[-1]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_NEW_ === node.children[1] &&
+  true || type_constructor?(node, :Array))
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_type_conversion.rb:152
+  def bigdecimal_constructor?(param0 = self)
+    node = param0
+  
+    return unless type_constructor?(node, :BigDecimal)
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_type_conversion.rb:162
+  def complex_constructor?(param0 = self)
+    node = param0
+  
+    return unless type_constructor?(node, :Complex)
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_type_conversion.rb:191
+  def exception_false_keyword_argument?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.hash_type? &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.pair_type? &&
+  (sequence4 = sequence2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
+  sequence4.sym_type? &&
+  :exception === sequence4.children[-1]) &&
+  sequence2.children[-1].is_a?(::RuboCop::AST::Node) && sequence2.children[-1].false_type?)
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_type_conversion.rb:147
+  def float_constructor?(param0 = self)
+    node = param0
+  
+    return unless type_constructor?(node, :Float)
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_type_conversion.rb:175
+  def hash_constructor?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.send_type? &&
+  (sequence4 = sequence2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  (union6 = sequence4.children[-2]; (union6.is_a?(::RuboCop::AST::Node) && union6.cbase_type? || union6.nil?())) &&
+  :Hash === sequence4.children[-1]) &&
+  :new === sequence2.children[-1]) &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  :Hash === sequence2.children[-1]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_NEW_ === node.children[1] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (union2 = node.children[0]; (union2.nil?() || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
+  union2.const_type? &&
+  (union4 = union2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  :Kernel === union2.children[-1])) &&
+  :Hash === node.children[1] &&
+  true)
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_type_conversion.rb:142
+  def integer_constructor?(param0 = self)
+    node = param0
+  
+    return unless type_constructor?(node, :Integer)
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_type_conversion.rb:157
+  def rational_constructor?(param0 = self)
+    node = param0
+  
+    return unless type_constructor?(node, :Rational)
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_type_conversion.rb:184
+  def set_constructor?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  :Set === sequence2.children[-1]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_NEW_ === node.children[1] &&
+  true)
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_type_conversion.rb:134
+  def string_constructor?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  :String === sequence2.children[-1]) &&
+  :new === node.children[1] &&
+  true || type_constructor?(node, :String))
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_type_conversion.rb:129
+  def type_constructor?(param0 = self,param1)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (union2 = node.children[0]; (union2.nil?() || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
+  union2.const_type? &&
+  (union4 = union2.children[-2]; (union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type? || union4.nil?())) &&
+  :Kernel === union2.children[-1])) &&
+  param1 === node.children[1] &&
+  true
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class RedundantWithIndex
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_with_index.rb:60
+  def redundant_with_index?(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.block_type? &&
+  (captures[0] = node.children[0]; (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.call_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_EACH_WITH_INDEX_WITH_INDEX === sequence2.children[1] &&
+  true)) &&
+  (union2 = node.children[1]; (union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 2 &&
+  union2.args_type? &&
+  (sequence4 = union2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
+  sequence4.arg_type? &&
+  true) || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 1 &&
+  union2.args_type?)) &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.numblock_type? &&
+  (captures[0] = node.children[0]; (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.call_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_EACH_WITH_INDEX_WITH_INDEX === sequence2.children[1] &&
+  true)) &&
+  1 === node.children[1] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.itblock_type? &&
+  (captures[0] = node.children[0]; (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.call_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_EACH_WITH_INDEX_WITH_INDEX === sequence2.children[1] &&
+  true)) &&
+  true &&
+  true)
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class RedundantWithObject
+  # rubocop-1.93.0/lib/rubocop/cop/lint/redundant_with_object.rb:62
+  def redundant_with_object?(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.block_type? &&
+  (captures[0] = node.children[0]; (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.call_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_EACH_WITH_OBJECT_WITH_OBJECT === sequence2.children[-2] &&
+  true)) &&
+  (sequence2 = node.children[1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.args_type? &&
+  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
+  sequence4.arg_type? &&
+  true)) &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.numblock_type? &&
+  (captures[0] = node.children[0]; (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.call_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_EACH_WITH_OBJECT_WITH_OBJECT === sequence2.children[-2] &&
+  true)) &&
+  1 === node.children[1] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.itblock_type? &&
+  (captures[0] = node.children[0]; (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.call_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_EACH_WITH_OBJECT_WITH_OBJECT === sequence2.children[-2] &&
+  true)) &&
+  true &&
+  true)
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class SafeNavigationChain
+  # rubocop-1.93.0/lib/rubocop/cop/lint/safe_navigation_chain.rb:44
+  def bad_method?(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (captures[0] = node.children[0]; (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 1 &&
+  sequence2.csend_type? &&
+  true)) &&
+  (captures[1] = node.children[1]; true) &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (captures[0] = node.children[0]; (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 2 &&
+  sequence2.any_block_type? &&
+  (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 >= 1 &&
+  sequence4.csend_type? &&
+  true) &&
+  true)) &&
+  (captures[1] = node.children[1]; true) &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (captures[0] = node.children[0]; (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.begin_type? &&
+  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 >= 1 &&
+  sequence4.csend_type? &&
+  true))) &&
+  (captures[1] = node.children[1]; true) &&
+  true)
+  block_given? ? yield(*captures) : captures
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class SafeNavigationWithEmpty
+  # rubocop-1.93.0/lib/rubocop/cop/lint/safe_navigation_with_empty.rb:28
+  def safe_navigation_empty_in_conditional?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.if_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.csend_type? &&
+  !(sequence2.children[-2].is_a?(::RuboCop::AST::Node) && sequence2.children[-2].csend_type?) &&
+  :empty? === sequence2.children[-1]) &&
+  true
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class SendWithMixinArgument
+  # rubocop-1.93.0/lib/rubocop/cop/lint/send_with_mixin_argument.rb:46
+  def send_with_mixin_argument?(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 5 &&
+  node.send_type? &&
+  (union2 = node.children[0]; (union2.nil?() || union2.is_a?(::RuboCop::AST::Node) && union2.self_type? || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
+  union2.const_type? &&
+  true &&
+  true)) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_SEND_PUBLIC_SEND___SEND__ === node.children[1] &&
+  (sequence2 = node.children[2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  (sequence2.sym_type? || sequence2.str_type?) &&
+  (captures[0] = sequence2.children[-1]; mixin_method?(sequence2.children[-1]))) &&
+  (cur_child = node.children[cur_index = 3]; cur_child || true) && (accumulate2 = Array.new) &&
+  (node.children.size  - cur_index - 0).times do
+    break node.children.size  - cur_index <= 0 && cur_index - 3 >= 1 unless (captures[1] = cur_child; cur_child.is_a?(::RuboCop::AST::Node) && cur_child.children.size  + 1 == 3 &&
+  cur_child.const_type? &&
+  true &&
+  true) && (cur_child = node.children[cur_index +=1]; cur_child || true) && accumulate2.push(captures[1...2])
+  end \
+   &&
+  (captures[1...2] = if accumulate2.empty?
+    (1...2).map{[]} # Transpose hack won't work for empty case
+  else
+    accumulate2.transpose
+  end) \
+  
+  block_given? ? yield(*captures) : captures
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class ShadowedArgument
+  # rubocop-1.93.0/lib/rubocop/cop/lint/shadowed_argument.rb:70
+  def uses_var?(param0,param1)
+  
+  
+    param0.each_node do |node|
+      if node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.lvar_type? &&
+  param1 === node.children[-1]
+        return true
+      end
+    end
+    nil
+  end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class SharedMutableDefault
+  # rubocop-1.93.0/lib/rubocop/cop/lint/shared_mutable_default.rb:66
+  def capacity_keyword_argument?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.hash_type? &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.pair_type? &&
+  (sequence4 = sequence2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
+  sequence4.sym_type? &&
+  :capacity === sequence4.children[-1]) &&
+  true)
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/shared_mutable_default.rb:53
+  def hash_initialized_with_mutable_shared_object?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.send_type? &&
+  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Hash === sequence2.children[-1]) &&
+  :new === node.children[-2] &&
+  (intersection2 = node.children[-1]; (intersection2.is_a?(::RuboCop::AST::Node) && intersection2.array_type? || intersection2.is_a?(::RuboCop::AST::Node) && intersection2.hash_type? || intersection2.is_a?(::RuboCop::AST::Node) && intersection2.children.size  + 1 == 3 &&
+  intersection2.send_type? &&
+  (sequence4 = intersection2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  (union6 = sequence4.children[-2]; (union6.nil?() || union6.is_a?(::RuboCop::AST::Node) && union6.cbase_type?)) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_ARRAY_HASH === sequence4.children[-1]) &&
+  :new === intersection2.children[-1]) && !(capacity_keyword_argument?(intersection2))) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 5 &&
+  node.send_type? &&
+  (sequence2 = node.children[-4]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Hash === sequence2.children[-1]) &&
+  :new === node.children[-3] &&
+  (union2 = node.children[-2]; (union2.is_a?(::RuboCop::AST::Node) && union2.array_type? || union2.is_a?(::RuboCop::AST::Node) && union2.hash_type? || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
+  union2.send_type? &&
+  (sequence4 = union2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  (union6 = sequence4.children[-2]; (union6.nil?() || union6.is_a?(::RuboCop::AST::Node) && union6.cbase_type?)) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_ARRAY_HASH === sequence4.children[-1]) &&
+  :new === union2.children[-1])) &&
+  capacity_keyword_argument?(node.children[-1]))
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class StructNewOverride
+  # rubocop-1.93.0/lib/rubocop/cop/lint/struct_new_override.rb:49
+  def struct_new(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Struct === sequence2.children[-1]) &&
+  :new === node.children[1] &&
+  true
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class SuppressedExceptionInNumberConversion
+  # rubocop-1.93.0/lib/rubocop/cop/lint/suppressed_exception_in_number_conversion.rb:56
+  def begin_numeric_constructor_rescue_nil(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.kwbegin_type? &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.rescue_type? &&
+  (captures[0] = sequence2.children[-3]; numeric_method?(sequence2.children[-3])) &&
+  (sequence4 = sequence2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && (3..4).cover?(sequence4.children.size  + 1) &&
+  sequence4.resbody_type? &&
+  (cur_child5 = sequence4.children[cur_index5 = 0]; cur_child5 || true) && (accumulate6 = Array.new) &&
+  ([sequence4.children.size  - cur_index5 - 2, 1].min).times do
+    break sequence4.children.size  - cur_index5 <= 2 unless (captures[1] = cur_child5; true) && (cur_child5 = sequence4.children[cur_index5 +=1]; cur_child5 || true) && accumulate6.push(captures[1...2])
+  end \
+   &&
+  (captures[1...2] = if accumulate6.empty?
+    (1...2).map{[]} # Transpose hack won't work for empty case
+  else
+    accumulate6.transpose
+  end) \
+   &&
+  sequence4.children[-2].nil?() &&
+  (union6 = sequence4.children[-1]; (union6.is_a?(::RuboCop::AST::Node) && union6.children.size  + 1 == 1 &&
+  union6.nil_type? || union6.nil?()))) &&
+  sequence2.children[-1].nil?())
+  block_given? ? yield(*captures) : captures
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/suppressed_exception_in_number_conversion.rb:75
+  def constructor_receiver?(param0 = self)
+    node = param0
+  
+    return unless (node.nil?() || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.const_type? &&
+  (union2 = node.children[-2]; (union2.nil?() || union2.is_a?(::RuboCop::AST::Node) && union2.cbase_type?)) &&
+  :Kernel === node.children[-1])
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/suppressed_exception_in_number_conversion.rb:49
+  def numeric_constructor_rescue_nil(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.rescue_type? &&
+  (captures[0] = node.children[-3]; numeric_method?(node.children[-3])) &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.resbody_type? &&
+  sequence2.children[-3].nil?() &&
+  sequence2.children[-2].nil?() &&
+  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 1 &&
+  sequence4.nil_type?)) &&
+  node.children[-1].nil?()
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/suppressed_exception_in_number_conversion.rb:65
+  def numeric_method?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && (4..5).cover?(node.children.size  + 1) &&
+  node.call_type? &&
+  constructor_receiver?(node.children[0]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_INTEGER_BIGDECIMAL_COMPLEX_RATIONAL === node.children[1] &&
+  true &&
+  (cur_child = node.children[cur_index = 3]; cur_child || true) && ([node.children.size  - cur_index - 0, 1].min).times do
+    break node.children.size  - cur_index <= 0 unless true && (cur_child = node.children[cur_index +=1]; cur_child || true)
+  end \
+   || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.call_type? &&
+  constructor_receiver?(node.children[-3]) &&
+  :Float === node.children[-2] &&
+  true)
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class ToEnumArguments
+  # rubocop-1.93.0/lib/rubocop/cop/lint/to_enum_arguments.rb:33
+  def enum_conversion_call?(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
+  node.send_type? &&
+  (union2 = node.children[0]; (union2.nil?() || union2.is_a?(::RuboCop::AST::Node) && union2.self_type?)) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_TO_ENUM_ENUM_FOR === node.children[1] &&
+  (captures[0] = node.children[2]; true) &&
+  true && (captures[1] = node.children[3...node.children.size - 0])
+  block_given? ? yield(*captures) : captures
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/to_enum_arguments.rb:38
+  def method_name?(param0 = self,param1)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.send_type? &&
+  node.children[-2].nil?() &&
+  ::RuboCop::AST::NodePattern::Sets::SET___METHOD_____CALLEE__ === node.children[-1] || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.sym_type? &&
+  param1 === node.children[-1])
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/to_enum_arguments.rb:43
+  def passing_keyword_arg?(param0 = self,param1)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.pair_type? &&
+  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.sym_type? &&
+  param1 === sequence2.children[-1]) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.lvar_type? &&
+  param1 === sequence2.children[-1])
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UnescapedBracketInRegexp
+  # rubocop-1.93.0/lib/rubocop/cop/lint/unescaped_bracket_in_regexp.rb:37
+  def regexp_constructor(param0)
+    captures = Array.new(1)
+    return enum_for(:regexp_constructor,param0) unless block_given?
+  
+    param0.each_node do |node|
+      if node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Regexp === sequence2.children[-1]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_NEW_COMPILE === node.children[1] &&
+  (captures[0] = node.children[2]; node.children[2].is_a?(::RuboCop::AST::Node) && node.children[2].str_type?) &&
+  true
+        yield(captures[0])
+      end
+    end
+    nil
+  end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UnifiedInteger
+  # rubocop-1.93.0/lib/rubocop/cop/lint/unified_integer.rb:22
+  def fixnum_or_bignum_const(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  :const === node.type &&
+  (union2 = node.children[-2]; (union2.nil?() || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 1 &&
+  :cbase === union2.type)) &&
+  (captures[0] = node.children[-1]; ::RuboCop::AST::NodePattern::Sets::SET_FIXNUM_BIGNUM === node.children[-1])
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UnmodifiedReduceAccumulator
+  # rubocop-1.93.0/lib/rubocop/cop/lint/unmodified_reduce_accumulator.rb:78
+  def accumulator_index?(param0 = self,param1)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.lvar_type? &&
+  param1 === sequence2.children[-1]) &&
+  ::RuboCop::AST::NodePattern::Sets::SET___2 === node.children[1] &&
+  true
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/unmodified_reduce_accumulator.rb:83
+  def element_modified?(param0,param1)
+  
+  
+    param0.each_node do |node|
+      if (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 5 &&
+  node.send_type? &&
+  (unify_receiver = node.children[0]; unify_receiver = unify_receiver; true) &&
+  !(::RuboCop::AST::NodePattern::Sets::SET___2 === node.children[1]) &&
+  (cur_child = node.children[cur_index = 2]; cur_child || true) && (matched2 = {}; true) &&
+  (node.children.size  - cur_index - 0).times do
+    break node.children.size  - cur_index <= 0 && cur_index - 2 >= 2 unless case
+  when !matched2[0] && ::RuboCop::AST::NodePattern.descend(cur_child).any? do |descendant3|
+    descendant3.is_a?(::RuboCop::AST::Node) && descendant3.children.size  + 1 == 2 &&
+  descendant3.lvar_type? &&
+  param1 === descendant3.children[-1]
+  end then matched2[0] = true    when !matched2[1] && ::RuboCop::AST::NodePattern.descend(cur_child).any? do |descendant3|
+    true
+  end then matched2[1] = true
+  else true
+  end \
+   && (cur_child = node.children[cur_index +=1]; cur_child || true)
+  end \
+   &&
+  matched2.size == 2 \
+   || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.lvar_type? &&
+  param1 === sequence2.children[-1]) &&
+  (unify_message = node.children[1]; unify_message = unify_message; true) &&
+  (cur_child = node.children[cur_index = 2]; cur_child || true) && (matched2 = {}; true) &&
+  (node.children.size  - cur_index - 0).times do
+    break node.children.size  - cur_index <= 0 && cur_index - 2 >= 1 unless case
+  when !matched2[0] && (cur_child.is_a?(::RuboCop::AST::Node) && cur_child.ivar_type? || cur_child.is_a?(::RuboCop::AST::Node) && cur_child.gvar_type? || cur_child.is_a?(::RuboCop::AST::Node) && cur_child.cvar_type? || cur_child.is_a?(::RuboCop::AST::Node) && cur_child.lvar_type? || cur_child.is_a?(::RuboCop::AST::Node) && cur_child.send_type?) then matched2[0] = true
+  else true
+  end \
+   && (cur_child = node.children[cur_index +=1]; cur_child || true)
+  end \
+   &&
+  matched2.size == 1 \
+   || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.lvasgn_type? &&
+  param1 === node.children[-2] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  RuboCop::AST::Node::SHORTHAND_ASSIGNMENTS === node.type &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.lvasgn_type? &&
+  param1 === sequence2.children[-1]) &&
+  true &&
+  true)
+        return true
+      end
+    end
+    nil
+  end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/unmodified_reduce_accumulator.rb:104
+  def expression_values(param0)
+    captures = Array.new(1)
+    return enum_for(:expression_values,param0) unless block_given?
+  
+    param0.each_node do |node|
+      if (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  RuboCop::AST::Node::VARIABLES === node.type &&
+  (captures[0] = node.children[-1]; true) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  RuboCop::AST::Node::EQUALS_ASSIGNMENTS === node.type &&
+  (captures[0] = node.children[0]; true) &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  RuboCop::AST::Node::VARIABLES === sequence2.type &&
+  (captures[0] = sequence2.children[-1]; true)) &&
+  :<< === node.children[1] &&
+  true || (captures[0] = node; node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.send_type? &&
+  true &&
+  true) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.dstr_type? &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.begin_type? &&
+  (union4 = sequence2.children[-1]; (union4.is_a?(::RuboCop::AST::Node) && union4.children.size  + 1 == 2 &&
+  RuboCop::AST::Node::VARIABLES === union4.type &&
+  (captures[0] = union4.children[-1]; true)))) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  RuboCop::AST::Node::SHORTHAND_ASSIGNMENTS === node.type &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  RuboCop::AST::Node::EQUALS_ASSIGNMENTS === sequence2.type &&
+  (captures[0] = sequence2.children[-1]; true)) &&
+  true)
+        yield(captures[0])
+      end
+    end
+    nil
+  end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/unmodified_reduce_accumulator.rb:93
+  def lvar_used?(param0 = self,param1)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.lvar_type? &&
+  param1 === node.children[-1] || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.lvasgn_type? &&
+  param1 === node.children[0] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.lvar_type? &&
+  param1 === sequence2.children[-1]) &&
+  :<< === node.children[1] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.dstr_type? &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.begin_type? &&
+  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
+  sequence4.lvar_type? &&
+  param1 === sequence4.children[-1])) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  RuboCop::AST::Node::SHORTHAND_ASSIGNMENTS === node.type &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.lvasgn_type? &&
+  param1 === sequence2.children[-1]))
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/unmodified_reduce_accumulator.rb:70
+  def reduce_with_block?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.call_type? &&
+  (unify_recv = sequence2.children[0]; unify_recv = unify_recv; true) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_REDUCE_INJECT === sequence2.children[1] &&
+  true) &&
+  node.children[1].is_a?(::RuboCop::AST::Node) && node.children[1].args_type? &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.numblock_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.call_type? &&
+  (unify_recv = sequence2.children[0]; unify_recv = unify_recv; true) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_REDUCE_INJECT === sequence2.children[1] &&
+  true) &&
+  true)
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UnreachableCode
+  # rubocop-1.93.0/lib/rubocop/cop/lint/unreachable_code.rb:76
+  def flow_command?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.return_type? || node.is_a?(::RuboCop::AST::Node) && node.next_type? || node.is_a?(::RuboCop::AST::Node) && node.break_type? || node.is_a?(::RuboCop::AST::Node) && node.retry_type? || node.is_a?(::RuboCop::AST::Node) && node.redo_type? || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (union2 = node.children[0]; (union2.nil?() || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
+  union2.const_type? &&
+  (union4 = union2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Kernel === union2.children[-1])) &&
+  redefinable_flow_method?(node.children[1]) &&
+  true)
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UnreachableLoop
+  # rubocop-1.93.0/lib/rubocop/cop/lint/unreachable_loop.rb:142
+  def break_command?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.return_type? || node.is_a?(::RuboCop::AST::Node) && node.break_type? || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (union2 = node.children[0]; (union2.nil?() || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
+  union2.const_type? &&
+  (union4 = union2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
+  :Kernel === union2.children[-1])) &&
+  ::RuboCop::AST::NodePattern::Sets::SET_RAISE_FAIL_THROW_ETC === node.children[1] &&
+  true)
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UnusedMethodArgument
+  # rubocop-1.93.0/lib/rubocop/cop/lint/unused_method_argument.rb:75
+  def not_implemented?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  :raise === node.children[1] &&
+  allowed_exception_class?(node.children[2]) &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  :fail === node.children[1] &&
+  true)
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UriEscapeUnescape
+  # rubocop-1.93.0/lib/rubocop/cop/lint/uri_escape_unescape.rb:53
+  def uri_escape_unescape?(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.const_type? &&
+  (captures[0] = sequence2.children[-2]; (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?))) &&
+  :URI === sequence2.children[-1]) &&
+  (captures[1] = node.children[1]; ::RuboCop::AST::NodePattern::Sets::SET_ESCAPE_ENCODE_UNESCAPE_DECODE === node.children[1]) &&
+  true
+  block_given? ? yield(*captures) : captures
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UriRegexp
+  # rubocop-1.93.0/lib/rubocop/cop/lint/uri_regexp.rb:36
+  def uri_constant?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.const_type? &&
+  (union2 = node.children[-2]; (union2.is_a?(::RuboCop::AST::Node) && union2.cbase_type? || union2.nil?())) &&
+  :URI === node.children[-1]
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UselessAccessModifier
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_access_modifier.rb:184
+  def class_or_instance_eval?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.any_block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
+  sequence2.send_type? &&
+  true &&
+  ::RuboCop::AST::NodePattern::Sets::SET_CLASS_EVAL_INSTANCE_EVAL === sequence2.children[-1]) &&
+  true
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_access_modifier.rb:179
+  def dynamic_method_definition?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  :define_method === node.children[1] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.any_block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
+  sequence2.send_type? &&
+  sequence2.children[0].nil?() &&
+  :define_method === sequence2.children[1] &&
+  true) &&
+  true)
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_access_modifier.rb:174
+  def static_method_definition?(param0 = self)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.def_type? || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  ::RuboCop::AST::NodePattern::Sets::SET_ATTR_READER_ATTR_WRITER_ATTR_ACCESSOR_ATTR === node.children[1] &&
+  true)
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UselessConstantScoping
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_constant_scoping.rb:54
+  def private_constants(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.send_type? &&
+  node.children[0].nil?() &&
+  :private_constant === node.children[1] &&
+  true && (captures[0] = node.children[2...node.children.size - 0])
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UselessDefaultValueArgument
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_default_value_argument.rb:59
+  def default_value_argument_and_block(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.any_block_type? &&
+  (union2 = node.children[-3]; (union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 5 &&
+  union2.call_type? &&
+  !(union2.children[-4].nil?()) &&
+  :fetch === union2.children[-3] &&
+  (captures[0] = union2.children[-2]; (unify_key = union2.children[-2]; unify_key = unify_key; true)) &&
+  (captures[1] = union2.children[-1]; (unify_default_value = union2.children[-1]; unify_default_value = unify_default_value; true)) || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 5 &&
+  union2.send_type? &&
+  (sequence4 = union2.children[-4]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
+  sequence4.const_type? &&
+  (union6 = sequence4.children[-2]; (union6.nil?() || union6.is_a?(::RuboCop::AST::Node) && union6.cbase_type?)) &&
+  :Array === sequence4.children[-1]) &&
+  :new === union2.children[-3] &&
+  (captures[0] = union2.children[-2]; (unify_size = union2.children[-2]; unify_size = unify_size; true)) &&
+  (captures[1] = union2.children[-1]; (unify_default_value = union2.children[-1]; unify_default_value = unify_default_value; true)))) &&
+  (unify_args = node.children[-2]; unify_args = unify_args; true) &&
+  (unify_block_body = node.children[-1]; unify_block_body = unify_block_body; true)
+  block_given? ? yield(*captures) : captures
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UselessNumericOperation
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_numeric_operation.rb:44
+  def useless_abbreviated_assignment?(param0 = self)
+    node = param0
+    captures = Array.new(3)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.op_asgn_type? &&
+  (captures[0] = node.children[-3]; (union2 = node.children[-3]; (union2.is_a?(::RuboCop::AST::Node) && union2.lvasgn_type? || union2.is_a?(::RuboCop::AST::Node) && union2.ivasgn_type? || union2.is_a?(::RuboCop::AST::Node) && union2.cvasgn_type? || union2.is_a?(::RuboCop::AST::Node) && union2.gvasgn_type? || union2.is_a?(::RuboCop::AST::Node) && union2.casgn_type?))) &&
+  (captures[1] = node.children[-2]; true) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.int_type? &&
+  (captures[2] = sequence2.children[-1]; true))
+  block_given? ? yield(*captures) : captures
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_numeric_operation.rb:39
+  def useless_operation?(param0 = self)
+    node = param0
+    captures = Array.new(3)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
+  node.call_type? &&
+  (captures[0] = node.children[-3]; (union2 = node.children[-3]; (union2.is_a?(::RuboCop::AST::Node) && union2.lvar_type? || union2.is_a?(::RuboCop::AST::Node) && union2.ivar_type? || union2.is_a?(::RuboCop::AST::Node) && union2.cvar_type? || union2.is_a?(::RuboCop::AST::Node) && union2.gvar_type? || union2.is_a?(::RuboCop::AST::Node) && union2.const_type? || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
+  union2.send_type? &&
+  union2.children[-2].nil?() &&
+  true))) &&
+  (captures[1] = node.children[-2]; true) &&
+  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.int_type? &&
+  (captures[2] = sequence2.children[-1]; true))
+  block_given? ? yield(*captures) : captures
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UselessOr
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_or.rb:83
+  def truthy_return_value_method?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.send_type? &&
+  true &&
+  TRUTHY_RETURN_VALUE_METHODS === node.children[-1]
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UselessRuby2Keywords
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_ruby2_keywords.rb:72
+  def method_definition(param0 = self,param1)
+    node = param0
+  
+    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.def_type? &&
+  param1 === node.children[0] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.any_block_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
+  sequence2.send_type? &&
+  true &&
+  :define_method === sequence2.children[-2] &&
+  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
+  sequence4.sym_type? &&
+  param1 === sequence4.children[-1])) &&
+  true)
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UselessSetterCall
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_setter_call.rb:57
+  def setter_call_to_local_variable?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.lvar_type? &&
+  true) &&
+  true && node.setter_method?()
+  block_given? ? yield() : true
+    end
+end
+end
+end
+end
+module RuboCop
+module Cop
+module Lint
+class UselessTimes
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_times.rb:42
+  def argument_references(param0,param1)
+    captures = Array.new(1)
+    return enum_for(:argument_references,param0,param1) unless block_given?
+  
+    param0.each_node do |node|
+      if (captures[0] = node; node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.lvar_type? &&
+  param1 === node.children[-1])
+        yield(captures[0])
+      end
+    end
+    nil
+  end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_times.rb:37
+  def block_arg(param0 = self)
+    node = param0
+    captures = Array.new(1)
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
+  node.block_type? &&
+  true &&
+  (sequence2 = node.children[1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.args_type? &&
+  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
+  sequence4.arg_type? &&
+  (captures[0] = sequence4.children[-1]; true))) &&
+  true
+  block_given? ? yield(captures[0]) : captures[0]
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_times.rb:32
+  def times_call?(param0 = self)
+    node = param0
+    captures = Array.new(2)
+    return unless node.is_a?(::RuboCop::AST::Node) && (3..4).cover?(node.children.size  + 1) &&
+  node.send_type? &&
+  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
+  sequence2.int_type? &&
+  (captures[0] = sequence2.children[-1]; true)) &&
+  :times === node.children[1] &&
+  (cur_child = node.children[cur_index = 2]; cur_child || true) && (accumulate2 = Array.new) &&
+  ([node.children.size  - cur_index - 0, 1].min).times do
+    break node.children.size  - cur_index <= 0 unless cur_child.is_a?(::RuboCop::AST::Node) && cur_child.children.size  + 1 == 2 &&
+  cur_child.block_pass_type? &&
+  (sequence3 = cur_child.children[-1]; sequence3.is_a?(::RuboCop::AST::Node) && sequence3.children.size  + 1 == 2 &&
+  sequence3.sym_type? &&
+  (captures[1] = sequence3.children[-1]; true)) && (cur_child = node.children[cur_index +=1]; cur_child || true) && accumulate2.push(captures[1...2])
+  end \
+   &&
+  (captures[1...2] = if accumulate2.empty?
+    (1...2).map{[]} # Transpose hack won't work for empty case
+  else
+    accumulate2.transpose
+  end) \
+  
+  block_given? ? yield(*captures) : captures
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/lint/useless_times.rb:45
+  def writes_argument?(param0,param1)
+  
+  
+    param0.each_node do |node|
+      if (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.argument_type? &&
+  param1 === node.children[0] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
+  node.lvasgn_type? &&
+  param1 === node.children[0] &&
+  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.match_var_type? &&
+  param1 === node.children[-1] || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
+  node.match_with_lvasgn_type? &&
+  named_capture?(node.children[-2], param1) &&
+  true)
+        return true
+      end
+    end
+    nil
+  end
+end
+end
+end
+end
+module RuboCop
+module Cop
 module RationalLiteral
   # rubocop-1.93.0/lib/rubocop/cop/mixin/rational_literal.rb:12
   def rational_literal?(param0 = self)
@@ -3232,6 +5677,38 @@ module RationalLiteral
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
   sequence2.rational_type? &&
   true)
+  block_given? ? yield() : true
+    end
+end
+end
+end
+module RuboCop
+module Cop
+module SafeAssignment
+  # rubocop-1.93.0/lib/rubocop/cop/mixin/safe_assignment.rb:14
+  def empty_condition?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 1 &&
+  node.begin_type?
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/mixin/safe_assignment.rb:20
+  def safe_assignment?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
+  node.begin_type? &&
+  (union2 = node.children[-1]; (union2.equals_asgn?() || setter_method?(union2)))
+  block_given? ? yield() : true
+    end
+  # rubocop-1.93.0/lib/rubocop/cop/mixin/safe_assignment.rb:17
+  def setter_method?(param0 = self)
+    node = param0
+  
+    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 1 &&
+  node.call_type? &&
+  true && node.setter_method?()
   block_given? ? yield() : true
     end
 end
@@ -3400,14 +5877,6 @@ class Commissioner
     end
   end
   private :trigger_responding_cops__after_cvasgn
-  def trigger_responding_cops__after_defined?(node)
-    callbacks_for(:after_defined?).each do |cop|
-      with_cop_error_handling(cop, node) do
-        cop.after_defined?(node)
-      end
-    end
-  end
-  private :trigger_responding_cops__after_defined?
   def trigger_responding_cops__after_def(node)
     callbacks_for(:after_def).each do |cop|
       with_cop_error_handling(cop, node) do
@@ -3416,6 +5885,14 @@ class Commissioner
     end
   end
   private :trigger_responding_cops__after_def
+  def trigger_responding_cops__after_defined?(node)
+    callbacks_for(:after_defined?).each do |cop|
+      with_cop_error_handling(cop, node) do
+        cop.after_defined?(node)
+      end
+    end
+  end
+  private :trigger_responding_cops__after_defined?
   def trigger_responding_cops__after_defs(node)
     callbacks_for(:after_defs).each do |cop|
       with_cop_error_handling(cop, node) do
@@ -4192,14 +6669,6 @@ class Commissioner
     end
   end
   private :trigger_responding_cops__on_cvasgn
-  def trigger_responding_cops__on_defined?(node)
-    callbacks_for(:on_defined?).each do |cop|
-      with_cop_error_handling(cop, node) do
-        cop.on_defined?(node)
-      end
-    end
-  end
-  private :trigger_responding_cops__on_defined?
   def trigger_responding_cops__on_def(node)
     callbacks_for(:on_def).each do |cop|
       with_cop_error_handling(cop, node) do
@@ -4208,6 +6677,14 @@ class Commissioner
     end
   end
   private :trigger_responding_cops__on_def
+  def trigger_responding_cops__on_defined?(node)
+    callbacks_for(:on_defined?).each do |cop|
+      with_cop_error_handling(cop, node) do
+        cop.on_defined?(node)
+      end
+    end
+  end
+  private :trigger_responding_cops__on_defined?
   def trigger_responding_cops__on_defs(node)
     callbacks_for(:on_defs).each do |cop|
       with_cop_error_handling(cop, node) do
@@ -5019,9 +7496,152 @@ class Commissioner
 end
 end
 end
+module RuboCop
+module AST
+module Traversal
+  def visit_node(node)
+    case node.type
+    when :__ENCODING__ then on___ENCODING__(node)
+    when :__FILE__ then on___FILE__(node)
+    when :__LINE__ then on___LINE__(node)
+    when :alias then on_alias(node)
+    when :and then on_and(node)
+    when :and_asgn then on_and_asgn(node)
+    when :arg then on_arg(node)
+    when :arg_expr then on_arg_expr(node)
+    when :args then on_args(node)
+    when :array then on_array(node)
+    when :array_pattern then on_array_pattern(node)
+    when :array_pattern_with_tail then on_array_pattern_with_tail(node)
+    when :back_ref then on_back_ref(node)
+    when :begin then on_begin(node)
+    when :block then on_block(node)
+    when :block_pass then on_block_pass(node)
+    when :blockarg then on_blockarg(node)
+    when :blocknilarg then on_blocknilarg(node)
+    when :break then on_break(node)
+    when :case then on_case(node)
+    when :case_match then on_case_match(node)
+    when :casgn then on_casgn(node)
+    when :cbase then on_cbase(node)
+    when :class then on_class(node)
+    when :complex then on_complex(node)
+    when :const then on_const(node)
+    when :const_pattern then on_const_pattern(node)
+    when :csend then on_csend(node)
+    when :cvar then on_cvar(node)
+    when :cvasgn then on_cvasgn(node)
+    when :def then on_def(node)
+    when :defined? then on_defined?(node)
+    when :defs then on_defs(node)
+    when :dstr then on_dstr(node)
+    when :dsym then on_dsym(node)
+    when :eflipflop then on_eflipflop(node)
+    when :empty_else then on_empty_else(node)
+    when :ensure then on_ensure(node)
+    when :erange then on_erange(node)
+    when :false then on_false(node)
+    when :find_pattern then on_find_pattern(node)
+    when :float then on_float(node)
+    when :for then on_for(node)
+    when :forward_arg then on_forward_arg(node)
+    when :forward_args then on_forward_args(node)
+    when :forwarded_args then on_forwarded_args(node)
+    when :forwarded_kwrestarg then on_forwarded_kwrestarg(node)
+    when :forwarded_restarg then on_forwarded_restarg(node)
+    when :gvar then on_gvar(node)
+    when :gvasgn then on_gvasgn(node)
+    when :hash then on_hash(node)
+    when :hash_pattern then on_hash_pattern(node)
+    when :if then on_if(node)
+    when :if_guard then on_if_guard(node)
+    when :iflipflop then on_iflipflop(node)
+    when :in_match then on_in_match(node)
+    when :in_pattern then on_in_pattern(node)
+    when :index then on_index(node)
+    when :indexasgn then on_indexasgn(node)
+    when :int then on_int(node)
+    when :irange then on_irange(node)
+    when :itblock then on_itblock(node)
+    when :ivar then on_ivar(node)
+    when :ivasgn then on_ivasgn(node)
+    when :kwarg then on_kwarg(node)
+    when :kwargs then on_kwargs(node)
+    when :kwbegin then on_kwbegin(node)
+    when :kwnilarg then on_kwnilarg(node)
+    when :kwoptarg then on_kwoptarg(node)
+    when :kwrestarg then on_kwrestarg(node)
+    when :kwsplat then on_kwsplat(node)
+    when :lambda then on_lambda(node)
+    when :lvar then on_lvar(node)
+    when :lvasgn then on_lvasgn(node)
+    when :masgn then on_masgn(node)
+    when :match_alt then on_match_alt(node)
+    when :match_as then on_match_as(node)
+    when :match_current_line then on_match_current_line(node)
+    when :match_nil_pattern then on_match_nil_pattern(node)
+    when :match_pattern then on_match_pattern(node)
+    when :match_pattern_p then on_match_pattern_p(node)
+    when :match_rest then on_match_rest(node)
+    when :match_var then on_match_var(node)
+    when :match_with_lvasgn then on_match_with_lvasgn(node)
+    when :match_with_trailing_comma then on_match_with_trailing_comma(node)
+    when :mlhs then on_mlhs(node)
+    when :module then on_module(node)
+    when :mrasgn then on_mrasgn(node)
+    when :next then on_next(node)
+    when :nil then on_nil(node)
+    when :not then on_not(node)
+    when :nth_ref then on_nth_ref(node)
+    when :numblock then on_numblock(node)
+    when :op_asgn then on_op_asgn(node)
+    when :optarg then on_optarg(node)
+    when :or then on_or(node)
+    when :or_asgn then on_or_asgn(node)
+    when :pair then on_pair(node)
+    when :pin then on_pin(node)
+    when :postexe then on_postexe(node)
+    when :preexe then on_preexe(node)
+    when :procarg0 then on_procarg0(node)
+    when :rasgn then on_rasgn(node)
+    when :rational then on_rational(node)
+    when :redo then on_redo(node)
+    when :regexp then on_regexp(node)
+    when :regopt then on_regopt(node)
+    when :resbody then on_resbody(node)
+    when :rescue then on_rescue(node)
+    when :restarg then on_restarg(node)
+    when :retry then on_retry(node)
+    when :return then on_return(node)
+    when :sclass then on_sclass(node)
+    when :self then on_self(node)
+    when :send then on_send(node)
+    when :shadowarg then on_shadowarg(node)
+    when :splat then on_splat(node)
+    when :str then on_str(node)
+    when :super then on_super(node)
+    when :sym then on_sym(node)
+    when :true then on_true(node)
+    when :undef then on_undef(node)
+    when :unless_guard then on_unless_guard(node)
+    when :until then on_until(node)
+    when :until_post then on_until_post(node)
+    when :when then on_when(node)
+    when :while then on_while(node)
+    when :while_post then on_while_post(node)
+    when :xstr then on_xstr(node)
+    when :yield then on_yield(node)
+    when :zsuper then on_zsuper(node)
+    else raise NoMethodError, "undefined method 'on_#{node.type}' for #{self.class}"
+    end
+  end
+  private :visit_node
+end
+end
+end
 class RuboCop::Cop::Layout::AccessModifierIndentation
   def self.callbacks_needed
-    [:on_class, :on_block, :on_module, :on_sclass]
+    [:on_sclass, :on_class, :on_block, :on_module]
   end
 end
 class RuboCop::Cop::Layout::ArgumentAlignment
@@ -5036,7 +7656,7 @@ class RuboCop::Cop::Layout::ArrayAlignment
 end
 class RuboCop::Cop::Layout::AssignmentIndentation
   def self.callbacks_needed
-    [:on_gvasgn, :on_cvasgn, :on_op_asgn, :on_or_asgn, :on_and_asgn, :on_send, :on_lvasgn, :on_ivasgn, :on_casgn, :on_masgn]
+    [:on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_masgn, :on_casgn, :on_op_asgn, :on_or_asgn, :on_and_asgn]
   end
 end
 class RuboCop::Cop::Layout::BeginEndAlignment
@@ -5056,17 +7676,17 @@ class RuboCop::Cop::Layout::BlockEndNewline
 end
 class RuboCop::Cop::Layout::CaseIndentation
   def self.callbacks_needed
-    [:on_case, :on_case_match]
+    [:on_case_match, :on_case]
   end
 end
 class RuboCop::Cop::Layout::ClosingHeredocIndentation
   def self.callbacks_needed
-    [:on_heredoc, :on_str, :on_dstr, :on_xstr]
+    [:on_heredoc, :on_dstr, :on_xstr, :on_str]
   end
 end
 class RuboCop::Cop::Layout::ClosingParenthesisIndentation
   def self.callbacks_needed
-    [:on_def, :on_defs, :on_send, :on_csend, :on_begin]
+    [:on_begin, :on_def, :on_defs, :on_send, :on_csend]
   end
 end
 class RuboCop::Cop::Layout::CommentIndentation
@@ -5076,12 +7696,12 @@ class RuboCop::Cop::Layout::CommentIndentation
 end
 class RuboCop::Cop::Layout::ConditionPosition
   def self.callbacks_needed
-    [:on_if, :on_until, :on_while]
+    [:on_if, :on_while, :on_until]
   end
 end
 class RuboCop::Cop::Layout::DefEndAlignment
   def self.callbacks_needed
-    [:on_def, :on_defs, :on_send]
+    [:on_defs, :on_send, :on_def]
   end
 end
 class RuboCop::Cop::Layout::DotPosition
@@ -5091,7 +7711,7 @@ class RuboCop::Cop::Layout::DotPosition
 end
 class RuboCop::Cop::Layout::ElseAlignment
   def self.callbacks_needed
-    [:on_if, :on_csend, :on_case, :on_rescue, :on_case_match, :on_gvasgn, :on_cvasgn, :on_op_asgn, :on_or_asgn, :on_and_asgn, :on_send, :on_lvasgn, :on_ivasgn, :on_casgn, :on_masgn]
+    [:on_case_match, :on_if, :on_csend, :on_case, :on_rescue, :on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_masgn, :on_casgn, :on_op_asgn, :on_or_asgn, :on_and_asgn]
   end
 end
 class RuboCop::Cop::Layout::EmptyComment
@@ -5126,12 +7746,12 @@ class RuboCop::Cop::Layout::EmptyLinesAfterModuleInclusion
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundAccessModifier
   def self.callbacks_needed
-    [:on_block, :on_numblock, :on_module, :on_sclass, :on_itblock, :on_send, :on_class]
+    [:on_class, :on_block, :on_module, :on_sclass, :on_itblock, :on_send, :on_numblock]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundArguments
   def self.callbacks_needed
-    [:on_csend, :on_send]
+    [:on_send, :on_csend]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundAttributeAccessor
@@ -5146,7 +7766,7 @@ class RuboCop::Cop::Layout::EmptyLinesAroundBeginBody
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundBlockBody
   def self.callbacks_needed
-    [:on_block, :on_numblock, :on_itblock]
+    [:on_itblock, :on_block, :on_numblock]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundClassBody
@@ -5156,12 +7776,12 @@ class RuboCop::Cop::Layout::EmptyLinesAroundClassBody
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundExceptionHandlingKeywords
   def self.callbacks_needed
-    [:on_def, :on_kwbegin, :on_block, :on_numblock, :on_itblock, :on_defs]
+    [:on_kwbegin, :on_def, :on_block, :on_numblock, :on_itblock, :on_defs]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundMethodBody
   def self.callbacks_needed
-    [:on_def, :on_defs]
+    [:on_defs, :on_def]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundModuleBody
@@ -5171,7 +7791,7 @@ class RuboCop::Cop::Layout::EmptyLinesAroundModuleBody
 end
 class RuboCop::Cop::Layout::EndAlignment
   def self.callbacks_needed
-    [:on_class, :on_if, :on_while, :on_module, :on_sclass, :on_until, :on_csend, :on_case, :on_case_match, :on_gvasgn, :on_cvasgn, :on_op_asgn, :on_or_asgn, :on_and_asgn, :on_send, :on_lvasgn, :on_ivasgn, :on_casgn, :on_masgn]
+    [:on_case_match, :on_class, :on_if, :on_until, :on_module, :on_sclass, :on_csend, :on_while, :on_case, :on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_masgn, :on_casgn, :on_op_asgn, :on_or_asgn, :on_and_asgn]
   end
 end
 class RuboCop::Cop::Layout::EndOfLine
@@ -5201,7 +7821,7 @@ class RuboCop::Cop::Layout::FirstHashElementIndentation
 end
 class RuboCop::Cop::Layout::FirstParameterIndentation
   def self.callbacks_needed
-    [:on_def, :on_defs]
+    [:on_defs, :on_def]
   end
 end
 class RuboCop::Cop::Layout::HashAlignment
@@ -5211,7 +7831,7 @@ class RuboCop::Cop::Layout::HashAlignment
 end
 class RuboCop::Cop::Layout::HeredocIndentation
   def self.callbacks_needed
-    [:on_new_investigation, :on_heredoc, :on_str, :on_dstr, :on_xstr]
+    [:on_heredoc, :on_new_investigation, :on_dstr, :on_xstr, :on_str]
   end
 end
 class RuboCop::Cop::Layout::IndentationConsistency
@@ -5226,7 +7846,7 @@ class RuboCop::Cop::Layout::IndentationStyle
 end
 class RuboCop::Cop::Layout::IndentationWidth
   def self.callbacks_needed
-    [:on_while, :on_until, :on_module, :on_sclass, :on_begin, :on_kwbegin, :on_case, :on_rescue, :on_resbody, :on_ensure, :on_for, :on_case_match, :on_class, :on_def, :on_if, :on_block, :on_numblock, :on_itblock, :on_defs, :on_send, :on_csend, :on_gvasgn, :on_cvasgn, :on_op_asgn, :on_or_asgn, :on_and_asgn, :on_lvasgn, :on_ivasgn, :on_casgn, :on_masgn]
+    [:on_case_match, :on_class, :on_def, :on_if, :on_block, :on_numblock, :on_itblock, :on_defs, :on_send, :on_csend, :on_while, :on_until, :on_module, :on_sclass, :on_begin, :on_kwbegin, :on_case, :on_rescue, :on_resbody, :on_ensure, :on_for, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_masgn, :on_casgn, :on_op_asgn, :on_or_asgn, :on_and_asgn]
   end
 end
 class RuboCop::Cop::Layout::InitialIndentation
@@ -5261,7 +7881,7 @@ class RuboCop::Cop::Layout::LineEndStringConcatenationIndentation
 end
 class RuboCop::Cop::Layout::LineLength
   def self.callbacks_needed
-    [:on_dstr, :on_array, :on_hash, :on_investigation_end, :on_new_investigation, :on_def, :on_block, :on_numblock, :on_itblock, :on_defs, :on_send, :on_csend, :on_str, :on_potential_breakable_node]
+    [:on_def, :on_block, :on_numblock, :on_itblock, :on_defs, :on_send, :on_csend, :on_str, :on_dstr, :on_new_investigation, :on_array, :on_hash, :on_investigation_end, :on_potential_breakable_node]
   end
 end
 class RuboCop::Cop::Layout::MultilineArrayBraceLayout
@@ -5281,7 +7901,7 @@ class RuboCop::Cop::Layout::MultilineHashBraceLayout
 end
 class RuboCop::Cop::Layout::MultilineMethodCallBraceLayout
   def self.callbacks_needed
-    [:on_csend, :on_send]
+    [:on_send, :on_csend]
   end
 end
 class RuboCop::Cop::Layout::MultilineMethodCallIndentation
@@ -5291,7 +7911,7 @@ class RuboCop::Cop::Layout::MultilineMethodCallIndentation
 end
 class RuboCop::Cop::Layout::MultilineMethodDefinitionBraceLayout
   def self.callbacks_needed
-    [:on_def, :on_defs]
+    [:on_defs, :on_def]
   end
 end
 class RuboCop::Cop::Layout::MultilineOperationIndentation
@@ -5301,7 +7921,7 @@ class RuboCop::Cop::Layout::MultilineOperationIndentation
 end
 class RuboCop::Cop::Layout::ParameterAlignment
   def self.callbacks_needed
-    [:on_def, :on_defs]
+    [:on_defs, :on_def]
   end
 end
 class RuboCop::Cop::Layout::RescueEnsureAlignment
@@ -5311,7 +7931,7 @@ class RuboCop::Cop::Layout::RescueEnsureAlignment
 end
 class RuboCop::Cop::Layout::SpaceAfterColon
   def self.callbacks_needed
-    [:on_kwoptarg, :on_pair]
+    [:on_pair, :on_kwoptarg]
   end
 end
 class RuboCop::Cop::Layout::SpaceAfterComma
@@ -5321,7 +7941,7 @@ class RuboCop::Cop::Layout::SpaceAfterComma
 end
 class RuboCop::Cop::Layout::SpaceAfterMethodName
   def self.callbacks_needed
-    [:on_def, :on_defs]
+    [:on_defs, :on_def]
   end
 end
 class RuboCop::Cop::Layout::SpaceAfterNot
@@ -5346,7 +7966,7 @@ class RuboCop::Cop::Layout::SpaceAroundEqualsInParameterDefault
 end
 class RuboCop::Cop::Layout::SpaceAroundKeyword
   def self.callbacks_needed
-    [:on_while, :on_until, :on_super, :on_yield, :on_or, :on_and, :on_kwbegin, :on_return, :on_break, :on_next, :on_case, :on_rescue, :on_resbody, :on_ensure, :on_for, :on_when, :on_case_match, :on_in_pattern, :on_match_pattern, :on_match_pattern_p, :on_if, :on_block, :on_numblock, :on_itblock, :on_send, :on_zsuper, :on_defined?, :on_if_guard, :on_unless_guard, :on_preexe, :on_postexe]
+    [:on_case_match, :on_in_pattern, :on_match_pattern, :on_match_pattern_p, :on_if, :on_block, :on_numblock, :on_itblock, :on_send, :on_zsuper, :on_defined?, :on_if_guard, :on_unless_guard, :on_preexe, :on_postexe, :on_while, :on_until, :on_super, :on_yield, :on_or, :on_and, :on_kwbegin, :on_return, :on_break, :on_next, :on_case, :on_rescue, :on_resbody, :on_ensure, :on_for, :on_when]
   end
 end
 class RuboCop::Cop::Layout::SpaceAroundMethodCallOperator
@@ -5356,7 +7976,7 @@ class RuboCop::Cop::Layout::SpaceAroundMethodCallOperator
 end
 class RuboCop::Cop::Layout::SpaceAroundOperators
   def self.callbacks_needed
-    [:on_sclass, :on_pair, :on_masgn, :on_or_asgn, :on_and_asgn, :on_or, :on_setter_method, :on_assignment, :on_binary, :on_and, :on_match_alt, :on_match_as, :on_resbody, :on_match_pattern, :on_casgn, :on_class, :on_def, :on_op_asgn, :on_if, :on_defs, :on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn]
+    [:on_match_pattern, :on_casgn, :on_class, :on_def, :on_op_asgn, :on_if, :on_defs, :on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_sclass, :on_pair, :on_setter_method, :on_masgn, :on_or_asgn, :on_binary, :on_assignment, :on_and_asgn, :on_or, :on_and, :on_match_alt, :on_match_as, :on_resbody]
   end
 end
 class RuboCop::Cop::Layout::SpaceBeforeBlockBraces
@@ -5381,7 +8001,7 @@ class RuboCop::Cop::Layout::SpaceBeforeComment
 end
 class RuboCop::Cop::Layout::SpaceBeforeFirstArg
   def self.callbacks_needed
-    [:on_csend, :on_send]
+    [:on_send, :on_csend]
   end
 end
 class RuboCop::Cop::Layout::SpaceBeforeSemicolon
@@ -5401,12 +8021,12 @@ class RuboCop::Cop::Layout::SpaceInsideArrayLiteralBrackets
 end
 class RuboCop::Cop::Layout::SpaceInsideArrayPercentLiteral
   def self.callbacks_needed
-    [:on_percent_literal, :on_array]
+    [:on_array, :on_percent_literal]
   end
 end
 class RuboCop::Cop::Layout::SpaceInsideBlockBraces
   def self.callbacks_needed
-    [:on_block, :on_numblock, :on_itblock]
+    [:on_block, :on_itblock, :on_numblock]
   end
 end
 class RuboCop::Cop::Layout::SpaceInsideHashLiteralBraces
@@ -5421,7 +8041,7 @@ class RuboCop::Cop::Layout::SpaceInsideParens
 end
 class RuboCop::Cop::Layout::SpaceInsidePercentLiteralDelimiters
   def self.callbacks_needed
-    [:on_percent_literal, :on_xstr, :on_array]
+    [:on_xstr, :on_array, :on_percent_literal]
   end
 end
 class RuboCop::Cop::Layout::SpaceInsideRangeLiteral
@@ -5436,7 +8056,7 @@ class RuboCop::Cop::Layout::SpaceInsideReferenceBrackets
 end
 class RuboCop::Cop::Layout::SpaceInsideStringInterpolation
   def self.callbacks_needed
-    [:on_interpolation, :on_dsym, :on_xstr, :on_regexp, :on_node_with_interpolations, :on_dstr]
+    [:on_interpolation, :on_node_with_interpolations, :on_dstr, :on_dsym, :on_xstr, :on_regexp]
   end
 end
 class RuboCop::Cop::Layout::TrailingEmptyLines
@@ -5446,6 +8066,781 @@ class RuboCop::Cop::Layout::TrailingEmptyLines
 end
 class RuboCop::Cop::Layout::TrailingWhitespace
   def self.callbacks_needed
-    [:on_new_investigation, :on_heredoc, :on_str, :on_dstr, :on_xstr]
+    [:on_heredoc, :on_new_investigation, :on_dstr, :on_xstr, :on_str]
+  end
+end
+class RuboCop::Cop::Lint::AmbiguousAssignment
+  def self.callbacks_needed
+    [:on_csend, :on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_masgn, :on_casgn, :on_op_asgn, :on_or_asgn, :on_and_asgn]
+  end
+end
+class RuboCop::Cop::Lint::AmbiguousBlockAssociation
+  def self.callbacks_needed
+    [:on_itblock, :on_send, :on_csend, :on_block, :on_numblock]
+  end
+end
+class RuboCop::Cop::Lint::AmbiguousOperator
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::AmbiguousOperatorPrecedence
+  def self.callbacks_needed
+    [:on_send, :on_and]
+  end
+end
+class RuboCop::Cop::Lint::AmbiguousRange
+  def self.callbacks_needed
+    [:on_irange, :on_erange]
+  end
+end
+class RuboCop::Cop::Lint::AmbiguousRegexpLiteral
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::ArgumentMismatch
+  def self.callbacks_needed
+    [:on_send, :on_csend]
+  end
+end
+class RuboCop::Cop::Lint::ArrayLiteralInRegexp
+  def self.callbacks_needed
+    [:on_interpolation, :on_node_with_interpolations, :on_dstr, :on_dsym, :on_xstr, :on_regexp]
+  end
+end
+class RuboCop::Cop::Lint::AssignmentInCondition
+  def self.callbacks_needed
+    [:on_if, :on_while, :on_until]
+  end
+end
+class RuboCop::Cop::Lint::BigDecimalNew
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::BinaryOperatorWithIdenticalOperands
+  def self.callbacks_needed
+    [:on_or, :on_and, :on_send]
+  end
+end
+class RuboCop::Cop::Lint::BooleanSymbol
+  def self.callbacks_needed
+    [:on_sym]
+  end
+end
+class RuboCop::Cop::Lint::CircularArgumentReference
+  def self.callbacks_needed
+    [:on_optarg, :on_kwoptarg]
+  end
+end
+class RuboCop::Cop::Lint::ConstantDefinitionInBlock
+  def self.callbacks_needed
+    [:on_casgn, :on_class, :on_module]
+  end
+end
+class RuboCop::Cop::Lint::ConstantOverwrittenInRescue
+  def self.callbacks_needed
+    [:on_resbody]
+  end
+end
+class RuboCop::Cop::Lint::ConstantReassignment
+  def self.callbacks_needed
+    [:on_casgn, :on_class, :on_module, :on_send]
+  end
+end
+class RuboCop::Cop::Lint::CopDirectiveSyntax
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::DataDefineOverride
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::Debugger
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::DeprecatedClassMethods
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::DeprecatedConstants
+  def self.callbacks_needed
+    [:on_const]
+  end
+end
+class RuboCop::Cop::Lint::DeprecatedOpenSSLConstant
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::DeprecatedReference
+  def self.callbacks_needed
+    [:on_const, :on_send, :on_csend, :on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::DisjunctiveAssignmentInConstructor
+  def self.callbacks_needed
+    [:on_def]
+  end
+end
+class RuboCop::Cop::Lint::DuplicateBranch
+  def self.callbacks_needed
+    [:on_case_match, :on_if, :on_case, :on_rescue, :on_branching_statement]
+  end
+end
+class RuboCop::Cop::Lint::DuplicateCaseCondition
+  def self.callbacks_needed
+    [:on_case]
+  end
+end
+class RuboCop::Cop::Lint::DuplicateElsifCondition
+  def self.callbacks_needed
+    [:on_if]
+  end
+end
+class RuboCop::Cop::Lint::DuplicateHashKey
+  def self.callbacks_needed
+    [:on_hash]
+  end
+end
+class RuboCop::Cop::Lint::DuplicateMagicComment
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::DuplicateMatchPattern
+  def self.callbacks_needed
+    [:on_case_match]
+  end
+end
+class RuboCop::Cop::Lint::DuplicateMethods
+  def self.callbacks_needed
+    [:on_def, :on_defs, :on_send, :on_new_investigation, :on_alias, :on_undef]
+  end
+end
+class RuboCop::Cop::Lint::DuplicateRegexpCharacterClassElement
+  def self.callbacks_needed
+    [:on_regexp]
+  end
+end
+class RuboCop::Cop::Lint::DuplicateRequire
+  def self.callbacks_needed
+    [:on_send, :on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::DuplicateRescueException
+  def self.callbacks_needed
+    [:on_rescue]
+  end
+end
+class RuboCop::Cop::Lint::DuplicateSetElement
+  def self.callbacks_needed
+    [:on_send, :on_csend]
+  end
+end
+class RuboCop::Cop::Lint::EachWithObjectArgument
+  def self.callbacks_needed
+    [:on_send, :on_csend]
+  end
+end
+class RuboCop::Cop::Lint::ElseLayout
+  def self.callbacks_needed
+    [:on_if]
+  end
+end
+class RuboCop::Cop::Lint::EmptyBlock
+  def self.callbacks_needed
+    [:on_block]
+  end
+end
+class RuboCop::Cop::Lint::EmptyClass
+  def self.callbacks_needed
+    [:on_sclass, :on_class]
+  end
+end
+class RuboCop::Cop::Lint::EmptyConditionalBody
+  def self.callbacks_needed
+    [:on_if]
+  end
+end
+class RuboCop::Cop::Lint::EmptyEnsure
+  def self.callbacks_needed
+    [:on_ensure]
+  end
+end
+class RuboCop::Cop::Lint::EmptyExpression
+  def self.callbacks_needed
+    [:on_begin]
+  end
+end
+class RuboCop::Cop::Lint::EmptyFile
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::EmptyInPattern
+  def self.callbacks_needed
+    [:on_case_match]
+  end
+end
+class RuboCop::Cop::Lint::EmptyInterpolation
+  def self.callbacks_needed
+    [:on_interpolation, :on_node_with_interpolations, :on_dstr, :on_dsym, :on_xstr, :on_regexp]
+  end
+end
+class RuboCop::Cop::Lint::EmptyWhen
+  def self.callbacks_needed
+    [:on_case]
+  end
+end
+class RuboCop::Cop::Lint::EnsureReturn
+  def self.callbacks_needed
+    [:on_ensure]
+  end
+end
+class RuboCop::Cop::Lint::ErbNewArguments
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::FlipFlop
+  def self.callbacks_needed
+    [:on_iflipflop, :on_eflipflop]
+  end
+end
+class RuboCop::Cop::Lint::FloatComparison
+  def self.callbacks_needed
+    [:on_send, :on_csend, :on_case]
+  end
+end
+class RuboCop::Cop::Lint::FloatOutOfRange
+  def self.callbacks_needed
+    [:on_float]
+  end
+end
+class RuboCop::Cop::Lint::FormatParameterMismatch
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::HashCompareByIdentity
+  def self.callbacks_needed
+    [:on_csend, :on_send]
+  end
+end
+class RuboCop::Cop::Lint::HashNewWithKeywordArgumentsAsDefault
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::IdentityComparison
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::ImplicitStringConcatenation
+  def self.callbacks_needed
+    [:on_dstr]
+  end
+end
+class RuboCop::Cop::Lint::IncompatibleIoSelectWithFiberScheduler
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::IneffectiveAccessModifier
+  def self.callbacks_needed
+    [:on_class, :on_module]
+  end
+end
+class RuboCop::Cop::Lint::InheritException
+  def self.callbacks_needed
+    [:on_send, :on_class]
+  end
+end
+class RuboCop::Cop::Lint::InterpolationCheck
+  def self.callbacks_needed
+    [:on_dstr, :on_str]
+  end
+end
+class RuboCop::Cop::Lint::ItWithoutArgumentsInBlock
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::LambdaWithoutLiteralBlock
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::LiteralAsCondition
+  def self.callbacks_needed
+    [:on_case_match, :on_if, :on_while, :on_until, :on_send, :on_or, :on_and, :on_while_post, :on_until_post, :on_case]
+  end
+end
+class RuboCop::Cop::Lint::LiteralAssignmentInCondition
+  def self.callbacks_needed
+    [:on_if, :on_while, :on_until]
+  end
+end
+class RuboCop::Cop::Lint::LiteralInInterpolation
+  def self.callbacks_needed
+    [:on_interpolation, :on_node_with_interpolations, :on_dstr, :on_dsym, :on_xstr, :on_regexp]
+  end
+end
+class RuboCop::Cop::Lint::Loop
+  def self.callbacks_needed
+    [:on_until_post, :on_while_post]
+  end
+end
+class RuboCop::Cop::Lint::MisplacedMagicComment
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::MissingCopEnableDirective
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::MissingSuper
+  def self.callbacks_needed
+    [:on_defs, :on_def]
+  end
+end
+class RuboCop::Cop::Lint::MixedCaseRange
+  def self.callbacks_needed
+    [:on_irange, :on_erange, :on_regexp]
+  end
+end
+class RuboCop::Cop::Lint::MixedRegexpCaptureTypes
+  def self.callbacks_needed
+    [:on_regexp]
+  end
+end
+class RuboCop::Cop::Lint::MultipleComparison
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::NameTypo
+  def self.callbacks_needed
+    [:on_const, :on_send, :on_csend, :on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::NestedMethodDefinition
+  def self.callbacks_needed
+    [:on_defs, :on_def]
+  end
+end
+class RuboCop::Cop::Lint::NestedPercentLiteral
+  def self.callbacks_needed
+    [:on_array, :on_percent_literal]
+  end
+end
+class RuboCop::Cop::Lint::NextWithoutAccumulator
+  def self.callbacks_needed
+    [:on_itblock, :on_block_body_of_reduce, :on_block, :on_numblock]
+  end
+end
+class RuboCop::Cop::Lint::NoReturnInBeginEndBlocks
+  def self.callbacks_needed
+    [:on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_or_asgn, :on_casgn, :on_op_asgn]
+  end
+end
+class RuboCop::Cop::Lint::NonAtomicFileOperation
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::NonDeterministicRequireOrder
+  def self.callbacks_needed
+    [:on_block_pass, :on_block, :on_numblock]
+  end
+end
+class RuboCop::Cop::Lint::NonLocalExitFromIterator
+  def self.callbacks_needed
+    [:on_return]
+  end
+end
+class RuboCop::Cop::Lint::NumberedParameterAssignment
+  def self.callbacks_needed
+    [:on_lvasgn]
+  end
+end
+class RuboCop::Cop::Lint::NumericOperationWithConstantResult
+  def self.callbacks_needed
+    [:on_send, :on_csend, :on_op_asgn]
+  end
+end
+class RuboCop::Cop::Lint::OrAssignmentToConstant
+  def self.callbacks_needed
+    [:on_or_asgn]
+  end
+end
+class RuboCop::Cop::Lint::OrderedMagicComments
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::OutOfRangeRegexpRef
+  def self.callbacks_needed
+    [:on_in_pattern, :on_match_with_lvasgn, :after_send, :after_csend, :on_new_investigation, :on_nth_ref, :on_when]
+  end
+end
+class RuboCop::Cop::Lint::ParenthesesAsGroupedExpression
+  def self.callbacks_needed
+    [:on_send, :on_csend]
+  end
+end
+class RuboCop::Cop::Lint::PercentStringArray
+  def self.callbacks_needed
+    [:on_array, :on_percent_literal]
+  end
+end
+class RuboCop::Cop::Lint::PercentSymbolArray
+  def self.callbacks_needed
+    [:on_percent_literal, :on_array]
+  end
+end
+class RuboCop::Cop::Lint::RaiseException
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::RandOne
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::RedundantCopDisableDirective
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::RedundantCopEnableDirective
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::RedundantDirGlobSort
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::RedundantRegexpQuantifiers
+  def self.callbacks_needed
+    [:on_regexp]
+  end
+end
+class RuboCop::Cop::Lint::RedundantRequireStatement
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::RedundantSafeNavigation
+  def self.callbacks_needed
+    [:on_csend, :on_or]
+  end
+end
+class RuboCop::Cop::Lint::RedundantSplatExpansion
+  def self.callbacks_needed
+    [:on_splat]
+  end
+end
+class RuboCop::Cop::Lint::RedundantStringCoercion
+  def self.callbacks_needed
+    [:on_send, :on_interpolation, :on_node_with_interpolations, :on_dstr, :on_dsym, :on_xstr, :on_regexp]
+  end
+end
+class RuboCop::Cop::Lint::RedundantTypeConversion
+  def self.callbacks_needed
+    [:on_send, :on_csend]
+  end
+end
+class RuboCop::Cop::Lint::RedundantWithIndex
+  def self.callbacks_needed
+    [:on_itblock, :on_block, :on_numblock]
+  end
+end
+class RuboCop::Cop::Lint::RedundantWithObject
+  def self.callbacks_needed
+    [:on_itblock, :on_block, :on_numblock]
+  end
+end
+class RuboCop::Cop::Lint::RefinementImportMethods
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::RegexpAsCondition
+  def self.callbacks_needed
+    [:on_match_current_line]
+  end
+end
+class RuboCop::Cop::Lint::RequireParentheses
+  def self.callbacks_needed
+    [:on_send, :on_csend]
+  end
+end
+class RuboCop::Cop::Lint::RequireRangeParentheses
+  def self.callbacks_needed
+    [:on_irange, :on_erange]
+  end
+end
+class RuboCop::Cop::Lint::RequireRelativeSelfPath
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::RescueException
+  def self.callbacks_needed
+    [:on_resbody]
+  end
+end
+class RuboCop::Cop::Lint::RescueType
+  def self.callbacks_needed
+    [:on_resbody]
+  end
+end
+class RuboCop::Cop::Lint::ReturnInVoidContext
+  def self.callbacks_needed
+    [:on_return]
+  end
+end
+class RuboCop::Cop::Lint::SafeNavigationChain
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::SafeNavigationConsistency
+  def self.callbacks_needed
+    [:on_or, :on_and]
+  end
+end
+class RuboCop::Cop::Lint::SafeNavigationWithEmpty
+  def self.callbacks_needed
+    [:on_if]
+  end
+end
+class RuboCop::Cop::Lint::ScriptPermission
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::SelfAssignment
+  def self.callbacks_needed
+    [:on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_casgn, :on_send, :on_csend, :on_masgn, :on_or_asgn, :on_and_asgn]
+  end
+end
+class RuboCop::Cop::Lint::SendWithMixinArgument
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::ShadowedArgument
+  def self.callbacks_needed
+    [:after_leaving_scope]
+  end
+end
+class RuboCop::Cop::Lint::ShadowedException
+  def self.callbacks_needed
+    [:on_rescue]
+  end
+end
+class RuboCop::Cop::Lint::SharedMutableDefault
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::StructNewOverride
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::SuperArgumentMismatch
+  def self.callbacks_needed
+    [:on_super]
+  end
+end
+class RuboCop::Cop::Lint::SuppressedException
+  def self.callbacks_needed
+    [:on_resbody]
+  end
+end
+class RuboCop::Cop::Lint::SuppressedExceptionInNumberConversion
+  def self.callbacks_needed
+    [:on_rescue]
+  end
+end
+class RuboCop::Cop::Lint::SymbolConversion
+  def self.callbacks_needed
+    [:on_sym, :on_send, :on_hash]
+  end
+end
+class RuboCop::Cop::Lint::Syntax
+  def self.callbacks_needed
+    [:on_other_file]
+  end
+end
+class RuboCop::Cop::Lint::ToEnumArguments
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::ToJSON
+  def self.callbacks_needed
+    [:on_defs, :on_def]
+  end
+end
+class RuboCop::Cop::Lint::TopLevelReturnWithArgument
+  def self.callbacks_needed
+    [:on_return]
+  end
+end
+class RuboCop::Cop::Lint::TrailingCommaInAttributeDeclaration
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::TripleQuotes
+  def self.callbacks_needed
+    [:on_dstr]
+  end
+end
+class RuboCop::Cop::Lint::UnderscorePrefixedVariableName
+  def self.callbacks_needed
+    [:after_leaving_scope]
+  end
+end
+class RuboCop::Cop::Lint::UnescapedBracketInRegexp
+  def self.callbacks_needed
+    [:on_send, :on_regexp]
+  end
+end
+class RuboCop::Cop::Lint::UnexpectedBlockArity
+  def self.callbacks_needed
+    [:on_itblock, :on_numblock, :on_block]
+  end
+end
+class RuboCop::Cop::Lint::UnifiedInteger
+  def self.callbacks_needed
+    [:on_const]
+  end
+end
+class RuboCop::Cop::Lint::UnmodifiedReduceAccumulator
+  def self.callbacks_needed
+    [:on_block, :on_numblock, :on_itblock]
+  end
+end
+class RuboCop::Cop::Lint::UnreachableCode
+  def self.callbacks_needed
+    [:on_begin, :on_kwbegin, :on_block, :on_numblock, :on_itblock, :after_block]
+  end
+end
+class RuboCop::Cop::Lint::UnreachableLoop
+  def self.callbacks_needed
+    [:on_while_post, :on_until_post, :on_while, :on_until, :on_numblock, :on_itblock, :on_block, :on_for]
+  end
+end
+class RuboCop::Cop::Lint::UnreachablePatternBranch
+  def self.callbacks_needed
+    [:on_case_match]
+  end
+end
+class RuboCop::Cop::Lint::UnusedBlockArgument
+  def self.callbacks_needed
+    [:after_leaving_scope]
+  end
+end
+class RuboCop::Cop::Lint::UnusedMethodArgument
+  def self.callbacks_needed
+    [:after_leaving_scope]
+  end
+end
+class RuboCop::Cop::Lint::UriEscapeUnescape
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::UriRegexp
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::UselessAccessModifier
+  def self.callbacks_needed
+    [:on_class, :on_block, :on_module, :on_sclass, :on_itblock, :on_numblock, :on_begin]
+  end
+end
+class RuboCop::Cop::Lint::UselessAssignment
+  def self.callbacks_needed
+    [:after_leaving_scope]
+  end
+end
+class RuboCop::Cop::Lint::UselessConstantScoping
+  def self.callbacks_needed
+    [:on_casgn]
+  end
+end
+class RuboCop::Cop::Lint::UselessDefaultValueArgument
+  def self.callbacks_needed
+    [:on_send, :on_csend]
+  end
+end
+class RuboCop::Cop::Lint::UselessDefined
+  def self.callbacks_needed
+    [:on_defined?]
+  end
+end
+class RuboCop::Cop::Lint::UselessElseWithoutRescue
+  def self.callbacks_needed
+    [:on_new_investigation]
+  end
+end
+class RuboCop::Cop::Lint::UselessMethodDefinition
+  def self.callbacks_needed
+    [:on_defs, :on_def]
+  end
+end
+class RuboCop::Cop::Lint::UselessNumericOperation
+  def self.callbacks_needed
+    [:on_send, :on_csend, :on_op_asgn]
+  end
+end
+class RuboCop::Cop::Lint::UselessOr
+  def self.callbacks_needed
+    [:on_or]
+  end
+end
+class RuboCop::Cop::Lint::UselessRescue
+  def self.callbacks_needed
+    [:on_rescue]
+  end
+end
+class RuboCop::Cop::Lint::UselessRuby2Keywords
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::UselessSetterCall
+  def self.callbacks_needed
+    [:on_defs, :on_def]
+  end
+end
+class RuboCop::Cop::Lint::UselessTimes
+  def self.callbacks_needed
+    [:on_send]
+  end
+end
+class RuboCop::Cop::Lint::Void
+  def self.callbacks_needed
+    [:on_block, :on_numblock, :on_itblock, :on_begin, :on_kwbegin, :on_ensure]
   end
 end

@@ -320,6 +320,35 @@ index bb660d1..e1372a5 100644
        end
      end
  
+diff --git a/lib/rubocop/cop/force.rb b/lib/rubocop/cop/force.rb
+index 7857cb9..33b8663 100644
+--- a/lib/rubocop/cop/force.rb
++++ b/lib/rubocop/cop/force.rb
+@@ -37,13 +37,17 @@ module RuboCop
+         self.class.force_name
+       end
+ 
+-      def run_hook(method_name, *args)
+-        cops.each do |cop|
+-          next unless cop.respond_to?(method_name)
+-
+-          cop.public_send(method_name, *args)
+-        rescue StandardError
+-          raise HookError, cop
++      # Spinel compiles the send by a name held in a variable as a branch
++      # over every method of the program; VariableForce names each hook there.
++      unless RUBY_ENGINE == 'spinel'
++        def run_hook(method_name, *args)
++          cops.each do |cop|
++            next unless cop.respond_to?(method_name)
++
++            cop.public_send(method_name, *args)
++          rescue StandardError
++            raise HookError, cop
++          end
+         end
+       end
+ 
 diff --git a/lib/rubocop/cop/layout/extra_spacing.rb b/lib/rubocop/cop/layout/extra_spacing.rb
 index b056d97..616f14d 100644
 --- a/lib/rubocop/cop/layout/extra_spacing.rb
@@ -423,6 +452,345 @@ index f23921c..d6191b9 100644
  
          qualified_name = "#{name}::#{constant_name}"
  
+diff --git a/lib/rubocop/cop/lint/debugger.rb b/lib/rubocop/cop/lint/debugger.rb
+index 152e562..6a207c9 100644
+--- a/lib/rubocop/cop/lint/debugger.rb
++++ b/lib/rubocop/cop/lint/debugger.rb
+@@ -125,7 +125,7 @@ module RuboCop
+ 
+         def assumed_usage_context?(node)
+           # Basically, debugger methods are not used as a method argument without arguments.
+-          return false unless node.arguments.empty? && node.each_ancestor(:call).any?
++          return false unless node.arguments.empty? && node.each_ancestor(:call).any? { |n| n }
+           return true if assumed_argument?(node)
+ 
+           node.each_ancestor.none? do |ancestor|
+diff --git a/lib/rubocop/cop/lint/duplicate_methods.rb b/lib/rubocop/cop/lint/duplicate_methods.rb
+index ed8891f..84381f5 100644
+--- a/lib/rubocop/cop/lint/duplicate_methods.rb
++++ b/lib/rubocop/cop/lint/duplicate_methods.rb
+@@ -379,7 +379,7 @@ module RuboCop
+         end
+ 
+         def inside_condition?(node)
+-          node.each_ancestor(:if, :case, :case_match).any?
++          node.each_ancestor(:if, :case, :case_match).any? { |n| n }
+         end
+ 
+         def message_for_dup(node, method_name, key)
+@@ -443,7 +443,7 @@ module RuboCop
+             ["#{humanize_scope(scope)}#{name}"]
+           elsif (anon_block = anonymous_class_block(node))
+             base = qualified_name(anon_block.parent_module_name, nil, 'Object')
+-            scope = node.each_ancestor(:sclass).any? ? "#<Class:#{base}>" : base
++            scope = node.each_ancestor(:sclass).any? { |n| n } ? "#<Class:#{base}>" : base
+             ["#{humanize_scope(scope)}#{name}", anon_block_scope_id(anon_block)]
+           else
+             sclass_method_name(node, name)
+@@ -644,7 +644,7 @@ module RuboCop
+         def check_cross_file_duplicate(node, method_name)
+           return unless project_index
+           return if @intentionally_redefined.include?(method_name)
+-          return if node.each_ancestor(:any_def).any?
++          return if node.each_ancestor(:any_def).any? { |n| n }
+           return unless (prior = cross_file_prior_definition(method_name))
+ 
+           message = format(MSG, method: method_name,
+diff --git a/lib/rubocop/cop/lint/interpolation_check.rb b/lib/rubocop/cop/lint/interpolation_check.rb
+index 656ee7e..ca824b6 100644
+--- a/lib/rubocop/cop/lint/interpolation_check.rb
++++ b/lib/rubocop/cop/lint/interpolation_check.rb
+@@ -84,7 +84,7 @@ module RuboCop
+         end
+ 
+         def yield_outside_method?(interpolated_node, node)
+-          interpolated_node.each_node(:yield).any? && node.each_ancestor(:any_def).none?
++          interpolated_node.each_node(:yield).any? { |n| n } && node.each_ancestor(:any_def).none? { |n| n }
+         end
+       end
+     end
+diff --git a/lib/rubocop/cop/lint/missing_super.rb b/lib/rubocop/cop/lint/missing_super.rb
+index 6c55537..3a844d7 100644
+--- a/lib/rubocop/cop/lint/missing_super.rb
++++ b/lib/rubocop/cop/lint/missing_super.rb
+@@ -140,7 +140,7 @@ module RuboCop
+         end
+ 
+         def contains_super?(node)
+-          node.each_descendant(:super, :zsuper).any?
++          node.each_descendant(:super, :zsuper).any? { |n| n }
+         end
+ 
+         def inside_class_with_stateful_parent?(node)
+diff --git a/lib/rubocop/cop/lint/mixed_regexp_capture_types.rb b/lib/rubocop/cop/lint/mixed_regexp_capture_types.rb
+index 9155483..36d79c4 100644
+--- a/lib/rubocop/cop/lint/mixed_regexp_capture_types.rb
++++ b/lib/rubocop/cop/lint/mixed_regexp_capture_types.rb
+@@ -26,8 +26,8 @@ module RuboCop
+ 
+         def on_regexp(node)
+           return if node.interpolation?
+-          return if node.each_capture(named: false).none?
+-          return if node.each_capture(named: true).none?
++          return if node.each_capture(named: false).none? { |n| n }
++          return if node.each_capture(named: true).none? { |n| n }
+ 
+           add_offense(node)
+         end
+diff --git a/lib/rubocop/cop/lint/name_typo.rb b/lib/rubocop/cop/lint/name_typo.rb
+index c0e2f8d..5136ba7 100644
+--- a/lib/rubocop/cop/lint/name_typo.rb
++++ b/lib/rubocop/cop/lint/name_typo.rb
+@@ -132,7 +132,7 @@ module RuboCop
+         # `defined?(Foo::Bar)` probes whether a name exists; unknown names
+         # there are deliberate.
+         def defined_check?(node)
+-          node.each_ancestor(:defined?).any?
++          node.each_ancestor(:defined?).any? { |n| n }
+         end
+ 
+         def constant_typo_suggestion(node)
+diff --git a/lib/rubocop/cop/lint/or_assignment_to_constant.rb b/lib/rubocop/cop/lint/or_assignment_to_constant.rb
+index 0c2390e..0302160 100644
+--- a/lib/rubocop/cop/lint/or_assignment_to_constant.rb
++++ b/lib/rubocop/cop/lint/or_assignment_to_constant.rb
+@@ -30,7 +30,7 @@ module RuboCop
+           return unless node.lhs&.casgn_type?
+ 
+           add_offense(node.loc.operator) do |corrector|
+-            next if node.each_ancestor(:any_def).any?
++            next if node.each_ancestor(:any_def).any? { |n| n }
+ 
+             corrector.replace(node.loc.operator, '=')
+           end
+diff --git a/lib/rubocop/cop/lint/redundant_type_conversion.rb b/lib/rubocop/cop/lint/redundant_type_conversion.rb
+index bf60917..2217b28 100644
+--- a/lib/rubocop/cop/lint/redundant_type_conversion.rb
++++ b/lib/rubocop/cop/lint/redundant_type_conversion.rb
+@@ -237,11 +237,33 @@ module RuboCop
+           receiver.type?(*LITERAL_NODE_TYPES[node.method_name])
+         end
+ 
+-        def constructor?(node, receiver)
+-          matcher = CONSTRUCTOR_MAPPING[node.method_name]
+-          return false unless matcher
++        # Spinel compiles a public_send by a name held in a variable as a
++        # branch over every method of the program, so it calls each matcher
++        # by name there.
++        if RUBY_ENGINE == 'spinel'
++          def constructor?(node, receiver)
++            constructed = case node.method_name
++                          when :to_s then string_constructor?(receiver)
++                          when :to_i then integer_constructor?(receiver)
++                          when :to_f then float_constructor?(receiver)
++                          when :to_d then bigdecimal_constructor?(receiver)
++                          when :to_r then rational_constructor?(receiver)
++                          when :to_c then complex_constructor?(receiver)
++                          when :to_a then array_constructor?(receiver)
++                          when :to_h then hash_constructor?(receiver)
++                          when :to_set then set_constructor?(receiver)
++                          else return false
++                          end
++
++            constructed && !constructor_suppresses_exceptions?(receiver)
++          end
++        else
++          def constructor?(node, receiver)
++            matcher = CONSTRUCTOR_MAPPING[node.method_name]
++            return false unless matcher
+ 
+-          public_send(matcher, receiver) && !constructor_suppresses_exceptions?(receiver)
++            public_send(matcher, receiver) && !constructor_suppresses_exceptions?(receiver)
++          end
+         end
+ 
+         def constructor_suppresses_exceptions?(receiver)
+diff --git a/lib/rubocop/cop/lint/top_level_return_with_argument.rb b/lib/rubocop/cop/lint/top_level_return_with_argument.rb
+index de40f87..7b6361e 100644
+--- a/lib/rubocop/cop/lint/top_level_return_with_argument.rb
++++ b/lib/rubocop/cop/lint/top_level_return_with_argument.rb
+@@ -40,7 +40,7 @@ module RuboCop
+         # top-level return node's ancestors should not be of block, def, or
+         # defs type.
+         def top_level_return?(return_node)
+-          return_node.each_ancestor(:any_block, :any_def).none?
++          return_node.each_ancestor(:any_block, :any_def).none? { |n| n }
+         end
+       end
+     end
+diff --git a/lib/rubocop/cop/lint/unescaped_bracket_in_regexp.rb b/lib/rubocop/cop/lint/unescaped_bracket_in_regexp.rb
+index 4bda7de..2843f4d 100644
+--- a/lib/rubocop/cop/lint/unescaped_bracket_in_regexp.rb
++++ b/lib/rubocop/cop/lint/unescaped_bracket_in_regexp.rb
+@@ -50,7 +50,7 @@ module RuboCop
+ 
+         def on_send(node)
+           # Ignore nodes that contain interpolation
+-          return if node.each_descendant(:dstr).any?
++          return if node.each_descendant(:dstr).any? { |n| n }
+ 
+           regexp_constructor(node) do |text|
+             next unless verbatim_string?(text)
+diff --git a/lib/rubocop/cop/lint/unreachable_loop.rb b/lib/rubocop/cop/lint/unreachable_loop.rb
+index 918a212..82c9d36 100644
+--- a/lib/rubocop/cop/lint/unreachable_loop.rb
++++ b/lib/rubocop/cop/lint/unreachable_loop.rb
+@@ -193,7 +193,7 @@ module RuboCop
+             next if sibling.is_a?(Integer) || sibling.is_a?(Symbol)
+             next if sibling.loop_keyword? || loop_method?(sibling)
+ 
+-            sibling.each_descendant(*CONTINUE_KEYWORDS).any?
++            sibling.each_descendant(*CONTINUE_KEYWORDS).any? { |n| n }
+           end
+         end
+ 
+diff --git a/lib/rubocop/cop/lint/unused_method_argument.rb b/lib/rubocop/cop/lint/unused_method_argument.rb
+index d6924bc..2060269 100644
+--- a/lib/rubocop/cop/lint/unused_method_argument.rb
++++ b/lib/rubocop/cop/lint/unused_method_argument.rb
+@@ -106,7 +106,7 @@ module RuboCop
+           method_body = variable.scope.node.body
+           return false unless method_body
+ 
+-          method_body.yield_type? || method_body.each_descendant(:yield).any?
++          method_body.yield_type? || method_body.each_descendant(:yield).any? { |n| n }
+         end
+ 
+         def ignored_method?(body)
+diff --git a/lib/rubocop/cop/lint/useless_access_modifier.rb b/lib/rubocop/cop/lint/useless_access_modifier.rb
+index 93cc5ef..6d4d058 100644
+--- a/lib/rubocop/cop/lint/useless_access_modifier.rb
++++ b/lib/rubocop/cop/lint/useless_access_modifier.rb
+@@ -271,20 +271,31 @@ module RuboCop
+             any_method_definition?(child)
+         end
+ 
+-        def any_method_definition?(child)
+-          cop_config.fetch('MethodCreatingMethods', []).any? do |m|
+-            # Some users still have `"included"` in their `MethodCreatingMethods` configurations,
+-            # so to prevent Ruby method redefinition warnings let's just skip this value.
+-            next if m == 'included'
++        # Spinel cannot build a node pattern at run time, and the default
++        # configuration lists no MethodCreatingMethods.
++        if RUBY_ENGINE == 'spinel'
++          def any_method_definition?(_child)
++            names = cop_config.fetch('MethodCreatingMethods', []) - ['included']
++            raise NotImplementedError, 'MethodCreatingMethods needs a node pattern built at run time' unless names.empty?
++
++            false
++          end
++        else
++          def any_method_definition?(child)
++            cop_config.fetch('MethodCreatingMethods', []).any? do |m|
++              # Some users still have `"included"` in their `MethodCreatingMethods` configurations,
++              # so to prevent Ruby method redefinition warnings let's just skip this value.
++              next if m == 'included'
++
++              matcher_name = :"#{m}_method?"
++              unless respond_to?(matcher_name)
++                self.class.def_node_matcher matcher_name, <<~PATTERN
++                  {def (send nil? :#{m} ...)}
++                PATTERN
++              end
+ 
+-            matcher_name = :"#{m}_method?"
+-            unless respond_to?(matcher_name)
+-              self.class.def_node_matcher matcher_name, <<~PATTERN
+-                {def (send nil? :#{m} ...)}
+-              PATTERN
++              public_send(matcher_name, child)
+             end
+-
+-            public_send(matcher_name, child)
+           end
+         end
+ 
+@@ -298,20 +309,31 @@ module RuboCop
+             any_context_creating_methods?(child)
+         end
+ 
+-        def any_context_creating_methods?(child)
+-          # Some users still have `"included"` in their `ContextCreatingMethods` configurations,
+-          # so to prevent Ruby method redefinition warnings let's just skip this value.
+-          cop_config.fetch('ContextCreatingMethods', []).any? do |m|
+-            next if m == 'included'
+-
+-            matcher_name = :"#{m}_block?"
+-            unless respond_to?(matcher_name)
+-              self.class.def_node_matcher matcher_name, <<~PATTERN
+-                (any_block (send {nil? const} {:#{m}} ...) ...)
+-              PATTERN
+-            end
++        # Spinel cannot build a node pattern at run time, and the default
++        # configuration lists no ContextCreatingMethods.
++        if RUBY_ENGINE == 'spinel'
++          def any_context_creating_methods?(_child)
++            names = cop_config.fetch('ContextCreatingMethods', []) - ['included']
++            raise NotImplementedError, 'ContextCreatingMethods needs a node pattern built at run time' unless names.empty?
+ 
+-            public_send(matcher_name, child)
++            false
++          end
++        else
++          def any_context_creating_methods?(child)
++            # Some users still have `"included"` in their `ContextCreatingMethods` configurations,
++            # so to prevent Ruby method redefinition warnings let's just skip this value.
++            cop_config.fetch('ContextCreatingMethods', []).any? do |m|
++              next if m == 'included'
++
++              matcher_name = :"#{m}_block?"
++              unless respond_to?(matcher_name)
++                self.class.def_node_matcher matcher_name, <<~PATTERN
++                  (any_block (send {nil? const} {:#{m}} ...) ...)
++                PATTERN
++              end
++
++              public_send(matcher_name, child)
++            end
+           end
+         end
+       end
+diff --git a/lib/rubocop/cop/lint/useless_ruby2_keywords.rb b/lib/rubocop/cop/lint/useless_ruby2_keywords.rb
+index f528ab0..ed37bbb 100644
+--- a/lib/rubocop/cop/lint/useless_ruby2_keywords.rb
++++ b/lib/rubocop/cop/lint/useless_ruby2_keywords.rb
+@@ -124,8 +124,8 @@ module RuboCop
+         def allowed_arguments?(arguments)
+           return false if arguments.empty?
+ 
+-          arguments.each_child_node(:restarg).any? &&
+-            arguments.each_child_node(:kwarg, :kwoptarg, :kwrestarg).none?
++          arguments.each_child_node(:restarg).any? { |n| n } &&
++            arguments.each_child_node(:kwarg, :kwoptarg, :kwrestarg).none? { |n| n }
+         end
+       end
+     end
+diff --git a/lib/rubocop/cop/lint/useless_times.rb b/lib/rubocop/cop/lint/useless_times.rb
+index 1f7b602..0fcd0f7 100644
+--- a/lib/rubocop/cop/lint/useless_times.rb
++++ b/lib/rubocop/cop/lint/useless_times.rb
+@@ -115,7 +115,7 @@ module RuboCop
+         end
+ 
+         def replaceable_reference?(variable)
+-          return false if variable.parent.pin_type? || variable.each_ancestor(:defined?).any?
++          return false if variable.parent.pin_type? || variable.each_ancestor(:defined?).any? { |n| n }
+ 
+           !variable.parent.pair_type? || !variable.parent.value_omission?
+         end
+diff --git a/lib/rubocop/cop/lint/void.rb b/lib/rubocop/cop/lint/void.rb
+index 0096503..3783ba8 100644
+--- a/lib/rubocop/cop/lint/void.rb
++++ b/lib/rubocop/cop/lint/void.rb
+@@ -205,7 +205,7 @@ module RuboCop
+           end
+ 
+           add_offense(node, message: format(LIT_MSG, lit: node.source)) do |corrector|
+-            next if node.each_descendant(:begin).any?
++            next if node.each_descendant(:begin).any? { |n| n }
+ 
+             autocorrect_void_expression(corrector, node)
+           end
 diff --git a/lib/rubocop/cop/mixin.rb b/lib/rubocop/cop/mixin.rb
 index 45e1bf6..bb98192 100644
 --- a/lib/rubocop/cop/mixin.rb
@@ -627,6 +995,19 @@ index 19dab1f..1230e90 100644
          end
        end
  
+diff --git a/lib/rubocop/cop/mixin/frozen_string_literal.rb b/lib/rubocop/cop/mixin/frozen_string_literal.rb
+index f143fb8..de037bc 100644
+--- a/lib/rubocop/cop/mixin/frozen_string_literal.rb
++++ b/lib/rubocop/cop/mixin/frozen_string_literal.rb
+@@ -29,7 +29,7 @@ module RuboCop
+ 
+       def uninterpolated_string?(node)
+         node.str_type? || (
+-          node.dstr_type? && node.each_descendant(:begin, :ivar, :cvar, :gvar).none?
++          node.dstr_type? && node.each_descendant(:begin, :ivar, :cvar, :gvar).none? { |n| n }
+         )
+       end
+ 
 diff --git a/lib/rubocop/cop/offense.rb b/lib/rubocop/cop/offense.rb
 index a2a0c5c..88859a9 100644
 --- a/lib/rubocop/cop/offense.rb
@@ -725,33 +1106,460 @@ index 676988f..274731a 100644
          @warnings = {}
          @unqualified_cop_names = nil
        end
-diff --git a/lib/rubocop/cop/util.rb b/lib/rubocop/cop/util.rb
-index 06829b5..a881243 100644
---- a/lib/rubocop/cop/util.rb
-+++ b/lib/rubocop/cop/util.rb
-@@ -193,12 +193,16 @@ module RuboCop
-           enforced_style.sub(/^Enforced/, 'Supported').sub('Style', 'Styles')
+diff --git a/lib/rubocop/cop/variable_force.rb b/lib/rubocop/cop/variable_force.rb
+index 907b044..1353473 100644
+--- a/lib/rubocop/cop/variable_force.rb
++++ b/lib/rubocop/cop/variable_force.rb
+@@ -379,7 +379,7 @@ module RuboCop
+         # Note that `rescue` must be considered as branching because of
+         # the `retry` keyword.
+         loop_assignments.each do |assignment|
+-          assignment.reference!(loop_node) if assignment.node.each_ancestor(*BRANCH_NODES).any?
++          assignment.reference!(loop_node) if assignment.node.each_ancestor(*BRANCH_NODES).any? { |n| n }
+         end
+         loop_assignments.last&.reference!(loop_node)
+       end
+@@ -393,17 +393,85 @@ module RuboCop
        end
  
--      def parse_regexp(text)
--        Regexp::Parser.parse(text)
--      rescue Regexp::Parser::Error
--        # Upon encountering an invalid regular expression,
--        # we aim to proceed and identify any remaining potential offenses.
--        nil
-+      # The Spinel build of the Layout cops leaves regexp_parser out, and
-+      # Spinel resolves the constants of every method it loads.
-+      unless RUBY_ENGINE == 'spinel'
-+        def parse_regexp(text)
-+          Regexp::Parser.parse(text)
-+        rescue Regexp::Parser::Error
-+          # Upon encountering an invalid regular expression,
-+          # we aim to proceed and identify any remaining potential offenses.
-+          nil
+       # Hooks invoked by VariableTable.
+-      %i[
+-        before_entering_scope
+-        after_entering_scope
+-        before_leaving_scope
+-        after_leaving_scope
+-        before_declaring_variable
+-        after_declaring_variable
+-      ].each do |hook|
+-        define_method(hook) do |arg|
+-          # Invoke hook in cops.
+-          run_hook(hook, arg, variable_table)
++      # Spinel compiles a call by a name held in a variable (run_hook's
++      # public_send) as a branch over every method of the program, too large
++      # for the C compiler, so each hook calls the cops by its own name there.
++      if RUBY_ENGINE == 'spinel'
++        def before_entering_scope(arg)
++          cops.each do |cop|
++            next unless cop.respond_to?(:before_entering_scope)
++        
++            cop.before_entering_scope(arg, variable_table)
++          rescue StandardError
++            raise HookError, cop
++          end
 +        end
++
++        def after_entering_scope(arg)
++          cops.each do |cop|
++            next unless cop.respond_to?(:after_entering_scope)
++        
++            cop.after_entering_scope(arg, variable_table)
++          rescue StandardError
++            raise HookError, cop
++          end
++        end
++
++        def before_leaving_scope(arg)
++          cops.each do |cop|
++            next unless cop.respond_to?(:before_leaving_scope)
++        
++            cop.before_leaving_scope(arg, variable_table)
++          rescue StandardError
++            raise HookError, cop
++          end
++        end
++
++        def after_leaving_scope(arg)
++          cops.each do |cop|
++            next unless cop.respond_to?(:after_leaving_scope)
++        
++            cop.after_leaving_scope(arg, variable_table)
++          rescue StandardError
++            raise HookError, cop
++          end
++        end
++
++        def before_declaring_variable(arg)
++          cops.each do |cop|
++            next unless cop.respond_to?(:before_declaring_variable)
++        
++            cop.before_declaring_variable(arg, variable_table)
++          rescue StandardError
++            raise HookError, cop
++          end
++        end
++
++        def after_declaring_variable(arg)
++          cops.each do |cop|
++            next unless cop.respond_to?(:after_declaring_variable)
++        
++            cop.after_declaring_variable(arg, variable_table)
++          rescue StandardError
++            raise HookError, cop
++          end
++        end
++        # VariableTable calls them by name, not through send, so they are public here.
++        public :before_entering_scope, :after_entering_scope, :before_leaving_scope,
++               :after_leaving_scope, :before_declaring_variable, :after_declaring_variable
++      else
++        %i[
++          before_entering_scope
++          after_entering_scope
++          before_leaving_scope
++          after_leaving_scope
++          before_declaring_variable
++          after_declaring_variable
++        ].each do |hook|
++          define_method(hook) do |arg|
++            # Invoke hook in cops.
++            run_hook(hook, arg, variable_table)
++          end
+         end
        end
  
-       private
+diff --git a/lib/rubocop/cop/variable_force/branch.rb b/lib/rubocop/cop/variable_force/branch.rb
+index 7e4dbab..ecc2b9b 100644
+--- a/lib/rubocop/cop/variable_force/branch.rb
++++ b/lib/rubocop/cop/variable_force/branch.rb
+@@ -67,6 +67,21 @@ module RuboCop
+             end
+           end
+ 
++          # What a predicate of define_predicate answers. Spinel defines no
++          # method whose name is held in a variable, so each branch class
++          # writes its predicates as defs that call this there.
++          def child_at?(child_index)
++            target_node = control_node.children[child_index]
++
++            # We don't use Kernel#Array here
++            # because it invokes Node#to_a rather than wrapping with an array.
++            if target_node.is_a?(Array)
++              target_node.any? { |node| node.equal?(child_node) }
++            else
++              target_node.equal?(child_node)
++            end
++          end
++
+           def control_node
+             child_node.parent
+           end
+@@ -166,9 +181,15 @@ module RuboCop
+         class If < Base
+           include SimpleConditional
+ 
+-          define_predicate :conditional_clause?, child_index: 0
+-          define_predicate :truthy_body?,        child_index: 1
+-          define_predicate :falsey_body?,        child_index: 2
++          if RUBY_ENGINE == 'spinel'
++            def conditional_clause? = child_at?(0)
++            def truthy_body? = child_at?(1)
++            def falsey_body? = child_at?(2)
++          else
++            define_predicate :conditional_clause?, child_index: 0
++            define_predicate :truthy_body?,        child_index: 1
++            define_predicate :falsey_body?,        child_index: 2
++          end
+         end
+ 
+         # while conditional_clause
+@@ -177,8 +198,13 @@ module RuboCop
+         class While < Base
+           include SimpleConditional
+ 
+-          define_predicate :conditional_clause?, child_index: 0
+-          define_predicate :loop_body?,          child_index: 1
++          if RUBY_ENGINE == 'spinel'
++            def conditional_clause? = child_at?(0)
++            def loop_body? = child_at?(1)
++          else
++            define_predicate :conditional_clause?, child_index: 0
++            define_predicate :loop_body?,          child_index: 1
++          end
+         end
+ 
+         # until conditional_clause
+@@ -187,8 +213,13 @@ module RuboCop
+         class Until < Base
+           include SimpleConditional
+ 
+-          define_predicate :conditional_clause?, child_index: 0
+-          define_predicate :loop_body?,          child_index: 1
++          if RUBY_ENGINE == 'spinel'
++            def conditional_clause? = child_at?(0)
++            def loop_body? = child_at?(1)
++          else
++            define_predicate :conditional_clause?, child_index: 0
++            define_predicate :loop_body?,          child_index: 1
++          end
+         end
+ 
+         # begin
+@@ -197,8 +228,13 @@ module RuboCop
+         class WhilePost < Base
+           include SimpleConditional
+ 
+-          define_predicate :conditional_clause?, child_index: 0
+-          define_predicate :loop_body?,          child_index: 1
++          if RUBY_ENGINE == 'spinel'
++            def conditional_clause? = child_at?(0)
++            def loop_body? = child_at?(1)
++          else
++            define_predicate :conditional_clause?, child_index: 0
++            define_predicate :loop_body?,          child_index: 1
++          end
+         end
+ 
+         # begin
+@@ -207,8 +243,13 @@ module RuboCop
+         class UntilPost < Base
+           include SimpleConditional
+ 
+-          define_predicate :conditional_clause?, child_index: 0
+-          define_predicate :loop_body?,          child_index: 1
++          if RUBY_ENGINE == 'spinel'
++            def conditional_clause? = child_at?(0)
++            def loop_body? = child_at?(1)
++          else
++            define_predicate :conditional_clause?, child_index: 0
++            define_predicate :loop_body?,          child_index: 1
++          end
+         end
+ 
+         # case target
+@@ -217,9 +258,15 @@ module RuboCop
+         #   else_body
+         # end
+         class Case < Base
+-          define_predicate :target?,      child_index: 0
+-          define_predicate :when_clause?, child_index: 1..-2
+-          define_predicate :else_body?,   child_index: -1
++          if RUBY_ENGINE == 'spinel'
++            def target? = child_at?(0)
++            def when_clause? = child_at?(1..-2)
++            def else_body? = child_at?(-1)
++          else
++            define_predicate :target?,      child_index: 0
++            define_predicate :when_clause?, child_index: 1..-2
++            define_predicate :else_body?,   child_index: -1
++          end
+ 
+           def always_run?
+             target?
+@@ -232,9 +279,15 @@ module RuboCop
+         #   else_body
+         # end
+         class CaseMatch < Base
+-          define_predicate :target?,     child_index: 0
+-          define_predicate :in_pattern?, child_index: 1..-2
+-          define_predicate :else_body?,  child_index: -1
++          if RUBY_ENGINE == 'spinel'
++            def target? = child_at?(0)
++            def in_pattern? = child_at?(1..-2)
++            def else_body? = child_at?(-1)
++          else
++            define_predicate :target?,     child_index: 0
++            define_predicate :in_pattern?, child_index: 1..-2
++            define_predicate :else_body?,  child_index: -1
++          end
+ 
+           def always_run?
+             target?
+@@ -245,9 +298,15 @@ module RuboCop
+         #   loop_body
+         # end
+         class For < Base
+-          define_predicate :element?,    child_index: 0
+-          define_predicate :collection?, child_index: 1
+-          define_predicate :loop_body?,  child_index: 2
++          if RUBY_ENGINE == 'spinel'
++            def element? = child_at?(0)
++            def collection? = child_at?(1)
++            def loop_body? = child_at?(2)
++          else
++            define_predicate :element?,    child_index: 0
++            define_predicate :collection?, child_index: 1
++            define_predicate :loop_body?,  child_index: 2
++          end
+ 
+           def always_run?
+             element? || collection?
+@@ -265,40 +324,65 @@ module RuboCop
+         class And < Base
+           include Operator
+ 
+-          define_predicate :left_body?,  child_index: 0
+-          define_predicate :right_body?, child_index: 1
++          if RUBY_ENGINE == 'spinel'
++            def left_body? = child_at?(0)
++            def right_body? = child_at?(1)
++          else
++            define_predicate :left_body?,  child_index: 0
++            define_predicate :right_body?, child_index: 1
++          end
+         end
+ 
+         # left_body &&= right_body
+         class AndAsgn < Base
+           include Operator
+ 
+-          define_predicate :left_body?,  child_index: 0
+-          define_predicate :right_body?, child_index: 1
++          if RUBY_ENGINE == 'spinel'
++            def left_body? = child_at?(0)
++            def right_body? = child_at?(1)
++          else
++            define_predicate :left_body?,  child_index: 0
++            define_predicate :right_body?, child_index: 1
++          end
+         end
+ 
+         # left_body || right_body
+         class Or < Base
+           include Operator
+ 
+-          define_predicate :left_body?,  child_index: 0
+-          define_predicate :right_body?, child_index: 1
++          if RUBY_ENGINE == 'spinel'
++            def left_body? = child_at?(0)
++            def right_body? = child_at?(1)
++          else
++            define_predicate :left_body?,  child_index: 0
++            define_predicate :right_body?, child_index: 1
++          end
+         end
+ 
+         # left_body ||= right_body
+         class OrAsgn < Base
+           include Operator
+ 
+-          define_predicate :left_body?,  child_index: 0
+-          define_predicate :right_body?, child_index: 1
++          if RUBY_ENGINE == 'spinel'
++            def left_body? = child_at?(0)
++            def right_body? = child_at?(1)
++          else
++            define_predicate :left_body?,  child_index: 0
++            define_predicate :right_body?, child_index: 1
++          end
+         end
+ 
+         # e.g. left_body += right_body
+         class OpAsgn < Base
+           include Operator
+ 
+-          define_predicate :left_body?,  child_index: 0
+-          define_predicate :right_body?, child_index: 1
++          if RUBY_ENGINE == 'spinel'
++            def left_body? = child_at?(0)
++            def right_body? = child_at?(1)
++          else
++            define_predicate :left_body?,  child_index: 0
++            define_predicate :right_body?, child_index: 1
++          end
+         end
+ 
+         # Mix-in module for exception handling control structures.
+@@ -321,9 +405,15 @@ module RuboCop
+         class Rescue < Base
+           include ExceptionHandler
+ 
+-          define_predicate :main_body?,     child_index: 0
+-          define_predicate :rescue_clause?, child_index: 1..-2
+-          define_predicate :else_body?,     child_index: -1
++          if RUBY_ENGINE == 'spinel'
++            def main_body? = child_at?(0)
++            def rescue_clause? = child_at?(1..-2)
++            def else_body? = child_at?(-1)
++          else
++            define_predicate :main_body?,     child_index: 0
++            define_predicate :rescue_clause?, child_index: 1..-2
++            define_predicate :else_body?,     child_index: -1
++          end
+ 
+           def always_run?
+             false
+@@ -338,8 +428,13 @@ module RuboCop
+         class Ensure < Base
+           include ExceptionHandler
+ 
+-          define_predicate :main_body?,   child_index: 0
+-          define_predicate :ensure_body?, child_index: -1
++          if RUBY_ENGINE == 'spinel'
++            def main_body? = child_at?(0)
++            def ensure_body? = child_at?(-1)
++          else
++            define_predicate :main_body?,   child_index: 0
++            define_predicate :ensure_body?, child_index: -1
++          end
+ 
+           def always_run?
+             ensure_body?
+diff --git a/lib/rubocop/cop/variable_force/variable.rb b/lib/rubocop/cop/variable_force/variable.rb
+index a39410d..1b1c8b9 100644
+--- a/lib/rubocop/cop/variable_force/variable.rb
++++ b/lib/rubocop/cop/variable_force/variable.rb
+@@ -87,12 +87,28 @@ module RuboCop
+         # A branch nested in the main body of `begin` can be cut short by an exception
+         # too. An earlier assignment in it is visible to a reference in the `rescue` or
+         # `ensure` clause, or after a `rescue` that handles the exception.
+-        def exception_may_reach?(branch, reference_node)
+-          branch.each_ancestor.any? do |ancestor|
+-            next false unless ancestor.may_run_incompletely?
+-            next false if covers?(ancestor.child_node, reference_node)
++        # Spinel runs an enumerator without a block on a Fiber, whose stack is
++        # too small for Branch.of, so it walks the ancestors with a block there.
++        if RUBY_ENGINE == 'spinel'
++          def exception_may_reach?(branch, reference_node)
++            branch.each_ancestor do |ancestor|
++              next unless ancestor.may_run_incompletely?
++              next if covers?(ancestor.child_node, reference_node)
++
++              if ancestor.control_node.rescue_type? || covers?(ancestor.control_node, reference_node)
++                return true
++              end
++            end
++            false
++          end
++        else
++          def exception_may_reach?(branch, reference_node)
++            branch.each_ancestor.any? do |ancestor|
++              next false unless ancestor.may_run_incompletely?
++              next false if covers?(ancestor.child_node, reference_node)
+ 
+-            ancestor.control_node.rescue_type? || covers?(ancestor.control_node, reference_node)
++              ancestor.control_node.rescue_type? || covers?(ancestor.control_node, reference_node)
++            end
+           end
+         end
+ 
+diff --git a/lib/rubocop/cop/variable_force/variable_table.rb b/lib/rubocop/cop/variable_force/variable_table.rb
+index 74afde5..36397cd 100644
+--- a/lib/rubocop/cop/variable_force/variable_table.rb
++++ b/lib/rubocop/cop/variable_force/variable_table.rb
+@@ -14,7 +14,23 @@ module RuboCop
+         end
+ 
+         def invoke_hook(hook_name, *args)
+-          @hook_receiver&.send(hook_name, *args)
++          # Spinel compiles a send by a name held in a variable as a branch
++          # over every method of the program, so each hook is named there.
++          if RUBY_ENGINE == 'spinel'
++            receiver = @hook_receiver
++            return if receiver.nil?
++
++            case hook_name
++            when :before_entering_scope then receiver.before_entering_scope(*args)
++            when :after_entering_scope then receiver.after_entering_scope(*args)
++            when :before_leaving_scope then receiver.before_leaving_scope(*args)
++            when :after_leaving_scope then receiver.after_leaving_scope(*args)
++            when :before_declaring_variable then receiver.before_declaring_variable(*args)
++            when :after_declaring_variable then receiver.after_declaring_variable(*args)
++            end
++          else
++            @hook_receiver&.send(hook_name, *args)
++          end
+         end
+ 
+         def scope_stack
 diff --git a/lib/rubocop/core_ext/string.rb b/lib/rubocop/core_ext/string.rb
 index f9f52ca..332e719 100644
 --- a/lib/rubocop/core_ext/string.rb
