@@ -3,6 +3,7 @@
 # diagnostic, then the type Steep gave each node, so the CRuby and Spinel
 # runs can be compared line by line.
 require_relative "steep_prelude"
+require_relative "phases"
 require "rbs/constant"
 require "securerandom"
 require "parser"
@@ -185,29 +186,33 @@ end
 rbs_root = ARGV[0]
 dirs = ARGV.drop(1)
 core_sources = [] #: Array[RBS::Source::RBS]
-RBS::FileFinder.each_file(Pathname.new(rbs_root + "/core"), skip_hidden: true) do |path|
-  core_sources << parse_rbs(path)
+Phases.time("rbs parse") do
+  RBS::FileFinder.each_file(Pathname.new(rbs_root + "/core"), skip_hidden: true) do |path|
+    core_sources << parse_rbs(path)
+  end
 end
 
 out = +""
 dirs.each do |dir|
   name = File.basename(dir)
   env = RBS::Environment.new
-  core_sources.each {|source| env.add_source(source) }
+  Phases.time("environment") { core_sources.each {|source| env.add_source(source) } }
   steepfile = File.exist?(dir + "/Steepfile") ? File.read(dir + "/Steepfile") : ""
   # RBS::EnvironmentLoader adds stringio beside core (it moved to stdlib).
   libs = ["stringio"]
   steepfile.scan(/library "([a-z_]+)"/).each {|m| libs << m[0] unless libs.include?(m[0]) }
   libs.each do |lib|
     RBS::FileFinder.each_file(Pathname.new(rbs_root + "/stdlib/" + lib + "/0"), skip_hidden: true) do |path|
-      env.add_source(parse_rbs(path))
+      source = Phases.time("rbs parse") { parse_rbs(path) }
+      Phases.time("environment") { env.add_source(source) }
     end
   end
   begin
     Dir.glob(dir + "/*.rbs").sort.each do |p|
-      env.add_source(parse_rbs(Pathname.new(p)))
+      source = Phases.time("rbs parse") { parse_rbs(Pathname.new(p)) }
+      Phases.time("environment") { env.add_source(source) }
     end
-    env = env.resolve_type_names
+    env = Phases.time("environment") { env.resolve_type_names }
   rescue => ex
     out << "#{name} env-error #{ex.class}\n"
     next
@@ -223,10 +228,12 @@ dirs.each do |dir|
     text = File.read(p, encoding: "UTF-8")
     file = name + "/" + File.basename(p)
     begin
-      source = Steep::Source.parse(text, path: Pathname.new(p), factory: factory)
-      typing = type_check(source: source, subtyping: subtyping, constant_resolver: resolver, cursor: nil)
-      ignores = Steep::Source::IgnoreRanges.new(ignores: source.ignores)
-      filter_ignored(typing, ignores).each {|d| lines << diag_line(file, d) }
+      source = Phases.time("ruby parse") { Steep::Source.parse(text, path: Pathname.new(p), factory: factory) }
+      typing = Phases.time("type check") { type_check(source: source, subtyping: subtyping, constant_resolver: resolver, cursor: nil) }
+      Phases.time("diagnostics") do
+        ignores = Steep::Source::IgnoreRanges.new(ignores: source.ignores)
+        filter_ignored(typing, ignores).each {|d| lines << diag_line(file, d) }
+      end
     rescue Steep::AnnotationParser::SyntaxError => exn
       lines << diag_line(file, Steep::Diagnostic::Ruby::AnnotationSyntaxError.new(message: exn.message, location: exn.location))
     rescue ::Parser::SyntaxError => exn
@@ -238,4 +245,5 @@ dirs.each do |dir|
   # Steep's master drops a diagnostic that two workers both report.
   lines.uniq.sort.each {|l| out << l }
 end
-print out
+Phases.time("output") { print out }
+Phases.report
