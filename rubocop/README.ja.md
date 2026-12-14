@@ -24,6 +24,19 @@ rubocop/bin/test "$WORK"
 
 `rubocop/bin/test` は、リリース版の RuboCop(`rubocop --only Layout`)、CRuby で動かす同じプログラム(`layout.rb`)、Spinel のビルドを、`test/` のファイルと RuboCop 自身の Lint cop に対して動かし、違反を比べます。
 
+## 結果
+
+4 コアの Linux マシンで、CRuby 4.0.6 と `-O0` の Spinel ビルドを、`rubocop/bin/test` が調べる 163 ファイルで測りました。
+3 つの出力は同じで、違反は 3920 件でした。
+
+| 実行 | 時間 | 最大 RSS |
+| --- | --- | --- |
+| CRuby(`layout.rb`) | 4.90 秒 | 145 MB |
+| Spinel、`-O0` | 7.27 秒 | 545 MB |
+
+ビルドは 21 分でした。
+解析が 8 分、C を書くのが 12 分、C のコンパイルが 27 秒です(ほとんどの単位はキャッシュにありました)。
+
 ## 移植に入れていないもの
 
 このプログラムは RuboCop の 1 回の実行の芯だけです。
@@ -39,4 +52,5 @@ CLI、オプション、設定ファイル、キャッシュ、フォーマッ�
 - Spinel の正規表現の `\G` は文字列の最後まで探します。`Token#space_after?` と `#space_before?` は 1 文字だけ読むようにしました。
 - Spinel は実行時に組み立てたパスのファイルを読み込みません。パッチは Spinel ではその require を止めます(regexp_parser の版、unicode-emoji、プラグインと機能の読み込み、`autoload`)。
 - `display_width.rb` は unicode-display_width の幅の表を Ruby の定数で持ちます。gem は圧縮したファイルから読むためです。`tools/gen_dw.rb` が書きます。
+- Spinel は `any?` にラムダを渡すと、ラムダとの比較としてコンパイルします。`HashAlignment` はブロックを渡すようにしました。
 - ほかの変更は、Spinel がまだコンパイルしない形を置き換えます。子クラスが上書きするメソッドの `alias`、新しいハッシュへの `Object#tap`、`to_enum`、`each_codepoint`、`(...)` での引数の受け渡しです。

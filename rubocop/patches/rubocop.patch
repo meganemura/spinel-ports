@@ -358,6 +358,23 @@ index b056d97..616f14d 100644
            @tokens_by_line = processed_source.tokens.group_by(&:line)
          end
  
+diff --git a/lib/rubocop/cop/layout/hash_alignment.rb b/lib/rubocop/cop/layout/hash_alignment.rb
+index 8f7a3a0..8b1a14a 100644
+--- a/lib/rubocop/cop/layout/hash_alignment.rb
++++ b/lib/rubocop/cop/layout/hash_alignment.rb
+@@ -209,8 +209,10 @@ module RuboCop
+           return if autocorrect_incompatible_with_other_cops?(node) || ignored_node?(node) ||
+                     node.pairs.empty? || node.single_line?
+ 
+-          proc = ->(a) { a.checkable_layout?(node) }
+-          return unless alignment_for_hash_rockets.any?(proc) && alignment_for_colons.any?(proc)
++          # A block in place of a lambda pattern: Spinel compiles any?(lambda)
++          # as a comparison with the lambda, which is never true.
++          return unless alignment_for_hash_rockets.any? { |a| a.checkable_layout?(node) } &&
++                        alignment_for_colons.any? { |a| a.checkable_layout?(node) }
+ 
+           check_pairs(node)
+         end
 diff --git a/lib/rubocop/cop/layout/space_around_operators.rb b/lib/rubocop/cop/layout/space_around_operators.rb
 index 860cba8..17a95e0 100644
 --- a/lib/rubocop/cop/layout/space_around_operators.rb
