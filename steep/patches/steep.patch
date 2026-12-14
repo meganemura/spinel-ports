@@ -155,7 +155,7 @@ index 0000000..40cee21
 +  end
 +end
 diff --git a/lib/steep/interface/builder.rb b/lib/steep/interface/builder.rb
-index 3429339..8268d73 100644
+index 3429339..8206850 100644
 --- a/lib/steep/interface/builder.rb
 +++ b/lib/steep/interface/builder.rb
 @@ -61,10 +61,31 @@ module Steep
@@ -221,13 +221,14 @@ index 3429339..8268d73 100644
            end
          when AST::Types::Var
            if bound = config.upper_bound(type.name)
-@@ -276,18 +303,11 @@ module Steep
-           shape = Interface::Shape.new(type: AST::Types::Name::Singleton.new(name: type_name), private: true)
+@@ -273,32 +300,36 @@ module Steep
+ 
+       def singleton_shape(type_name)
+         singleton_shape_cache[type_name] ||= begin
+-          shape = Interface::Shape.new(type: AST::Types::Name::Singleton.new(name: type_name), private: true)
            definition = factory.definition_builder.build_singleton(type_name)
  
-+          # Each method's overloads are built when a check first asks for
-+          # them: a class has hundreds of methods, and a check asks for few.
-           definition.methods.each do |name, method|
+-          definition.methods.each do |name, method|
 -            Steep.logger.tagged(-> { "method = #{type_name}.#{name}" }) do
 -              overloads = method.defs.map do |type_def|
 -                method_name = method_name_for(type_def, name)
@@ -239,15 +240,20 @@ index 3429339..8268d73 100644
 -              end
 -
 -              shape.methods[name] = Interface::Shape::Entry.new(method_name: name, private_method: method.private?, overloads: overloads)
-+            shape.methods[name] = Interface::Shape::Entry.new(method_name: name, private_method: method.private?) do
++          # Each method's entry, and its overloads, are made when a check
++          # first asks for them: a class has hundreds of methods, and a
++          # check asks for few.
++          source = Interface::Shape::Source.new(definition.methods) do |name, method|
++            Interface::Shape::Entry.new(method_name: name, private_method: method.private?, typed: true) do
 +              singleton_overloads(type_name, name, method)
              end
            end
++          methods = Interface::Shape::Methods.new(substs: [], methods: {}, source: source)
++          Interface::Shape.new(type: AST::Types::Name::Singleton.new(name: type_name), private: true, methods: methods)
++        end
++      end
  
-@@ -295,6 +315,19 @@ module Steep
-         end
-       end
- 
+-          shape
 +      def singleton_overloads(type_name, name, method)
 +        Steep.logger.tagged(-> { "method = #{type_name}.#{name}" }) do
 +          method.defs.map do |type_def|
@@ -258,18 +264,21 @@ index 3429339..8268d73 100644
 +            method_type = add_implicitly_returns_nil(type_def, method_type)
 +            Shape::MethodOverload.new(method_type, [type_def])
 +          end
-+        end
-+      end
-+
+         end
+       end
+ 
        def object_shape(type_name)
          object_shape_cache[type_name] ||= begin
-           shape = Interface::Shape.new(type: AST::Builtin.bottom_type, private: true)
-@@ -308,20 +341,10 @@ module Steep
+-          shape = Interface::Shape.new(type: AST::Builtin.bottom_type, private: true)
+-
+           case
+           when type_name.class?
+             definition = factory.definition_builder.build_instance(type_name)
+@@ -308,46 +339,60 @@ module Steep
  
            definition or raise
  
-+          # Built when a check first asks, as in singleton_shape.
-           definition.methods.each do |name, method|
+-          definition.methods.each do |name, method|
 -            Steep.logger.tagged(-> { "method = #{type_name}##{name}" }) do
 -              overloads = method.defs.map do |type_def|
 -                method_name = method_name_for(type_def, name)
@@ -283,15 +292,18 @@ index 3429339..8268d73 100644
 -              end
 -
 -              shape.methods[name] = Interface::Shape::Entry.new(method_name: name, private_method: method.private?, overloads: overloads)
-+            shape.methods[name] = Interface::Shape::Entry.new(method_name: name, private_method: method.private?) do
++          # Made when a check first asks, as in singleton_shape.
++          source = Interface::Shape::Source.new(definition.methods) do |name, method|
++            Interface::Shape::Entry.new(method_name: name, private_method: method.private?, typed: true) do
 +              object_overloads(type_name, name, method)
              end
            end
++          methods = Interface::Shape::Methods.new(substs: [], methods: {}, source: source)
++          Interface::Shape.new(type: AST::Builtin.bottom_type, private: true, methods: methods)
++        end
++      end
  
-@@ -329,25 +352,49 @@ module Steep
-         end
-       end
- 
+-          shape
 +      def object_overloads(type_name, name, method)
 +        Steep.logger.tagged(-> { "method = #{type_name}##{name}" }) do
 +          method.defs.map do |type_def|
@@ -304,9 +316,9 @@ index 3429339..8268d73 100644
 +            method_type = add_implicitly_returns_nil(type_def, method_type)
 +            Shape::MethodOverload.new(method_type, [type_def])
 +          end
-+        end
-+      end
-+
+         end
+       end
+ 
        def union_shape(shape_type, shapes)
          s0, *sx = shapes
          s0 or raise
@@ -332,7 +344,7 @@ index 3429339..8268d73 100644
 -            entry = shape.methods[method_name] || raise
 -            overloadss << entry.overloads
 -            private_method ||= entry.private_method?
-+            private_method ||= shape.methods.methods.fetch(method_name).private_method?
++            private_method ||= (shape.methods.entry(method_name) or raise).private_method?
            end
  
            shape.methods[method_name] = Interface::Shape::Entry.new(method_name: method_name, private_method: private_method) do
@@ -344,7 +356,7 @@ index 3429339..8268d73 100644
              overloadss.inject do |overloads1, overloads2|
                # @type break: nil
  
-@@ -449,7 +496,7 @@ module Steep
+@@ -449,7 +494,7 @@ module Steep
  
          array_shape = yield(array_type) or raise
          shape = Shape.new(type: tuple, private: true)
@@ -353,7 +365,7 @@ index 3429339..8268d73 100644
  
          aref_entry = array_shape.methods[:[]].yield_self do |aref|
            raise unless aref
-@@ -630,7 +677,7 @@ module Steep
+@@ -630,7 +675,7 @@ module Steep
  
          hash_shape = yield(hash_type) or raise
          shape = Shape.new(type: record, private: true)
@@ -362,7 +374,7 @@ index 3429339..8268d73 100644
  
          shape.methods[:[]] = hash_shape.methods[:[]].yield_self do |aref|
            aref or raise
-@@ -738,7 +785,7 @@ module Steep
+@@ -738,7 +783,7 @@ module Steep
  
        def proc_shape(proc, proc_shape)
          shape = Shape.new(type: proc, private: true)
@@ -371,7 +383,7 @@ index 3429339..8268d73 100644
  
          overload = Shape::MethodOverload.new(
            MethodType.new(type_params: [], type: proc.type, block: proc.block),
-@@ -879,10 +926,13 @@ module Steep
+@@ -879,10 +924,13 @@ module Steep
          method_type
        end
  
@@ -387,7 +399,7 @@ index 3429339..8268d73 100644
            return_type = method_type.type.return_type
            method_type = method_type.with(
              type: method_type.type.with(return_type: AST::Types::Union.build(types: [return_type, AST::Builtin.nil_type]))
-@@ -891,6 +941,16 @@ module Steep
+@@ -891,6 +939,16 @@ module Steep
            method_type
          end
        end
@@ -574,7 +586,7 @@ index 8bce930..5e2b143 100644
          if type_params.any? {|param| s.key?(param.name) }
            s_ = s.except(type_params.map(&:name))
 diff --git a/lib/steep/interface/shape.rb b/lib/steep/interface/shape.rb
-index ec322d2..6153ce9 100644
+index ec322d2..59dc1a4 100644
 --- a/lib/steep/interface/shape.rb
 +++ b/lib/steep/interface/shape.rb
 @@ -8,6 +8,12 @@ module Steep
@@ -603,10 +615,126 @@ index ec322d2..6153ce9 100644
            overload.method_defs.replace(method_defs)
            overload
          end
-@@ -134,13 +144,25 @@ module Steep
+@@ -60,9 +70,13 @@ module Steep
+       class Entry
+         attr_reader :method_name
+ 
+-        def initialize(overloads: nil, private_method:, method_name:, &block)
++        # typed: true says the generator never answers nil, so has_method_type?
++        # need not build the overloads. A class or module method always has
++        # them; only a union method can have none.
++        def initialize(overloads: nil, private_method:, method_name:, typed: false, &block)
+           @overloads = overloads
+           @generator = block
++          @typed = typed
+           @private_method = private_method
+           @method_name = method_name
+         end
+@@ -84,6 +98,7 @@ module Steep
+         end
+ 
+         def has_method_type?
++          return true if @typed
+           force
+           @overloads ? true : false
+         end
+@@ -105,20 +120,80 @@ module Steep
+         end
+       end
+ 
++      # The methods of a class or module shape, made one at a time when a
++      # check first names them. A class has hundreds of methods, and a check
++      # names a few: making an entry for each cost an Entry and a Proc per
++      # method. The entries are kept in the Methods' hash in the order the
++      # definition gives, as if all were made at once.
++      class Source
++        def initialize(definitions, &maker)
++          @definitions = definitions
++          @maker = maker
++          @filled = false
++        end
++
++        def filled? = @filled
++
++        def has?(name) = !@filled && @definitions.key?(name)
++
++        def make(name)
++          @maker.call(name, @definitions.fetch(name))
++        end
++
++        def each_name(&block)
++          @definitions.each_key(&block)
++        end
++
++        # Puts every entry into hash, the definition's names first, as the
++        # hash would hold them had each been added when the shape was made.
++        def fill(hash)
++          return if @filled
++          all = {} #: Hash[Symbol, Entry]
++          @definitions.each_key do |name|
++            all[name] = hash.fetch(name, nil) || make(name)
++          end
++          hash.each do |name, entry|
++            all[name] = entry unless all.key?(name)
++          end
++          hash.replace(all)
++          @filled = true
++        end
++      end
++
+       class Methods
+-        attr_reader :substs, :methods, :resolved_methods
++        attr_reader :substs, :resolved_methods, :source
+ 
+         include Enumerable
+ 
+-        def initialize(substs:, methods:)
++        def initialize(substs:, methods:, source: nil)
+           @substs = substs
+           @methods = methods
++          @source = source
+           @resolved_methods = {}
+         end
+ 
++        # Every entry, all made.
++        def methods
++          @source&.fill(@methods)
++          @methods
++        end
++
++        # The entry of name, made now if only the source has it.
++        def entry(name)
++          if entry = @methods.fetch(name, nil)
++            return entry
++          end
++          source = @source or return nil
++          return nil unless source.has?(name)
++          @methods[name] = source.make(name)
++        end
++
+         def key?(name)
+-          if entry = methods.fetch(name, nil)
++          if entry = @methods.fetch(name, nil)
+             entry.has_method_type?
++          elsif source = @source
++            # A class or module method always has overloads.
++            source.has?(name)
+           else
+             false
+           end
+@@ -126,27 +201,39 @@ module Steep
+ 
+         def []=(name, entry)
+           resolved_methods[name] = nil
+-          methods[name] = entry
++          @methods[name] = entry
+         end
+ 
+         def [](name)
+           return nil unless key?(name)
  
            resolved_methods[name] ||= begin
-             entry = methods.fetch(name)
+-            entry = methods.fetch(name)
 -            Entry.new(
 -              method_name: name,
 -              overloads: entry.overloads.map do |overload|
@@ -614,6 +742,7 @@ index ec322d2..6153ce9 100644
 -              end,
 -              private_method: entry.private_method?
 -            )
++            entry = self.entry(name) or raise
 +            # Entries are read only after resolution. Copy the overload list
 +            # only when a substitution changes a method type.
 +            original = entry.overloads
@@ -636,40 +765,70 @@ index ec322d2..6153ce9 100644
            end
          end
  
-@@ -157,8 +179,10 @@ module Steep
+         def each(&block)
+           if block
+-            methods.each_key do |name|
++            each_name do |name|
+               entry = self[name] or next
+               yield [name, entry]
+             end
+@@ -157,8 +244,20 @@ module Steep
  
          def each_name(&block)
            if block
 -            each do |name, _|
 -              yield name
 +            # The names alone: resolving each entry would substitute every
-+            # overload of every method.
-+            methods.each_key do |name|
-+              yield name if key?(name)
++            # overload of every method. The order is the one methods has.
++            source = @source
++            if source && !source.filled?
++              source.each_name do |name|
++                yield name if key?(name)
++              end
++              @methods.each_key do |name|
++                yield name if !source.has?(name) && key?(name)
++              end
++            else
++              @methods.each_key do |name|
++                yield name if key?(name)
++              end
              end
            else
              enum_for :each_name
-@@ -177,6 +201,20 @@ module Steep
-           Methods.new(substs: [*substs, subst], methods: methods)
+@@ -174,15 +273,29 @@ module Steep
          end
  
+         def push_substitution(subst)
+-          Methods.new(substs: [*substs, subst], methods: methods)
++          Methods.new(substs: [*substs, subst], methods: @methods, source: @source)
++        end
++
 +        # Adds every method of other, as merge! without a block does, but
 +        # substitutes each method's overloads only when the method is first
 +        # read. A tuple, record, or proc takes the whole Array, Hash, or Proc
 +        # shape this way, and reads few of its methods.
 +        def merge_lazily!(other)
 +          other.each_name do |name|
-+            private_method = other.methods.fetch(name).private_method?
-+            self[name] = Entry.new(method_name: name, private_method: private_method) do
++            private_method = (other.entry(name) or raise).private_method?
++            self[name] = Entry.new(method_name: name, private_method: private_method, typed: true) do
 +              entry = other[name] or raise
 +              entry.overloads
 +            end
 +          end
-+        end
-+
+         end
+ 
          def merge!(other, &block)
            other.each do |name, entry|
-             if block && (old_entry = methods[name])
+-            if block && (old_entry = methods[name])
+-              methods[name] = yield(name, old_entry, entry)
++            if block && (old_entry = self.entry(name))
++              @methods[name] = yield(name, old_entry, entry)
+             else
+-              methods[name] = entry
++              @methods[name] = entry
+             end
+           end
+         end
 diff --git a/lib/steep/interface/substitution.rb b/lib/steep/interface/substitution.rb
 index 5530437..b63e198 100644
 --- a/lib/steep/interface/substitution.rb
