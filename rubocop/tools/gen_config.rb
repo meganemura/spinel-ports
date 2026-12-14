@@ -38,6 +38,12 @@ out << "  UNLOADED = #{unloaded.inspect}.freeze\n"
 # the patterns stay relative and the file reads the same on every machine.
 all = config.for_all_cops.to_h
 all["Exclude"] = relative.(all["Exclude"]).map { _1.sub(%r{\A.*?/(?=(node_modules|tmp|vendor|\.git)/)}, "") }
+# The versions of the gems that a cop requires (requires_gem), from the
+# lockfile of the bundle, as RuboCop reads them. Rails cops ask for railties
+# through TargetRailsVersion instead.
+names = cops.flat_map { _1.gem_requirements.keys }.uniq - ["railties"]
+gems = names.sort.to_h { [_1, config.gem_versions_in_target.fetch(_1).to_s] }
+out << "  GEMS = #{gems.inspect}.freeze\n"
 out << "  ALL = #{all.inspect}.freeze\nend\n"
 File.write(ARGV[0], out)
 puts "#{cops.size} cops, #{enabled.size} enabled"

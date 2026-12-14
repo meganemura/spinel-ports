@@ -18,6 +18,8 @@ class LoavesController < ActionController::Base
     request.referer
     params.require(:loaf).permit(:name)
     render status: :not_found
+    render status: :unprocessable_entity
+    head :payload_too_large
     head :ok, status: :no_content
     render plain: "x", status: :no_content
     response.body

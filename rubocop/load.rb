@@ -7,6 +7,19 @@ require "stringio"
 require "fileutils"
 require "rainbow"
 require "regexp_parser"
+# rubocop-rails reads Rack's table of status codes and ActiveSupport's
+# inflections (tableize, underscore, foreign_key). The build takes the table
+# written out by tools/gen_rack.rb and only the inflections it calls.
+if RUBY_ENGINE == 'spinel'
+  require_relative "rack_status"
+  require_relative "inflector"
+elsif ENV["AS_SPINEL"]
+  require_relative "rack_status"
+  require_relative "inflector"
+else
+  require "rack/utils"
+  require "active_support/inflector"
+end
 # The gem reads its table from a gzipped Marshal file, which Spinel cannot
 # load, so the build takes the same table written out by tools/gen_dw.rb.
 if RUBY_ENGINE == 'spinel'
@@ -347,8 +360,18 @@ require "rubocop/cop/mixin/duplication"
 require "rubocop/cop/lint/duplicate_hash_key"
 require "rubocop/cop/lint/duplicate_magic_comment"
 require "rubocop/cop/lint/duplicate_match_pattern"
-# rubocop-rails: the one cop of the plugin that the port builds.
+# rubocop-rails: the cops of the plugin that the port builds, and the
+# schema loader that UniqueValidationWithoutIndex reads db/schema.rb with.
+require "rubocop/rails/schema_loader"
+require "rubocop/rails/schema_loader/schema"
 require "rubocop/cop/rails/has_many_or_has_one_dependent"
+require "rubocop/cop/rails/http_status"
+require "rubocop/cop/rails/http_status_name_consistency"
+require "rubocop/cop/mixin/target_rails_version"
+require "rubocop/cop/mixin/index_method"
+require "rubocop/cop/rails/index_with"
+require "rubocop/cop/mixin/active_record_helper"
+require "rubocop/cop/rails/unique_validation_without_index"
 require "rubocop/cop/correctors/alignment_corrector"
 require "rubocop/cop/correctors/empty_line_corrector"
 require "rubocop/cop/correctors/multiline_literal_brace_corrector"

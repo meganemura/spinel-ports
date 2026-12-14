@@ -17,9 +17,11 @@ trap 'rm -rf "$tmp"' EXIT
 # The inputs: the three small files in test/ (lint.rb breaks many Lint cops on purpose), RuboCop's own Lint and Style cops, and
 # Prism's node.rb, a large generated file with thousands of offenses, in
 # one directory under test/.rubocop.yml so that released RuboCop reads the
-# same configuration as config.rb.
+# same configuration as config.rb. test/Gemfile.lock is the lockfile both read
+# the versions of gems from, which turn on cops such as
+# Rails/HttpStatusNameConsistency.
 mkdir "$tmp/in"
-cp "$here/test/.rubocop.yml" "$here/test/a.rb" "$here/test/p.rb" "$here/test/lint.rb" "$tmp/in/"
+cp "$here/test/.rubocop.yml" "$here/test/Gemfile.lock" "$here/test/a.rb" "$here/test/p.rb" "$here/test/lint.rb" "$tmp/in/"
 lint=$(bundle exec ruby -e 'print Gem.loaded_specs.fetch("rubocop").full_gem_path')/lib/rubocop/cop/lint
 for f in "$lint"/*.rb; do cp "$f" "$tmp/in/lint_$(basename "$f")"; done
 for f in "$lint"/../style/*.rb; do cp "$f" "$tmp/in/style_$(basename "$f")"; done
@@ -44,7 +46,8 @@ while read -r gem version; do inc+=("-I$g/$gem-$version/lib"); done \
 # Lint/Syntax cannot be turned off, and reports nothing on these files. The
 # port leaves out Lint/RedundantCopDisableDirective, which the runner runs, and
 # Lint/ShadowedException, which looks up constants by name at run time.
-bundle exec rubocop --cache false --only Layout,Lint,Rails/HasManyOrHasOneDependent --except Lint/RedundantCopDisableDirective,Lint/ShadowedException -f emacs "${files[@]}" > "$tmp/real.txt" || test "$?" = 1
+only=$(ruby -r "$here/tools/departments.rb" -e 'print (DEPARTMENTS + PLUGIN_COPS).join(",")')
+bundle exec rubocop --cache false --only "$only" --except Lint/RedundantCopDisableDirective,Lint/ShadowedException -f emacs "${files[@]}" > "$tmp/real.txt" || test "$?" = 1
 "$timer" -f "cruby $format" -o "$out/cruby.time" \
   env AS_SPINEL=1 bundle exec ruby "${inc[@]}" "$here/layout.rb" "${files[@]}" > "$tmp/twin.txt" || test "$?" = 1
 "$timer" -f "spinel $format" -o "$out/spinel.time" \

@@ -1,5 +1,5 @@
 # RuboCop with every Layout and Lint cop that the default configuration
-# enables, and one cop of rubocop-rails, on the files named: no CLI, no
+# enables, and a few cops of rubocop-rails, on the files named: no CLI, no
 # config files. Prints offenses as `rubocop -f emacs` does.
 require_relative "load"
 
@@ -37,10 +37,13 @@ class PortConfig
   def dig(name, key) = CopData::COPS.fetch(name, EMPTY)[key]
   def for_enabled_cop(cop) = cop_enabled?(cop) ? for_cop(cop) : EMPTY
   def target_ruby_version = 3.4
+  def target_rails_version = CopData::ALL.fetch("TargetRailsVersion")
   def parser_engine = :prism
   def active_support_extensions_enabled? = CopData::ALL.fetch("ActiveSupportExtensionsEnabled")
   def string_literals_frozen_by_default? = false
-  def gem_versions_in_target = nil
+  # The versions of the gems a cop requires, as RuboCop reads them from the
+  # lockfile of the bundle it runs in.
+  def gem_versions_in_target = CopData::GEMS.transform_values { Gem::Version.new(_1) }
   # Many Rails cops look only at some paths (Include **/app/models/**/*.rb).
   # The patterns are relative to the directory the port runs in, as RuboCop
   # reads them relative to the directory of .rubocop.yml.
@@ -78,8 +81,10 @@ klasses = CopData::ENABLED.reject { |n| LEFT_OUT_COPS.include?(n) }.map do |n|
   else RuboCop::Cop::Layout.const_get(name)
   end
 end
-# A cop for syntax newer or older than Ruby 3.4 does not run, as in Team.
+# A cop for syntax newer or older than Ruby 3.4, or for another Rails, does
+# not run, as in Team.
 klasses = klasses.select { |k| !k.respond_to?(:support_target_ruby_version?) || k.support_target_ruby_version?(3.4) }
+klasses = klasses.select { |k| !k.respond_to?(:support_target_rails_version?) || k.support_target_rails_version?(CopData::ALL.fetch("TargetRailsVersion")) }
 
 # The forces the cops join, one of each, as Team.forces_for makes them.
 def forces_for(cops)

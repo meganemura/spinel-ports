@@ -60,11 +60,68 @@ index a8ede79..c19d7c9 100644
          end
        end
      end
+diff --git a/lib/rubocop/comment_config/disable_next.rb b/lib/rubocop/comment_config/disable_next.rb
+index bdd9df5..bf4e6f1 100644
+--- a/lib/rubocop/comment_config/disable_next.rb
++++ b/lib/rubocop/comment_config/disable_next.rb
+@@ -128,11 +128,15 @@ module RuboCop
+       end
+ 
+       def statement_end_line(statement)
+-        statement.each_node.filter_map do |node|
++        # In the full Spinel build, filter_map on the enumerator of each_node raises
++        # NoMethodError, so the lines are collected in the block of each_node.
++        lines = []
++        statement.each_node do |node|
+           next unless node.source_range
+ 
+-          heredoc?(node) ? node.loc.heredoc_end.line : node.last_line
+-        end.max
++          lines << (heredoc?(node) ? node.loc.heredoc_end.line : node.last_line)
++        end
++        lines.max
+       end
+ 
+       def heredoc?(node)
 diff --git a/lib/rubocop/cop/base.rb b/lib/rubocop/cop/base.rb
-index 112d591..7a7d00b 100644
+index 112d591..412d7dd 100644
 --- a/lib/rubocop/cop/base.rb
 +++ b/lib/rubocop/cop/base.rb
-@@ -401,6 +401,21 @@ module RuboCop
+@@ -156,8 +156,31 @@ module RuboCop
+         #   https://guides.rubygems.org/patterns/#declaring-dependencies
+         #
+         # @api public
+-        def requires_gem(gem_name, *version_requirements)
+-          @gem_requirements[gem_name] = Gem::Requirement.new(version_requirements)
++        if RUBY_ENGINE == 'spinel'
++          def requires_gem(gem_name, *version_requirements)
++            @gem_requirements[gem_name] = MinimumVersion.new(version_requirements)
++          end
++        else
++          def requires_gem(gem_name, *version_requirements)
++            @gem_requirements[gem_name] = Gem::Requirement.new(version_requirements)
++          end
++        end
++      end
++
++      if RUBY_ENGINE == 'spinel'
++        # Spinel's Gem has a Version and no Requirement. Every requirement
++        # that a cop of the port states is one ">= VERSION".
++        class MinimumVersion
++          def initialize(requirements)
++            operator, version = requirements.first.to_s.split(" ", 2)
++            raise ArgumentError, "only one >= requirement is built" unless requirements.size == 1 && operator == ">="
++
++            @version = Gem::Version.new(version)
++          end
++
++          def satisfied_by?(version)
++            version >= @version
++          end
+         end
+       end
+ 
+@@ -401,6 +424,21 @@ module RuboCop
          "#<#{self.class.name}:#{object_id} @config=#{@config} @options=#{@options}>"
        end
  

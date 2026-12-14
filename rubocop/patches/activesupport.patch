@@ -1,0 +1,86 @@
+diff --git a/lib/active_support/inflector/inflections.rb b/lib/active_support/inflector/inflections.rb
+index 8f7645b..5b3ab1b 100644
+--- a/lib/active_support/inflector/inflections.rb
++++ b/lib/active_support/inflector/inflections.rb
+@@ -1,8 +1,12 @@
+ # frozen_string_literal: true
+ 
+-require "concurrent/map"
+-require "active_support/core_ext/module/delegation"
+-require "active_support/i18n"
++# Spinel builds only the English rules, which need neither a concurrent map,
++# nor delegate, nor I18n.
++unless RUBY_ENGINE == 'spinel'
++  require "concurrent/map"
++  require "active_support/core_ext/module/delegation"
++  require "active_support/i18n"
++end
+ 
+ module ActiveSupport
+   module Inflector
+@@ -29,13 +33,27 @@ module ActiveSupport
+     # singularization rules that is runs. This guarantees that your rules run
+     # before any of the rules that may already have been loaded.
+     class Inflections
+-      @__instance__ = Concurrent::Map.new
++      if RUBY_ENGINE == 'spinel'
++        @__instance__ = {}
++      else
++        @__instance__ = Concurrent::Map.new
++      end
+       @__en_instance__ = nil
+ 
+       class Uncountables # :nodoc:
+         include Enumerable
+ 
+-        delegate :each, :pop, :empty?, :to_s, :==, :to_a, :to_ary, to: :@members
++        if RUBY_ENGINE == 'spinel'
++          def each(&block) = @members.each(&block)
++          def pop = @members.pop
++          def empty? = @members.empty?
++          def to_s = @members.to_s
++          def ==(other) = @members == other
++          def to_a = @members.to_a
++          def to_ary = @members.to_ary
++        else
++          delegate :each, :pop, :empty?, :to_s, :==, :to_a, :to_ary, to: :@members
++        end
+ 
+         def initialize
+           @members = []
+@@ -99,12 +117,15 @@ module ActiveSupport
+         define_acronym_regex_patterns
+       end
+ 
+-      # Private, for the test suite.
+-      def initialize_dup(orig) # :nodoc:
+-        %w(plurals singulars uncountables humans acronyms).each do |scope|
+-          instance_variable_set("@#{scope}", orig.public_send(scope).dup)
++      # Private, for the test suite. Spinel cannot set an instance variable
++      # by a name built at run time.
++      unless RUBY_ENGINE == 'spinel'
++        def initialize_dup(orig) # :nodoc:
++          %w(plurals singulars uncountables humans acronyms).each do |scope|
++            instance_variable_set("@#{scope}", orig.public_send(scope).dup)
++          end
++          define_acronym_regex_patterns
+         end
+-        define_acronym_regex_patterns
+       end
+ 
+       # Specifies a new acronym. An acronym must be specified as it will appear
+@@ -258,8 +279,12 @@ module ActiveSupport
+           define_acronym_regex_patterns
+         when :uncountables
+           @uncountables = Uncountables.new
+-        when :plurals, :singulars, :humans
+-          instance_variable_set "@#{scope}", []
++        when :plurals
++          @plurals = []
++        when :singulars
++          @singulars = []
++        when :humans
++          @humans = []
+         end
+       end
+ 

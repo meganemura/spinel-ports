@@ -25,7 +25,7 @@ Spinel や移植先のライブラリに取り込むべき修正は各プロジ�
 | [rbs-inline/](rbs-inline/README.ja.md) | rbs-inline 0.14.0 | Ruby ファイルの注釈から RBS を生成する |
 | [typegap/](typegap/README.ja.md) | typegap 0.2.0 | Steep の 1 ターゲットを調べ、署名の生成と Steep の統計出力もできる |
 | [rbs/](rbs/README.ja.md) | rbs 4.2.0 の `rbs validate` | シグネチャのディレクトリを検証し、`rbs validate` と同じエラーを出す |
-| [rubocop/](rubocop/README.ja.md) | RuboCop 1.93.0 の Layout と Lint の cop、rubocop-rails の cop 1 つ | 既定で有効な Layout と Lint の cop と `Rails/HasManyOrHasOneDependent` で Ruby ファイルを調べ、リリース版の RuboCop と同じ違反を出す |
+| [rubocop/](rubocop/README.ja.md) | RuboCop 1.93.0 の Layout と Lint の cop、rubocop-rails の cop 5 つ | 既定で有効な Layout と Lint の cop と rubocop-rails の cop 5 つで Ruby ファイルを調べ、リリース版の RuboCop と同じ違反を出す |
 
 ## 構成
 
