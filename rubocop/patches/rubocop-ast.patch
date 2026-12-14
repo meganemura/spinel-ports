@@ -81,7 +81,7 @@ index 1df97d9..9a025c6 100644
 +  end
 +end
 diff --git a/lib/rubocop/ast/node.rb b/lib/rubocop/ast/node.rb
-index 2b3e14e..29a256e 100644
+index 2b3e14e..a122ec0 100644
 --- a/lib/rubocop/ast/node.rb
 +++ b/lib/rubocop/ast/node.rb
 @@ -141,20 +141,24 @@ module RuboCop
@@ -163,6 +163,60 @@ index 2b3e14e..29a256e 100644
  
        # Calls the given block for each ancestor node from parent to root.
        # If no block is given, an `Enumerator` is returned.
+@@ -605,20 +619,45 @@ module RuboCop
+         node.match_guard_clause?
+       end
+ 
+-      # Shortcut to safely check if a location is present
+-      # @return [Boolean]
+-      def loc?(which_loc)
+-        return false unless loc.respond_to?(which_loc)
++      # The location named which_loc, or nil when the node's map has none.
++      # Each name the cops ask for is a branch of its own: Spinel writes a
++      # public_send with a name held in a variable as a branch for every
++      # method of the program.
++      def loc_part(which_loc)
++        map = loc
++        case which_loc
++        when :begin then map.begin if map.respond_to?(:begin)
++        when :end then map.end if map.respond_to?(:end)
++        when :dot then map.dot if map.respond_to?(:dot)
++        when :double_colon then map.double_colon if map.respond_to?(:double_colon)
++        when :else then map.else if map.respond_to?(:else)
++        when :heredoc_body then map.heredoc_body if map.respond_to?(:heredoc_body)
++        when :heredoc_end then map.heredoc_end if map.respond_to?(:heredoc_end)
++        when :keyword then map.keyword if map.respond_to?(:keyword)
++        when :name then map.name if map.respond_to?(:name)
++        when :operator then map.operator if map.respond_to?(:operator)
++        when :question then map.question if map.respond_to?(:question)
++        when :selector then map.selector if map.respond_to?(:selector)
++        else
++          if RUBY_ENGINE == 'spinel'
++            raise ArgumentError, "no branch for the location #{which_loc}"
++          else
++            map.public_send(which_loc) if map.respond_to?(which_loc)
++          end
++        end
++      end
+ 
+-        !loc.public_send(which_loc).nil?
++      def loc?(which_loc)
++        !loc_part(which_loc).nil?
+       end
+ 
+       # Shortcut to safely test a particular location, even if
+-      # this location does not exist or is `nil`
++      # this particular type of node is lacking it
+       def loc_is?(which_loc, str)
+-        return false unless loc?(which_loc)
++        part = loc_part(which_loc)
++        return false if part.nil?
+ 
+-        loc.public_send(which_loc).is?(str)
++        part.is?(str)
+       end
+ 
+       # @!method match_guard_clause?(node = self)
 diff --git a/lib/rubocop/ast/node/hash_node.rb b/lib/rubocop/ast/node/hash_node.rb
 index 34e1315..a19b0a3 100644
 --- a/lib/rubocop/ast/node/hash_node.rb

@@ -5,7 +5,9 @@ require "pathname"
 require "stringio"
 require "fileutils"
 require "rainbow"
-require "regexp_parser"
+# No Layout cop reads the parsed tree of a regexp, so regexp_parser and
+# RuboCop's regexp extensions stay out: they were a large part of the
+# build, and parsing each regexp literal cost time on every run.
 # The gem reads its table from a gzipped Marshal file, which Spinel cannot
 # load, so the build takes the same table written out by tools/gen_dw.rb.
 if RUBY_ENGINE == 'spinel'
@@ -20,8 +22,6 @@ require "rubocop-ast"
 require "rubocop/ast_aliases"
 require "rubocop/ext/comment"
 require "rubocop/ext/range"
-require "rubocop/ext/regexp_node"
-require "rubocop/ext/regexp_parser"
 require "rubocop/core_ext/string"
 require "rubocop/ext/processed_source"
 require "rubocop/error"

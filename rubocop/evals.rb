@@ -11,52 +11,6 @@ module RuboCop::AST::NodePattern::Sets
   SET_SQUISH_SQUISH = ::Set.new([:squish, :squish!]).freeze
   SET_STRUCT_CLASS = ::Set.new([:Struct, :Class]).freeze
 end
-class Regexp
-module Expression
-class Subexpression
-  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
-  def [](*args, &block)
-    expressions.[](*args, &block)
-  end
-  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
-  def at(*args, &block)
-    expressions.at(*args, &block)
-  end
-  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
-  def each(*args, &block)
-    expressions.each(*args, &block)
-  end
-  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
-  def empty?(*args, &block)
-    expressions.empty?(*args, &block)
-  end
-  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
-  def fetch(*args, &block)
-    expressions.fetch(*args, &block)
-  end
-  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
-  def join(*args, &block)
-    expressions.join(*args, &block)
-  end
-  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
-  def last(*args, &block)
-    expressions.last(*args, &block)
-  end
-  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
-  def length(*args, &block)
-    expressions.length(*args, &block)
-  end
-  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
-  def values_at(*args, &block)
-    expressions.values_at(*args, &block)
-  end
-  # regexp_parser-2.13.4/lib/regexp_parser/expression/subexpression.rb:32
-  def zip(*args, &block)
-    expressions.zip(*args, &block)
-  end
-end
-end
-end
 module RuboCop
 module AST
 module MethodDispatchNode

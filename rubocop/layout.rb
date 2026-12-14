@@ -26,6 +26,8 @@ class LayoutConfig
     LayoutData::COPS.fetch(name) { raise "config for #{name} not written" }
   end
   def for_badge(badge) = for_cop(badge.to_s)
+  # Comment directives ask whether a cop is enabled outright.
+  def dig(name, key) = LayoutData::COPS.fetch(name, EMPTY)[key]
   def for_enabled_cop(cop) = cop_enabled?(cop) ? for_cop(cop) : EMPTY
   def target_ruby_version = 3.4
   def parser_engine = :prism
