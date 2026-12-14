@@ -1,0 +1,999 @@
+diff --git a/lib/rubocop/ast.rb b/lib/rubocop/ast.rb
+index 215d77a..93e75a7 100644
+--- a/lib/rubocop/ast.rb
++++ b/lib/rubocop/ast.rb
+@@ -10,17 +10,23 @@ require_relative 'ast/utilities/simple_forwardable'
+ require_relative 'ast/node_pattern/method_definer'
+ require_relative 'ast/node_pattern'
+ require_relative 'ast/node/mixin/descendence'
+-require_relative 'ast/node_pattern/builder'
+-require_relative 'ast/node_pattern/comment'
+-require_relative 'ast/node_pattern/compiler'
+-require_relative 'ast/node_pattern/compiler/subcompiler'
+-require_relative 'ast/node_pattern/compiler/atom_subcompiler'
+-require_relative 'ast/node_pattern/compiler/binding'
+-require_relative 'ast/node_pattern/compiler/node_pattern_subcompiler'
+-require_relative 'ast/node_pattern/compiler/sequence_subcompiler'
+-require_relative 'ast/node_pattern/lexer'
+-require_relative 'ast/node_pattern/node'
+-require_relative 'ast/node_pattern/parser'
++# A Spinel build has the methods the node patterns define written out
++# ahead of time, so it leaves the pattern compiler out.
++if RUBY_ENGINE == 'spinel'
++  nil
++else
++  require_relative 'ast/node_pattern/builder'
++  require_relative 'ast/node_pattern/comment'
++  require_relative 'ast/node_pattern/compiler'
++  require_relative 'ast/node_pattern/compiler/subcompiler'
++  require_relative 'ast/node_pattern/compiler/atom_subcompiler'
++  require_relative 'ast/node_pattern/compiler/binding'
++  require_relative 'ast/node_pattern/compiler/node_pattern_subcompiler'
++  require_relative 'ast/node_pattern/compiler/sequence_subcompiler'
++  require_relative 'ast/node_pattern/lexer'
++  require_relative 'ast/node_pattern/node'
++  require_relative 'ast/node_pattern/parser'
++end
+ require_relative 'ast/node_pattern/sets'
+ require_relative 'ast/sexp'
+ require_relative 'ast/node'
+@@ -103,12 +109,16 @@ require_relative 'ast/token'
+ require_relative 'ast/traversal'
+ require_relative 'ast/version'
+ 
+-RuboCop::AST::NodePattern::Parser.autoload :WithMeta, "#{__dir__}/ast/node_pattern/with_meta"
+-RuboCop::AST::NodePattern::Compiler.autoload :Debug, "#{__dir__}/ast/node_pattern/compiler/debug"
+-RuboCop::AST::NodePattern.autoload :Checker, "#{__dir__}/ast/node_pattern/checker"
+-RuboCop::AST.autoload :NodeLayout, "#{__dir__}/ast/node_layout"
++# The Spinel build parses with the `prism` engine alone and leaves the
++# builders and the debugging tools out. Its main program requires NodeLayout.
++unless RUBY_ENGINE == 'spinel'
++  RuboCop::AST::NodePattern::Parser.autoload :WithMeta, "#{__dir__}/ast/node_pattern/with_meta"
++  RuboCop::AST::NodePattern::Compiler.autoload :Debug, "#{__dir__}/ast/node_pattern/compiler/debug"
++  RuboCop::AST::NodePattern.autoload :Checker, "#{__dir__}/ast/node_pattern/checker"
++  RuboCop::AST.autoload :NodeLayout, "#{__dir__}/ast/node_layout"
+ 
+-# The builders pull in the parsers of `parser` and of the Prism translation
+-# layer, which the `prism` parser engine does not need.
+-RuboCop::AST.autoload :Builder, "#{__dir__}/ast/builder"
+-RuboCop::AST.autoload :BuilderPrism, "#{__dir__}/ast/builder_prism"
++  # The builders pull in the parsers of `parser` and of the Prism translation
++  # layer, which the `prism` parser engine does not need.
++  RuboCop::AST.autoload :Builder, "#{__dir__}/ast/builder"
++  RuboCop::AST.autoload :BuilderPrism, "#{__dir__}/ast/builder_prism"
++end
+diff --git a/lib/rubocop/ast/ext/range.rb b/lib/rubocop/ast/ext/range.rb
+index 1df97d9..9a025c6 100644
+--- a/lib/rubocop/ast/ext/range.rb
++++ b/lib/rubocop/ast/ext/range.rb
+@@ -56,4 +56,12 @@ module RuboCop
+   end
+ end
+ 
+-Parser::Source::Range.include RuboCop::AST::Ext::Range
++# Spinel cannot add a module to a class through a receiver; it takes an
++# include inside the class body. Both forms make the same class.
++module Parser
++  module Source
++    class Range
++      include RuboCop::AST::Ext::Range
++    end
++  end
++end
+diff --git a/lib/rubocop/ast/node.rb b/lib/rubocop/ast/node.rb
+index 2b3e14e..29a256e 100644
+--- a/lib/rubocop/ast/node.rb
++++ b/lib/rubocop/ast/node.rb
+@@ -141,20 +141,24 @@ module RuboCop
+         recursive_kind = "recursive_#{kind}?"
+         kind_filter = "#{kind}?"
+ 
+-        class_eval <<~RUBY, __FILE__, __LINE__ + 1
+-          def #{recursive_kind}                                     # def recursive_literal?
+-            case type                                               #   case type
+-            when :send                                              #   when :send
+-              LITERAL_RECURSIVE_METHODS.include?(method_name) &&    #     LITERAL_RECURSIVE_METHODS.include?(method_name) &&
+-                receiver.send(:#{recursive_kind}) &&                #       receiver.send(:recursive_literal?) &&
+-                arguments.all?(&:#{recursive_kind})                 #       arguments.all?(&:recursive_literal?)
+-            when LITERAL_RECURSIVE_TYPES                            #   when LITERAL_RECURSIVE_TYPES
+-              children.compact.all?(&:#{recursive_kind})            #     children.compact.all?(&:recursive_literal?)
+-            else                                                    #   else
+-              send(:#{kind_filter})                                 #     send(:literal?)
+-            end                                                     #   end
+-          end                                                       # end
+-        RUBY
++        # Spinel cannot eval a string built at run time. A Spinel build loads
++        # the methods these evals define from a file written out ahead of time.
++        unless RUBY_ENGINE == 'spinel'
++          class_eval <<~RUBY, __FILE__, __LINE__ + 1
++            def #{recursive_kind}                                     # def recursive_literal?
++              case type                                               #   case type
++              when :send                                              #   when :send
++                LITERAL_RECURSIVE_METHODS.include?(method_name) &&    #     LITERAL_RECURSIVE_METHODS.include?(method_name) &&
++                  receiver.send(:#{recursive_kind}) &&                #       receiver.send(:recursive_literal?) &&
++                  arguments.all?(&:#{recursive_kind})                 #       arguments.all?(&:recursive_literal?)
++              when LITERAL_RECURSIVE_TYPES                            #   when LITERAL_RECURSIVE_TYPES
++                children.compact.all?(&:#{recursive_kind})            #     children.compact.all?(&:recursive_literal?)
++              else                                                    #   else
++                send(:#{kind_filter})                                 #     send(:literal?)
++              end                                                     #   end
++            end                                                       # end
++          RUBY
++        end
+       end
+ 
+       # @see https://www.rubydoc.info/gems/ast/AST/Node:initialize
+@@ -191,13 +195,17 @@ module RuboCop
+         !group_type.nil? && types.include?(group_type)
+       end
+ 
+-      (Parser::Meta::NODE_TYPES - [:send]).each do |node_type|
+-        method_name = "#{node_type.to_s.gsub(/\W/, '')}_type?"
+-        class_eval <<~RUBY, __FILE__, __LINE__ + 1
+-          def #{method_name}          # def block_type?
+-            @type == :#{node_type}    #   @type == :block
+-          end                         # end
+-        RUBY
++      # Spinel cannot eval a string built at run time. A Spinel build loads
++      # the methods these evals define from a file written out ahead of time.
++      unless RUBY_ENGINE == 'spinel'
++        (Parser::Meta::NODE_TYPES - [:send]).each do |node_type|
++          method_name = "#{node_type.to_s.gsub(/\W/, '')}_type?"
++          class_eval <<~RUBY, __FILE__, __LINE__ + 1
++            def #{method_name}          # def block_type?
++              @type == :#{node_type}    #   @type == :block
++            end                         # end
++          RUBY
++        end
+       end
+ 
+       # Most nodes are of 'send' type, so this method is defined
+@@ -301,7 +309,13 @@ module RuboCop
+       # destructuring method.
+       #
+       # @return [Array<Node>] the different parts of the node
+-      alias node_parts to_a
++      #
++      # A def, not `alias node_parts to_a`: Spinel refuses an alias that a
++      # subclass's later `to_a` (ForwardArgsNode) would change. AST::Node's
++      # `to_a` is `children`, so this returns the same.
++      def node_parts
++        children
++      end
+ 
+       # Calls the given block for each ancestor node from parent to root.
+       # If no block is given, an `Enumerator` is returned.
+diff --git a/lib/rubocop/ast/node/hash_node.rb b/lib/rubocop/ast/node/hash_node.rb
+index 34e1315..a19b0a3 100644
+--- a/lib/rubocop/ast/node/hash_node.rb
++++ b/lib/rubocop/ast/node/hash_node.rb
+@@ -31,7 +31,9 @@ module RuboCop
+       # @return [self] if a block is given
+       # @return [Enumerator] if no block is given
+       def each_pair
+-        return each_child_node(:pair).to_enum unless block_given?
++        # each_child_node already answers an Enumerator, and Spinel has no
++        # Enumerator#to_enum.
++        return each_child_node(:pair) unless block_given?
+ 
+         each_child_node(:pair) do |pair|
+           yield(*pair)
+diff --git a/lib/rubocop/ast/node/mixin/collection_node.rb b/lib/rubocop/ast/node/mixin/collection_node.rb
+index 43083f1..127c7fd 100644
+--- a/lib/rubocop/ast/node/mixin/collection_node.rb
++++ b/lib/rubocop/ast/node/mixin/collection_node.rb
+@@ -6,11 +6,26 @@ module RuboCop
+     module CollectionNode
+       extend SimpleForwardable
+ 
+-      ARRAY_METHODS =
++      # Spinel cannot answer instance_methods at run time, and its build skips
++      # the def_delegators below, so the list is empty there.
++      ARRAY_METHODS = RUBY_ENGINE == 'spinel' ? [].freeze :
+         (Array.instance_methods - Object.instance_methods - [:to_a]).freeze
+       private_constant :ARRAY_METHODS
+ 
+       def_delegators :to_a, *ARRAY_METHODS
++
++      if RUBY_ENGINE == "spinel"
++        # The Array methods that the Layout cops call on these nodes.
++        def [](index) = to_a[index]
++        def each(&block) = to_a.each(&block)
++        def empty? = to_a.empty?
++        def first = to_a.first
++        def last = to_a.last
++        def length = to_a.length
++        def size = to_a.size
++        def map(&block) = to_a.map(&block)
++        def any?(&block) = to_a.any?(&block)
++      end
+     end
+   end
+ end
+diff --git a/lib/rubocop/ast/node/mixin/method_identifier_predicates.rb b/lib/rubocop/ast/node/mixin/method_identifier_predicates.rb
+index 85eee7e..e36cb15 100644
+--- a/lib/rubocop/ast/node/mixin/method_identifier_predicates.rb
++++ b/lib/rubocop/ast/node/mixin/method_identifier_predicates.rb
+@@ -13,7 +13,20 @@ module RuboCop
+                               select! times upto].to_set.freeze
+       private_constant :ENUMERATOR_METHODS
+ 
+-      ENUMERABLE_METHODS = (Enumerable.instance_methods + [:each]).to_set.freeze
++      # Spinel cannot answer instance_methods at run time; this is the list
++      # Ruby 4.0 gives for Enumerable.instance_methods.
++      ENUMERABLE_METHODS =
++        if RUBY_ENGINE == 'spinel'
++          %i[all? any? chain chunk chunk_while collect collect_concat compact count cycle
++             detect drop drop_while each_cons each_entry each_slice each_with_index
++             each_with_object entries filter filter_map find find_all find_index first
++             flat_map grep grep_v group_by include? inject lazy map max max_by member? min
++             min_by minmax minmax_by none? one? partition reduce reject reverse_each select
++             slice_after slice_before slice_when sort sort_by sum take take_while tally
++             to_a to_h to_set uniq zip each].to_set.freeze
++        else
++          (Enumerable.instance_methods + [:each]).to_set.freeze
++        end
+       private_constant :ENUMERABLE_METHODS
+ 
+       # http://phrogz.net/programmingruby/language.html#table_18.4
+diff --git a/lib/rubocop/ast/node_pattern.rb b/lib/rubocop/ast/node_pattern.rb
+index 96b6a80..a29b938 100644
+--- a/lib/rubocop/ast/node_pattern.rb
++++ b/lib/rubocop/ast/node_pattern.rb
+@@ -1,6 +1,10 @@
+ # frozen_string_literal: true
+ 
+-require 'delegate'
++# Nothing here uses Delegator. Under Spinel its method_missing, a send by a
++# name held in a variable, compiles into C functions too large for cc.
++unless RUBY_ENGINE == 'spinel'
++  require 'delegate'
++end
+ 
+ module RuboCop
+   module AST
+@@ -48,11 +52,17 @@ module RuboCop
+         # If the node matches, and no block is provided, the new method will
+         # return the captures, or `true` if there were none.
+         def def_node_matcher(method_name, pattern_str, **keyword_defaults)
+-          if NodePattern.lazy_compilation
+-            def_node_pattern_method_lazily(:def_node_matcher, method_name, pattern_str,
+-                                           keyword_defaults, caller_locations(1, 1).first)
++          # Spinel cannot eval a string built at run time. A Spinel build loads
++          # the methods these evals define from a file written out ahead of time.
++          if RUBY_ENGINE == 'spinel'
++            method_name
+           else
+-            NodePattern.new(pattern_str).def_node_matcher(self, method_name, **keyword_defaults)
++            if NodePattern.lazy_compilation
++              def_node_pattern_method_lazily(:def_node_matcher, method_name, pattern_str,
++                                             keyword_defaults, caller_locations(1, 1).first)
++            else
++              NodePattern.new(pattern_str).def_node_matcher(self, method_name, **keyword_defaults)
++            end
+           end
+         end
+ 
+@@ -63,11 +73,17 @@ module RuboCop
+         # as soon as it finds a descendant which matches. Otherwise, it will
+         # yield all descendants which match.
+         def def_node_search(method_name, pattern_str, **keyword_defaults)
+-          if NodePattern.lazy_compilation
+-            def_node_pattern_method_lazily(:def_node_search, method_name, pattern_str,
+-                                           keyword_defaults, caller_locations(1, 1).first)
++          # Spinel cannot eval a string built at run time. A Spinel build loads
++          # the methods these evals define from a file written out ahead of time.
++          if RUBY_ENGINE == 'spinel'
++            method_name
+           else
+-            NodePattern.new(pattern_str).def_node_search(self, method_name, **keyword_defaults)
++            if NodePattern.lazy_compilation
++              def_node_pattern_method_lazily(:def_node_search, method_name, pattern_str,
++                                             keyword_defaults, caller_locations(1, 1).first)
++            else
++              NodePattern.new(pattern_str).def_node_search(self, method_name, **keyword_defaults)
++            end
+           end
+         end
+ 
+diff --git a/lib/rubocop/ast/node_pattern/method_definer.rb b/lib/rubocop/ast/node_pattern/method_definer.rb
+index 9830f4c..9ed01e7 100644
+--- a/lib/rubocop/ast/node_pattern/method_definer.rb
++++ b/lib/rubocop/ast/node_pattern/method_definer.rb
+@@ -5,139 +5,145 @@ module RuboCop
+     class NodePattern
+       # Functionality to turn `match_code` into methods/lambda
+       module MethodDefiner
+-        def def_node_matcher(base, method_name, **defaults)
+-          def_helper(base, method_name, **defaults) do |name|
+-            params = emit_params('param0 = self')
++        # A Spinel build has every pattern method written out ahead of time
++        # and leaves the pattern compiler out, so it needs none of these.
++        if RUBY_ENGINE == 'spinel'
++          nil
++        else
++          def def_node_matcher(base, method_name, **defaults)
++            def_helper(base, method_name, **defaults) do |name|
++              params = emit_params('param0 = self')
++              <<~RUBY
++                def #{name}(#{params})
++                  #{VAR} = param0
++                  #{compile_init}
++                  #{emit_method_code}
++                end
++              RUBY
++            end
++          end
++
++          def def_node_search(base, method_name, **defaults)
++            def_helper(base, method_name, **defaults) do |name|
++              emit_node_search(name)
++            end
++          end
++
++          def compile_as_lambda
+             <<~RUBY
+-              def #{name}(#{params})
++              ->(#{emit_params('param0')}, block: nil) do
+                 #{VAR} = param0
+                 #{compile_init}
+-                #{emit_method_code}
++                #{emit_lambda_code}
+               end
+             RUBY
+           end
+-        end
+ 
+-        def def_node_search(base, method_name, **defaults)
+-          def_helper(base, method_name, **defaults) do |name|
+-            emit_node_search(name)
++          def as_lambda
++            eval(compile_as_lambda) # rubocop:disable Security/Eval
+           end
+-        end
+-
+-        def compile_as_lambda
+-          <<~RUBY
+-            ->(#{emit_params('param0')}, block: nil) do
+-              #{VAR} = param0
+-              #{compile_init}
+-              #{emit_lambda_code}
+-            end
+-          RUBY
+-        end
+ 
+-        def as_lambda
+-          eval(compile_as_lambda) # rubocop:disable Security/Eval
+-        end
+-
+-        private
++          private
+ 
+-        # This method minimizes the closure for our method
+-        def wrapping_block(method_name, **defaults)
+-          proc do |*args, **values|
+-            send method_name, *args, **defaults, **values
++          # This method minimizes the closure for our method
++          def wrapping_block(method_name, **defaults)
++            proc do |*args, **values|
++              send method_name, *args, **defaults, **values
++            end
+           end
+-        end
+ 
+-        def def_helper(base, method_name, **defaults)
+-          location = definition_location || caller_locations(3, 1).first
+-          unless defaults.empty?
+-            call = :"without_defaults_#{method_name}"
+-            base.send :define_method, method_name, &wrapping_block(call, **defaults)
+-            method_name = call
+-          end
+-          src = yield method_name
+-          base.class_eval(src, location.path, location.lineno)
++          def def_helper(base, method_name, **defaults)
++            location = definition_location || caller_locations(3, 1).first
++            unless defaults.empty?
++              call = :"without_defaults_#{method_name}"
++              base.send :define_method, method_name, &wrapping_block(call, **defaults)
++              method_name = call
++            end
++            src = yield method_name
++            base.class_eval(src, location.path, location.lineno)
+ 
+-          method_name
+-        end
++            method_name
++          end
+ 
+-        def emit_node_search(method_name)
+-          if method_name.to_s.end_with?('?')
+-            on_match = 'return true'
+-          else
+-            args = emit_params(":#{method_name}", 'param0', forwarding: true)
+-            prelude = "return enum_for(#{args}) unless block_given?\n"
+-            on_match = emit_yield_capture(VAR)
++          def emit_node_search(method_name)
++            if method_name.to_s.end_with?('?')
++              on_match = 'return true'
++            else
++              args = emit_params(":#{method_name}", 'param0', forwarding: true)
++              prelude = "return enum_for(#{args}) unless block_given?\n"
++              on_match = emit_yield_capture(VAR)
++            end
++            emit_node_search_body(method_name, prelude: prelude, on_match: on_match)
+           end
+-          emit_node_search_body(method_name, prelude: prelude, on_match: on_match)
+-        end
+ 
+-        def emit_node_search_body(method_name, prelude:, on_match:)
+-          <<~RUBY
+-            def #{method_name}(#{emit_params('param0')})
+-              #{compile_init}
+-              #{prelude}
+-              param0.each_node do |#{VAR}|
+-                if #{match_code}
+-                  #{on_match}
++          def emit_node_search_body(method_name, prelude:, on_match:)
++            <<~RUBY
++              def #{method_name}(#{emit_params('param0')})
++                #{compile_init}
++                #{prelude}
++                param0.each_node do |#{VAR}|
++                  if #{match_code}
++                    #{on_match}
++                  end
+                 end
++                nil
+               end
+-              nil
+-            end
+-          RUBY
+-        end
++            RUBY
++          end
+ 
+-        def emit_yield_capture(when_no_capture = '', yield_with: 'yield')
+-          yield_val = if captures.zero?
+-                        when_no_capture
+-                      elsif captures == 1
+-                        'captures[0]' # Circumvent https://github.com/jruby/jruby/issues/5710
+-                      else
+-                        '*captures'
+-                      end
+-          "#{yield_with}(#{yield_val})"
+-        end
++          def emit_yield_capture(when_no_capture = '', yield_with: 'yield')
++            yield_val = if captures.zero?
++                          when_no_capture
++                        elsif captures == 1
++                          'captures[0]' # Circumvent https://github.com/jruby/jruby/issues/5710
++                        else
++                          '*captures'
++                        end
++            "#{yield_with}(#{yield_val})"
++          end
+ 
+-        def emit_retval
+-          if captures.zero?
+-            'true'
+-          elsif captures == 1
+-            'captures[0]'
+-          else
+-            'captures'
++          def emit_retval
++            if captures.zero?
++              'true'
++            elsif captures == 1
++              'captures[0]'
++            else
++              'captures'
++            end
+           end
+-        end
+ 
+-        def emit_param_list
+-          (1..positional_parameters).map { |n| "param#{n}" }.join(',')
+-        end
++          def emit_param_list
++            (1..positional_parameters).map { |n| "param#{n}" }.join(',')
++          end
+ 
+-        def emit_keyword_list(forwarding: false)
+-          pattern = "%<keyword>s: #{'%<keyword>s' if forwarding}"
+-          named_parameters.map { |k| format(pattern, keyword: k) }.join(',')
+-        end
++          def emit_keyword_list(forwarding: false)
++            pattern = "%<keyword>s: #{'%<keyword>s' if forwarding}"
++            named_parameters.map { |k| format(pattern, keyword: k) }.join(',')
++          end
+ 
+-        def emit_params(*first, forwarding: false)
+-          params = emit_param_list
+-          keywords = emit_keyword_list(forwarding: forwarding)
+-          [*first, params, keywords].reject(&:empty?).join(',')
+-        end
++          def emit_params(*first, forwarding: false)
++            params = emit_param_list
++            keywords = emit_keyword_list(forwarding: forwarding)
++            [*first, params, keywords].reject(&:empty?).join(',')
++          end
+ 
+-        def emit_method_code
+-          <<~RUBY
+-            return unless #{match_code}
+-            block_given? ? #{emit_yield_capture} : (return #{emit_retval})
+-          RUBY
+-        end
++          def emit_method_code
++            <<~RUBY
++              return unless #{match_code}
++              block_given? ? #{emit_yield_capture} : (return #{emit_retval})
++            RUBY
++          end
+ 
+-        def emit_lambda_code
+-          <<~RUBY
+-            return unless #{match_code}
+-            block ? #{emit_yield_capture(yield_with: 'block.call')} : (return #{emit_retval})
+-          RUBY
+-        end
++          def emit_lambda_code
++            <<~RUBY
++              return unless #{match_code}
++              block ? #{emit_yield_capture(yield_with: 'block.call')} : (return #{emit_retval})
++            RUBY
++          end
+ 
+-        def compile_init
+-          "captures = Array.new(#{captures})" if captures.positive?
++          def compile_init
++            "captures = Array.new(#{captures})" if captures.positive?
++          end
+         end
+       end
+     end
+diff --git a/lib/rubocop/ast/parser_source.rb b/lib/rubocop/ast/parser_source.rb
+index d3e3179..c8bcf27 100644
+--- a/lib/rubocop/ast/parser_source.rb
++++ b/lib/rubocop/ast/parser_source.rb
+@@ -2,6 +2,44 @@
+ 
+ require 'ast'
+ 
++if RUBY_ENGINE == 'spinel'
++  # Spinel reads only a require of a literal path, and places a file only
++  # when nothing that may raise runs before it. The build uses the parser
++  # gem, not the copy in vendor/.
++  require 'parser/version'
++  require 'parser/messages'
++  require 'parser/deprecation'
++  require 'parser/ast/node'
++  require 'parser/meta'
++  require 'parser/source/buffer'
++  require 'parser/source/range'
++  require 'parser/source/comment'
++  require 'parser/source/comment/associator'
++  require 'parser/source/tree_rewriter'
++  require 'parser/source/tree_rewriter/action'
++  require 'parser/source/map'
++  require 'parser/source/map/operator'
++  require 'parser/source/map/collection'
++  require 'parser/source/map/constant'
++  require 'parser/source/map/variable'
++  require 'parser/source/map/keyword'
++  require 'parser/source/map/definition'
++  require 'parser/source/map/method_definition'
++  require 'parser/source/map/send'
++  require 'parser/source/map/index'
++  require 'parser/source/map/condition'
++  require 'parser/source/map/ternary'
++  require 'parser/source/map/for'
++  require 'parser/source/map/rescue_body'
++  require 'parser/source/map/heredoc'
++  require 'parser/source/map/objc_kwarg'
++  require 'parser/syntax_error'
++  require 'parser/clobbering_error'
++  require 'parser/unknown_encoding_in_magic_comment_error'
++  require 'parser/diagnostic'
++  require 'parser/diagnostic/engine'
++end
++
+ module RuboCop
+   module AST
+     # Loads the part of the `parser` gem that every parser engine needs: the
+@@ -51,26 +89,32 @@ module RuboCop
+                          'target Ruby versions 3.3 and above.'
+       end
+ 
+-      begin
+-        FILES.each { |file| require vendored? ? File.join(VENDOR_DIR, file) : "parser/#{file}" }
+-      rescue LoadError
+-        # A version of `parser` that lays out its files in another way.
+-        require 'parser'
++      unless RUBY_ENGINE == 'spinel'
++        begin
++          FILES.each { |file| require vendored? ? File.join(VENDOR_DIR, file) : "parser/#{file}" }
++        rescue LoadError
++          # A version of `parser` that lays out its files in another way.
++          require 'parser'
++        end
+       end
+ 
+-      # Loads the rest of `parser` when something refers to a constant that
+-      # is not part of the files above, like `Parser::Base` or
+-      # `Parser::Builders::Default`.
+-      module LazyConstants
+-        def const_missing(name)
+-          return super unless require('parser') && const_defined?(name, false)
++      # Spinel cannot extend a live object, and its build loads every file it
++      # needs ahead of time, so it leaves the rest of `parser` out.
++      unless RUBY_ENGINE == 'spinel'
++        # Loads the rest of `parser` when something refers to a constant that
++        # is not part of the files above, like `Parser::Base` or
++        # `Parser::Builders::Default`.
++        module LazyConstants
++          def const_missing(name)
++            return super unless require('parser') && const_defined?(name, false)
+ 
+-          const_get(name, false)
++            const_get(name, false)
++          end
+         end
+-      end
+ 
+-      lazy = vendored? ? [] : [::Parser, ::Parser::AST, ::Parser::Source]
+-      lazy.each { |mod| mod.extend(LazyConstants) }
++        lazy = vendored? ? [] : [::Parser, ::Parser::AST, ::Parser::Source]
++        lazy.each { |mod| mod.extend(LazyConstants) }
++      end
+     end
+   end
+ end
+diff --git a/lib/rubocop/ast/prism_compiler.rb b/lib/rubocop/ast/prism_compiler.rb
+index 5b51c18..f500fcc 100644
+--- a/lib/rubocop/ast/prism_compiler.rb
++++ b/lib/rubocop/ast/prism_compiler.rb
+@@ -80,7 +80,7 @@ module RuboCop
+       def visit_array_node(node)
+         opening = node.opening
+         elements =
+-          if opening&.start_with?(*PERCENT_ARRAY)
++          if percent_array_opening?(opening)
+             percent_array_elements(node, opening)
+           else
+             visit_all(node.elements)
+@@ -1942,6 +1942,12 @@ module RuboCop
+         diagnostic(:error, :invalid_regexp, { message: e.message }, range)
+       end
+ 
++      # Spinel cannot splat an array into String#start_with? when the
++      # receiver may be nil, so each prefix is asked on its own.
++      def percent_array_opening?(opening)
++        opening && PERCENT_ARRAY.any? { |prefix| opening.start_with?(prefix) }
++      end
++
+       def percent_array_elements(node, opening)
+         node.elements.flat_map do |element|
+           if element.is_a?(::Prism::StringNode)
+@@ -2031,7 +2037,7 @@ module RuboCop
+       def string_nodes_from_line_continuations(unescaped, escaped, start_offset, opening)
+         unescaped = unescaped.lines
+         escaped = escaped.lines
+-        percent_array = opening&.start_with?(*PERCENT_ARRAY)
++        percent_array = percent_array_opening?(opening)
+ 
+         if opening&.end_with?("'") || opening&.start_with?('%q', '%s', '%w', '%i')
+           return non_interpolating_lines(unescaped, escaped, start_offset, percent_array)
+diff --git a/lib/rubocop/ast/processed_source.rb b/lib/rubocop/ast/processed_source.rb
+index 23ac919..a402921 100644
+--- a/lib/rubocop/ast/processed_source.rb
++++ b/lib/rubocop/ast/processed_source.rb
+@@ -80,7 +80,8 @@ module RuboCop
+                   :parser_error, :raw_source, :ruby_version, :parser_engine
+ 
+       def self.from_file(path, ruby_version, parser_engine: :default)
+-        file = File.read(path, mode: 'rb')
++        # The same bytes as File.read with mode rb; Spinel takes no read options.
++        file = File.binread(path)
+         new(file, ruby_version, path, parser_engine: parser_engine)
+       end
+ 
+@@ -332,8 +333,11 @@ module RuboCop
+       end
+ 
+       def comment_index
+-        @comment_index ||= {}.tap do |hash|
++        # Under Spinel, the hash that {}.tap builds here takes String keys.
++        @comment_index ||= begin
++          hash = {}
+           comments.each { |c| hash[c.location.line] = c }
++          hash
+         end
+       end
+ 
+@@ -405,80 +409,82 @@ module RuboCop
+         @parser_tokens
+       end
+ 
+-      # rubocop:disable-next Lint/FloatComparison, Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength
+-      def parser_class(ruby_version, parser_engine)
+-        ParserSource.ensure_parser_gem(parser_engine)
+-
+-        case parser_engine
+-        when :parser_whitequark
+-          case ruby_version
+-          when 1.9
+-            require 'parser/ruby19'
+-            Parser::Ruby19
+-          when 2.0
+-            require 'parser/ruby20'
+-            Parser::Ruby20
+-          when 2.1
+-            require 'parser/ruby21'
+-            Parser::Ruby21
+-          when 2.2
+-            require 'parser/ruby22'
+-            Parser::Ruby22
+-          when 2.3
+-            require 'parser/ruby23'
+-            Parser::Ruby23
+-          when 2.4
+-            require 'parser/ruby24'
+-            Parser::Ruby24
+-          when 2.5
+-            require 'parser/ruby25'
+-            Parser::Ruby25
+-          when 2.6
+-            require 'parser/ruby26'
+-            Parser::Ruby26
+-          when 2.7
+-            require 'parser/ruby27'
+-            Parser::Ruby27
+-          when 2.8, 3.0
+-            require 'parser/ruby30'
+-            Parser::Ruby30
+-          when 3.1
+-            require 'parser/ruby31'
+-            Parser::Ruby31
+-          when 3.2
+-            require 'parser/ruby32'
+-            Parser::Ruby32
+-          when 3.3
+-            require 'parser/ruby33'
+-            Parser::Ruby33
+-          when 3.4
+-            require 'parser/ruby34'
+-            Parser::Ruby34
+-          else
+-            raise ArgumentError, 'RuboCop supports target Ruby versions 3.4 and below with ' \
+-                                 "`parser`. Specified target Ruby version: #{ruby_version.inspect}"
+-          end
+-        when :parser_prism
+-          case ruby_version
+-          when 3.3
+-            Prism::Translation::Parser33
+-          when 3.4
+-            Prism::Translation::Parser34
+-          when 3.5, 4.0
+-            Prism::Translation::Parser40
+-          when 4.1
+-            Prism::Translation::Parser41
+-          else
+-            raise ArgumentError, 'RuboCop supports target Ruby versions 3.3 and above with Prism. ' \
+-                                 "Specified target Ruby version: #{ruby_version.inspect}"
++      unless RUBY_ENGINE == 'spinel'
++        # rubocop:disable-next Lint/FloatComparison, Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength
++        def parser_class(ruby_version, parser_engine)
++          ParserSource.ensure_parser_gem(parser_engine)
++
++          case parser_engine
++          when :parser_whitequark
++            case ruby_version
++            when 1.9
++              require 'parser/ruby19'
++              Parser::Ruby19
++            when 2.0
++              require 'parser/ruby20'
++              Parser::Ruby20
++            when 2.1
++              require 'parser/ruby21'
++              Parser::Ruby21
++            when 2.2
++              require 'parser/ruby22'
++              Parser::Ruby22
++            when 2.3
++              require 'parser/ruby23'
++              Parser::Ruby23
++            when 2.4
++              require 'parser/ruby24'
++              Parser::Ruby24
++            when 2.5
++              require 'parser/ruby25'
++              Parser::Ruby25
++            when 2.6
++              require 'parser/ruby26'
++              Parser::Ruby26
++            when 2.7
++              require 'parser/ruby27'
++              Parser::Ruby27
++            when 2.8, 3.0
++              require 'parser/ruby30'
++              Parser::Ruby30
++            when 3.1
++              require 'parser/ruby31'
++              Parser::Ruby31
++            when 3.2
++              require 'parser/ruby32'
++              Parser::Ruby32
++            when 3.3
++              require 'parser/ruby33'
++              Parser::Ruby33
++            when 3.4
++              require 'parser/ruby34'
++              Parser::Ruby34
++            else
++              raise ArgumentError, 'RuboCop supports target Ruby versions 3.4 and below with ' \
++                                   "`parser`. Specified target Ruby version: #{ruby_version.inspect}"
++            end
++          when :parser_prism
++            case ruby_version
++            when 3.3
++              Prism::Translation::Parser33
++            when 3.4
++              Prism::Translation::Parser34
++            when 3.5, 4.0
++              Prism::Translation::Parser40
++            when 4.1
++              Prism::Translation::Parser41
++            else
++              raise ArgumentError, 'RuboCop supports target Ruby versions 3.3 and above with Prism. ' \
++                                   "Specified target Ruby version: #{ruby_version.inspect}"
++            end
+           end
+         end
+-      end
+ 
+-      def translation_parser(ruby_version, prism)
+-        parser_class = self.class.lazy_tokens_parser_class(parser_class(ruby_version, :parser_prism))
++        def translation_parser(ruby_version, prism)
++          parser_class = self.class.lazy_tokens_parser_class(parser_class(ruby_version, :parser_prism))
+ 
+-        prism ? parser_class.new(BuilderPrism.new, parser: prism) : parser_class.new(BuilderPrism.new)
++          prism ? parser_class.new(BuilderPrism.new, parser: prism) : parser_class.new(BuilderPrism.new)
++        end
+       end
+ 
+       # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
+@@ -488,13 +494,18 @@ module RuboCop
+         # regular parsing with Prism occurs.
+         prism = PrismPreparsed.new(prism_result) if prism_result && parser_engine != :parser_whitequark
+ 
+-        parser_instance = case parser_engine
+-                          when :prism
++        parser_instance = if RUBY_ENGINE == 'spinel'
++                            # Spinel compiles every parser it can reach; the port parses with `prism`.
+                             PrismParser.new(ruby_version, prism: prism || Prism)
+-                          when :parser_prism
+-                            translation_parser(ruby_version, prism)
+                           else
+-                            parser_class(ruby_version, parser_engine).new(Builder.new)
++                            case parser_engine
++                            when :prism
++                              PrismParser.new(ruby_version, prism: prism || Prism)
++                            when :parser_prism
++                              translation_parser(ruby_version, prism)
++                            else
++                              parser_class(ruby_version, parser_engine).new(Builder.new)
++                            end
+                           end
+ 
+         parser_instance.tap do |parser|
+diff --git a/lib/rubocop/ast/token.rb b/lib/rubocop/ast/token.rb
+index eef7d88..f4ce036 100644
+--- a/lib/rubocop/ast/token.rb
++++ b/lib/rubocop/ast/token.rb
+@@ -43,14 +43,20 @@ module RuboCop
+       end
+ 
+       # Checks if there is whitespace after token
++      # One character is read instead of matching /\G\s/ from a position:
++      # Spinel's \G scans on to the end of the source, so a large file was
++      # quadratic. It returns the space, as the match did, because callers
++      # read it with String().
+       def space_after?
+-        pos.source_buffer.source.match(/\G\s/, end_pos)
++        char = pos.source_buffer.source[end_pos]
++        char if !char.nil? && char.match?(/\s/)
+       end
+ 
+       # Checks if there is whitespace before token
+       def space_before?
+         position = begin_pos.zero? ? begin_pos : begin_pos - 1
+-        pos.source_buffer.source.match(/\G\s/, position)
++        char = pos.source_buffer.source[position]
++        char if !char.nil? && char.match?(/\s/)
+       end
+ 
+       ## Type Predicates
+diff --git a/lib/rubocop/ast/traversal.rb b/lib/rubocop/ast/traversal.rb
+index ad478f4..18f6ed2 100644
+--- a/lib/rubocop/ast/traversal.rb
++++ b/lib/rubocop/ast/traversal.rb
+@@ -38,16 +38,20 @@ module RuboCop
+         def def_callback(type, *child_node_types,
+                          expected_children_count: child_node_types.size..child_node_types.size,
+                          body: self.body(child_node_types, expected_children_count))
+-          type, *aliases = type
+-          lineno = caller_locations(1, 1).first.lineno
+-          module_eval(<<~RUBY, __FILE__, lineno)
+-            def on_#{type}(node)        # def on_send(node)
+-              #{body}                   #   # body ...
+-              nil                       #   nil
+-            end                         # end
+-          RUBY
+-          aliases.each do |m|
+-            alias_method :"on_#{m}", :"on_#{type}"
++          # Spinel cannot eval a string built at run time. A Spinel build loads
++          # the methods these evals define from a file written out ahead of time.
++          unless RUBY_ENGINE == 'spinel'
++            type, *aliases = type
++            lineno = caller_locations(1, 1).first.lineno
++            module_eval(<<~RUBY, __FILE__, lineno)
++              def on_#{type}(node)        # def on_send(node)
++                #{body}                   #   # body ...
++                nil                       #   nil
++              end                         # end
++            RUBY
++            aliases.each do |m|
++              alias_method :"on_#{m}", :"on_#{type}"
++            end
+           end
+         end
+ 
+diff --git a/lib/rubocop/ast/utilities/simple_forwardable.rb b/lib/rubocop/ast/utilities/simple_forwardable.rb
+index f7c21a3..ba2f55f 100644
+--- a/lib/rubocop/ast/utilities/simple_forwardable.rb
++++ b/lib/rubocop/ast/utilities/simple_forwardable.rb
+@@ -4,22 +4,26 @@ module RuboCop
+   # Similar to `Forwardable#def_delegators`, but simpler & faster
+   module SimpleForwardable
+     def def_delegators(accessor, *methods)
+-      methods.each do |method|
+-        if method.end_with?('=') && method.to_s != '[]='
+-          # Defining a delegator for `foo=` can't use `foo=(...)` because it is a
+-          # syntax error. Fall back to doing a slower `public_send` instead.
+-          # TODO: Use foo(method, ...) when Ruby 3.1 is required.
+-          class_eval(<<~RUBY, __FILE__, __LINE__ + 1)
+-            def #{method}(*args, **kwargs, &blk)                         # def example=(*args, **kwargs, &blk)
+-              #{accessor}.public_send(:#{method}, *args, **kwargs, &blk) #   foo.public_send(:example=, *args, **kwargs, &blk)
+-            end                                                          # end
+-          RUBY
+-        else
+-          class_eval(<<~RUBY, __FILE__, __LINE__ + 1)
+-            def #{method}(...)           # def example(...)
+-              #{accessor}.#{method}(...) #   foo.example(...)
+-            end                          # end
+-          RUBY
++      # Spinel cannot eval a string built at run time. A Spinel build loads
++      # the methods these evals define from a file written out ahead of time.
++      unless RUBY_ENGINE == 'spinel'
++        methods.each do |method|
++          if method.end_with?('=') && method.to_s != '[]='
++            # Defining a delegator for `foo=` can't use `foo=(...)` because it is a
++            # syntax error. Fall back to doing a slower `public_send` instead.
++            # TODO: Use foo(method, ...) when Ruby 3.1 is required.
++            class_eval(<<~RUBY, __FILE__, __LINE__ + 1)
++              def #{method}(*args, **kwargs, &blk)                         # def example=(*args, **kwargs, &blk)
++                #{accessor}.public_send(:#{method}, *args, **kwargs, &blk) #   foo.public_send(:example=, *args, **kwargs, &blk)
++              end                                                          # end
++            RUBY
++          else
++            class_eval(<<~RUBY, __FILE__, __LINE__ + 1)
++              def #{method}(...)           # def example(...)
++                #{accessor}.#{method}(...) #   foo.example(...)
++              end                          # end
++            RUBY
++          end
+         end
+       end
+     end

@@ -1,0 +1,92 @@
+diff --git a/lib/parser.rb b/lib/parser.rb
+index cbc33d7..705c0f5 100644
+--- a/lib/parser.rb
++++ b/lib/parser.rb
+@@ -73,18 +73,7 @@ module Parser
+   require_relative 'parser/static_environment'
+ 
+   if RUBY_ENGINE == 'spinel'
+-    # prism lexes: Base only makes a lexer and resets it.
+-    class Lexer
+-      attr_accessor :diagnostics, :static_env, :context, :source_buffer
+-
+-      def initialize(version)
+-        @version = version
+-      end
+-
+-      def reset(reset_state = true)
+-        nil
+-      end
+-    end
++    require_relative 'parser/spinel_lexer'
+   else
+     if RUBY_ENGINE == 'truffleruby'
+       require_relative 'parser/lexer-F0'
+diff --git a/lib/parser/source/buffer.rb b/lib/parser/source/buffer.rb
+index 35c8179..b476418 100644
+--- a/lib/parser/source/buffer.rb
++++ b/lib/parser/source/buffer.rb
+@@ -335,7 +335,10 @@ module Parser
+           # source from its start, and the whole loop is quadratic.
+           begins = [0]
+           index = 0
+-          @source.each_line("\n".freeze) do |line|
++          # Spinel sends each_line with an argument to every class that defines
++          # each_line once the receiver may be more than a String, and
++          # Pathname#each_line takes none. "\n" is the default separator.
++          @source.each_line do |line|
+             index += line.size
+             begins << index if line.end_with?("\n".freeze)
+           end
+@@ -353,13 +356,22 @@ module Parser
+         end
+       end
+ 
+-      # Spinel: one def, with no definition decided at run time, and the
+-      # `|| size - 1` written out so the index stays an Integer.
++      # Spinel: one def, with no definition decided at run time. The search
++      # is written out because Spinel's bsearch_index on this array gives C
++      # that does not compile. It answers as bsearch_index does, and the
++      # size - 1 when no line begins after the position.
+       def bsearch(line_begins, position)
+-        index = line_begins.bsearch_index do |line_begin|
+-          position < line_begin
++        low = 0
++        high = line_begins.size
++        while low < high
++          mid = (low + high) / 2
++          if position < line_begins[mid]
++            high = mid
++          else
++            low = mid + 1
++          end
+         end
+-        index.nil? ? line_begins.size - 1 : index
++        low == line_begins.size ? line_begins.size - 1 : low
+       end
+     end
+ 
+diff --git a/lib/parser/spinel_lexer.rb b/lib/parser/spinel_lexer.rb
+new file mode 100644
+index 0000000..7ede7ea
+--- /dev/null
++++ b/lib/parser/spinel_lexer.rb
+@@ -0,0 +1,18 @@
++# frozen_string_literal: true
++
++module Parser
++  # prism lexes: Base only makes a lexer and resets it.
++  # This class sits in a file of its own because Spinel takes a class
++  # defined in a taken `if` branch for a top-level one.
++  class Lexer
++    attr_accessor :diagnostics, :static_env, :context, :source_buffer
++
++    def initialize(version)
++      @version = version
++    end
++
++    def reset(reset_state = true)
++      nil
++    end
++  end
++end

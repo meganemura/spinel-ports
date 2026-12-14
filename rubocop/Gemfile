@@ -1,0 +1,7 @@
+# The CRuby side of the RuboCop port: the released RuboCop that the Spinel
+# build is compared with.
+source "https://rubygems.org"
+
+gem "rubocop", "1.93.0"
+gem "rubocop-ast", "1.54.0"
+gem "prism", "2.1.0"

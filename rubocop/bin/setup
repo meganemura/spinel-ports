@@ -1,0 +1,25 @@
+#!/bin/sh
+# Unpacks the gems of the RuboCop port into WORK/gems and applies
+# rubocop/patches. Give it a WORK of its own: the patches change parser and
+# prism on top of the Steep port's patches.
+# Usage: rubocop/bin/setup WORK
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+work=${1:?usage: rubocop/bin/setup WORK}
+"$here/../steep/bin/setup" "$work"
+while read -r name version; do
+  [ -d "$work/gems/$name-$version" ] && continue
+  [ -f "$work/fetch/$name-$version.gem" ] || (cd "$work/fetch" && gem fetch "$name" -v "$version" --platform ruby > /dev/null)
+  gem unpack "$work/fetch/$name-$version.gem" --target "$work/gems" > /dev/null
+  if [ -f "$here/patches/$name.patch" ]; then
+    patch -s -p1 -d "$work/gems/$name-$version" < "$here/patches/$name.patch"
+  fi
+done < "$here/gems.txt"
+# parser and prism come from the Steep port, so their patches go on once.
+for gem in parser-3.3.14.0 prism-2.1.0; do
+  name=${gem%-*}
+  mark=$work/gems/$gem/.rubocop-port
+  [ -f "$mark" ] && continue
+  patch -s -p1 -d "$work/gems/$gem" < "$here/patches/$name.patch"
+  touch "$mark"
+done

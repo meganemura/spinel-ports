@@ -1,0 +1,17 @@
+diff --git a/lib/ruby-progressbar/outputs/tty.rb b/lib/ruby-progressbar/outputs/tty.rb
+index 80266c6..2784e3c 100644
+--- a/lib/ruby-progressbar/outputs/tty.rb
++++ b/lib/ruby-progressbar/outputs/tty.rb
+@@ -5,7 +5,11 @@ module  Outputs
+ class   Tty < Output
+   DEFAULT_FORMAT_STRING = '%t: |%B|'.freeze
+ 
+-  alias refresh_with_format_change with_refresh
++  # A method, not an alias: Spinel cannot place an alias of a method that
++  # another file defines when the RuboCop build loads this gem.
++  def refresh_with_format_change
++    with_refresh { yield }
++  end
+ 
+   def clear
+     stream.print clear_string

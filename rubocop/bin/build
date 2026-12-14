@@ -1,0 +1,19 @@
+#!/bin/sh
+# Builds layout.rb with Spinel into WORK/layout, at -O0 unless OPT=2.
+# Usage: rubocop/bin/build WORK
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+work=${1:?usage: rubocop/bin/build WORK}
+cc=$here/../steep/tools/cc-o0.sh
+[ "${OPT:-0}" = 2 ] && cc=$here/tools/cc-o2.sh
+set --
+while read -r gem version; do
+  set -- "$@" "-I$work/gems/$gem-$version/lib"
+done <<GEMS
+$(cat "$here/gems.txt"; grep -E '^(parser|prism|racc|ast) ' "$here/../steep/gems.txt")
+GEMS
+# Some units of this program take more memory in cc than one job per core
+# leaves (about 3 GB at -O0), so the build runs fewer jobs than cores.
+jobs=$(( $(nproc) > 3 ? 3 : $(nproc) ))
+LANG=C.UTF-8 "${SPINEL:-$work/spinel/spinel}" --no-inline-rbs --timing --incremental \
+  --jobs="$jobs" --cc="$cc" --defer-refusals "$@" "$here/layout.rb" -o "$work/layout"

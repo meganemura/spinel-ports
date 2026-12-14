@@ -1,0 +1,12 @@
+diff --git a/lib/prism.rb b/lib/prism.rb
+index b3650a8..cbb9f1d 100644
+--- a/lib/prism.rb
++++ b/lib/prism.rb
+@@ -155,4 +155,6 @@ end
+ 
+ require "prism/visitor"
+ require "prism/compiler"
+-require "prism/translation"
++# RuboCop builds its tree with its own Prism compiler, so its Spinel build
++# leaves out the translation layer and the parser gem it needs.
++require "prism/translation" unless RUBY_ENGINE == "spinel"

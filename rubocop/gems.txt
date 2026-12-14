@@ -1,0 +1,10 @@
+rubocop 1.93.0
+rubocop-ast 1.54.0
+regexp_parser 2.13.4
+rainbow 3.1.1
+unicode-display_width 3.3.0
+unicode-emoji 4.3.0
+ruby-progressbar 1.13.0
+lint_roller 1.1.0
+parallel 2.3.0
+language_server-protocol 3.17.0.6

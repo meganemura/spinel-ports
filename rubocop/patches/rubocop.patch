@@ -1,0 +1,932 @@
+diff --git a/lib/rubocop/cli.rb b/lib/rubocop/cli.rb
+index 7335f42..ca91155 100644
+--- a/lib/rubocop/cli.rb
++++ b/lib/rubocop/cli.rb
+@@ -119,7 +119,13 @@ module RuboCop
+     end
+ 
+     def require_gem(name)
+-      require name
++      # Spinel reads a require of a computed path as one that can load any
++      # file, so the Spinel build has no profilers to load.
++      if RUBY_ENGINE == 'spinel'
++        raise ::LoadError, "#{name} is not built in"
++      else
++        require name
++      end
+       true
+     rescue LoadError
+       warn("You don't have #{name} installed. Add it to your Gemfile and run `bundle install`")
+diff --git a/lib/rubocop/cli/command/lsp.rb b/lib/rubocop/cli/command/lsp.rb
+index 270f68d..d5f8711 100644
+--- a/lib/rubocop/cli/command/lsp.rb
++++ b/lib/rubocop/cli/command/lsp.rb
+@@ -9,9 +9,14 @@ module RuboCop
+         self.command_name = :lsp
+ 
+         def run
+-          # Load on demand, `language-server-protocol` is heavy to require.
+-          require_relative '../../lsp/server'
+-          RuboCop::LSP::Server.new(@config_store).start
++          if RUBY_ENGINE == 'spinel'
++            # The Spinel build leaves the language server out.
++            raise RuboCop::Error, '--lsp is not available in the Spinel build'
++          else
++            # Load on demand, `language-server-protocol` is heavy to require.
++            require_relative '../../lsp/server'
++            RuboCop::LSP::Server.new(@config_store).start
++          end
+         end
+       end
+     end
+diff --git a/lib/rubocop/cli/command/mcp.rb b/lib/rubocop/cli/command/mcp.rb
+index a8ede79..c19d7c9 100644
+--- a/lib/rubocop/cli/command/mcp.rb
++++ b/lib/rubocop/cli/command/mcp.rb
+@@ -9,9 +9,14 @@ module RuboCop
+         self.command_name = :mcp
+ 
+         def run
+-          require_relative '../../mcp/server'
++          if RUBY_ENGINE == 'spinel'
++            # The Spinel build leaves the MCP server out.
++            raise RuboCop::Error, '--mcp is not available in the Spinel build'
++          else
++            require_relative '../../mcp/server'
+ 
+-          RuboCop::MCP::Server.new(@config_store).start
++            RuboCop::MCP::Server.new(@config_store).start
++          end
+         end
+       end
+     end
+diff --git a/lib/rubocop/cop/base.rb b/lib/rubocop/cop/base.rb
+index 112d591..7a7d00b 100644
+--- a/lib/rubocop/cop/base.rb
++++ b/lib/rubocop/cop/base.rb
+@@ -401,6 +401,21 @@ module RuboCop
+         "#<#{self.class.name}:#{object_id} @config=#{@config} @options=#{@options}>"
+       end
+ 
++      if RUBY_ENGINE == "spinel"
++        # The writers that ExcludeLimit#exclude_limit defines in CRuby.
++        def max=(value)
++          ExcludeLimit.record(self, "Max", value)
++        end
++
++        def max_optional_parameters=(value)
++          ExcludeLimit.record(self, "MaxOptionalParameters", value)
++        end
++
++        def min_digits=(value)
++          ExcludeLimit.record(self, "MinDigits", value)
++        end
++      end
++
+       private
+ 
+       ### Reserved for Commissioner
+diff --git a/lib/rubocop/cop/commissioner.rb b/lib/rubocop/cop/commissioner.rb
+index d91acb1..32a1e8c 100644
+--- a/lib/rubocop/cop/commissioner.rb
++++ b/lib/rubocop/cop/commissioner.rb
+@@ -56,6 +56,9 @@ module RuboCop
+       # to continue iterating over the children of a node.
+       # However, if we know that a certain node type (like `int`) never has
+       # child nodes, there is no reason to pay the cost of calling `super`.
++      # Spinel cannot answer method_defined? at load time, and it loads these
++      # methods from a file written out ahead of time, so it skips the loop.
++      unless RUBY_ENGINE == 'spinel'
+       Parser::Meta::NODE_TYPES.each do |node_type|
+         method_name = :"on_#{node_type}"
+         next unless method_defined?(method_name)
+@@ -66,15 +69,20 @@ module RuboCop
+ 
+         # The `after_` calls are guarded because barely any cop defines an `after_`
+         # callback, and the guard is cheaper than the method call it avoids.
+-        class_eval(<<~RUBY, __FILE__, __LINE__ + 1)
+-                  def on_#{node_type}(node)                                                                                # def on_send(node)
+-                    trigger_responding_cops(:on_#{node_type}, node)                                                        #   trigger_responding_cops(:on_send, node)
+-              #{r}  trigger_restricted_cops(:on_#{node_type}, node)                                                        #   trigger_restricted_cops(:on_send, node)
+-          #{c}      super(node)                                                                                            #   super(node)
+-          #{c}      trigger_responding_cops(:after_#{node_type}, node) if @callbacks[:after_#{node_type}]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+-          #{c}#{r}  trigger_restricted_cops(:after_#{node_type}, node) unless @restricted_map[:after_#{node_type}].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
+-                  end                                                                                                      # end
+-        RUBY
++        # Spinel cannot eval a string built at run time. A Spinel build loads
++        # the methods these evals define from a file written out ahead of time.
++        unless RUBY_ENGINE == 'spinel'
++          class_eval(<<~RUBY, __FILE__, __LINE__ + 1)
++                    def on_#{node_type}(node)                                                                                # def on_send(node)
++                      trigger_responding_cops(:on_#{node_type}, node)                                                        #   trigger_responding_cops(:on_send, node)
++                #{r}  trigger_restricted_cops(:on_#{node_type}, node)                                                        #   trigger_restricted_cops(:on_send, node)
++            #{c}      super(node)                                                                                            #   super(node)
++            #{c}      trigger_responding_cops(:after_#{node_type}, node) if @callbacks[:after_#{node_type}]                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
++            #{c}#{r}  trigger_restricted_cops(:after_#{node_type}, node) unless @restricted_map[:after_#{node_type}].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
++                    end                                                                                                      # end
++          RUBY
++        end
++      end
+       end
+ 
+       # @return [InvestigationReport]
+@@ -83,13 +91,16 @@ module RuboCop
+ 
+         begin_investigation(processed_source, offset: offset, original: original)
+         if processed_source.valid_syntax?
+-          invoke(:on_new_investigation, @callbacks[:on_new_investigation])
+-          invoke_with_argument(:investigate, @forces, processed_source)
++          # Each callback is named here rather than sent by a name held in a
++          # variable: Spinel compiles such a send into one C function that can
++          # call every method of every cop, too large for cc.
++          @callbacks[:on_new_investigation]&.each { |cop| with_cop_error_handling(cop) { cop.on_new_investigation } }
++          @forces.each { |force| with_cop_error_handling(force) { force.investigate(processed_source) } }
+ 
+           walk(processed_source.ast) unless @cops.empty?
+-          invoke(:on_investigation_end, @callbacks[:on_investigation_end])
++          @callbacks[:on_investigation_end]&.each { |cop| with_cop_error_handling(cop) { cop.on_investigation_end } }
+         else
+-          invoke(:on_other_file, @callbacks[:on_other_file])
++          @callbacks[:on_other_file]&.each { |cop| with_cop_error_handling(cop) { cop.on_other_file } }
+         end
+         reports = @cops.map { |cop| cop.send(:complete_investigation) }
+         InvestigationReport.new(processed_source, reports, @errors)
+@@ -103,10 +114,15 @@ module RuboCop
+         end
+       end
+ 
+-      def trigger_responding_cops(callback, node)
+-        @callbacks[callback]&.each do |cop|
+-          with_cop_error_handling(cop, node) do
+-            cop.public_send(callback, node)
++      # Spinel calls the methods that evals.rb writes in place of these:
++      # a send by a name held in a variable makes one C function that can
++      # call every method of every cop, too large for cc.
++      unless RUBY_ENGINE == "spinel"
++        def trigger_responding_cops(callback, node)
++          @callbacks[callback]&.each do |cop|
++            with_cop_error_handling(cop, node) do
++              cop.public_send(callback, node)
++            end
+           end
+         end
+       end
+@@ -138,11 +154,16 @@ module RuboCop
+         restricted
+       end
+ 
+-      def trigger_restricted_cops(event, node)
+-        name = node.method_name
+-        @restricted_map[event][name]&.each do |cop|
+-          with_cop_error_handling(cop, node) do
+-            cop.public_send(event, node)
++      # Spinel calls the methods that evals.rb writes in place of these:
++      # a send by a name held in a variable makes one C function that can
++      # call every method of every cop, too large for cc.
++      unless RUBY_ENGINE == "spinel"
++        def trigger_restricted_cops(event, node)
++          name = node.method_name
++          @restricted_map[event][name]&.each do |cop|
++            with_cop_error_handling(cop, node) do
++              cop.public_send(event, node)
++            end
+           end
+         end
+       end
+@@ -158,12 +179,14 @@ module RuboCop
+         map
+       end
+ 
+-      def invoke(callback, cops)
+-        cops&.each { |cop| with_cop_error_handling(cop) { cop.send(callback) } }
+-      end
++      unless RUBY_ENGINE == "spinel"
++        def invoke(callback, cops)
++          cops&.each { |cop| with_cop_error_handling(cop) { cop.send(callback) } }
++        end
+ 
+-      def invoke_with_argument(callback, cops, arg)
+-        cops.each { |cop| with_cop_error_handling(cop) { cop.send(callback, arg) } }
++        def invoke_with_argument(callback, cops, arg)
++          cops.each { |cop| with_cop_error_handling(cop) { cop.send(callback, arg) } }
++        end
+       end
+ 
+       # Allow blind rescues here, since we're absorbing and packaging or
+diff --git a/lib/rubocop/cop/correctors.rb b/lib/rubocop/cop/correctors.rb
+index 54a24ea..f82810b 100644
+--- a/lib/rubocop/cop/correctors.rb
++++ b/lib/rubocop/cop/correctors.rb
+@@ -6,23 +6,28 @@ module RuboCop
+     # required classes because they're referenced only when autocorrection is performed.
+ 
+     # rubocop:disable Layout/LineLength -- the autoload paths do not wrap
+-    autoload :AlignmentCorrector, 'rubocop/cop/correctors/alignment_corrector'
+-    autoload :ConditionCorrector, 'rubocop/cop/correctors/condition_corrector'
+-    autoload :EachToForCorrector, 'rubocop/cop/correctors/each_to_for_corrector'
+-    autoload :EmptyLineCorrector, 'rubocop/cop/correctors/empty_line_corrector'
+-    autoload :ForToEachCorrector, 'rubocop/cop/correctors/for_to_each_corrector'
+-    autoload :IfThenCorrector, 'rubocop/cop/correctors/if_then_corrector'
+-    autoload :LambdaLiteralToMethodCorrector, 'rubocop/cop/correctors/lambda_literal_to_method_corrector'
+-    autoload :LineBreakCorrector, 'rubocop/cop/correctors/line_break_corrector'
+-    autoload :MultilineLiteralBraceCorrector, 'rubocop/cop/correctors/multiline_literal_brace_corrector'
+-    autoload :OrderedGemCorrector, 'rubocop/cop/correctors/ordered_gem_corrector'
+-    autoload :ParenthesesCorrector, 'rubocop/cop/correctors/parentheses_corrector'
+-    autoload :PercentLiteralCorrector, 'rubocop/cop/correctors/percent_literal_corrector'
+-    autoload :PunctuationCorrector, 'rubocop/cop/correctors/punctuation_corrector'
+-    autoload :RequireLibraryCorrector, 'rubocop/cop/correctors/require_library_corrector'
+-    autoload :SpaceCorrector, 'rubocop/cop/correctors/space_corrector'
+-    autoload :StringLiteralCorrector, 'rubocop/cop/correctors/string_literal_corrector'
+-    autoload :UnusedArgCorrector, 'rubocop/cop/correctors/unused_arg_corrector'
++    # The Spinel build's main program requires these files in CRuby's load
++    # order: Spinel loads an autoloaded file that another file reaches at no
++    # place it can order.
++    unless RUBY_ENGINE == 'spinel'
++      autoload :AlignmentCorrector, 'rubocop/cop/correctors/alignment_corrector'
++      autoload :ConditionCorrector, 'rubocop/cop/correctors/condition_corrector'
++      autoload :EachToForCorrector, 'rubocop/cop/correctors/each_to_for_corrector'
++      autoload :EmptyLineCorrector, 'rubocop/cop/correctors/empty_line_corrector'
++      autoload :ForToEachCorrector, 'rubocop/cop/correctors/for_to_each_corrector'
++      autoload :IfThenCorrector, 'rubocop/cop/correctors/if_then_corrector'
++      autoload :LambdaLiteralToMethodCorrector, 'rubocop/cop/correctors/lambda_literal_to_method_corrector'
++      autoload :LineBreakCorrector, 'rubocop/cop/correctors/line_break_corrector'
++      autoload :MultilineLiteralBraceCorrector, 'rubocop/cop/correctors/multiline_literal_brace_corrector'
++      autoload :OrderedGemCorrector, 'rubocop/cop/correctors/ordered_gem_corrector'
++      autoload :ParenthesesCorrector, 'rubocop/cop/correctors/parentheses_corrector'
++      autoload :PercentLiteralCorrector, 'rubocop/cop/correctors/percent_literal_corrector'
++      autoload :PunctuationCorrector, 'rubocop/cop/correctors/punctuation_corrector'
++      autoload :RequireLibraryCorrector, 'rubocop/cop/correctors/require_library_corrector'
++      autoload :SpaceCorrector, 'rubocop/cop/correctors/space_corrector'
++      autoload :StringLiteralCorrector, 'rubocop/cop/correctors/string_literal_corrector'
++      autoload :UnusedArgCorrector, 'rubocop/cop/correctors/unused_arg_corrector'
++    end
+     # rubocop:enable Layout/LineLength
+   end
+ end
+diff --git a/lib/rubocop/cop/exclude_limit.rb b/lib/rubocop/cop/exclude_limit.rb
+index bb660d1..e1372a5 100644
+--- a/lib/rubocop/cop/exclude_limit.rb
++++ b/lib/rubocop/cop/exclude_limit.rb
+@@ -29,17 +29,29 @@ module RuboCop
+       end
+     end
+ 
++    # Writes one value of a limit for the cop, if a tmp dir is set.
++    def self.record(cop, parameter_name, value)
++      cop_dir = cop_dir_for(cop.class.badge.to_s)
++      return unless cop_dir
++
++      cop_dir.mkpath
++      filepath = cop_dir.join(parameter_name)
++      filepath.write("#{value}\n", mode: "a")
++    end
++
+     # Sets up a configuration option to have an exclude limit tracked.
+     # The parameter name given is transformed into a method name (eg. `Max`
+     # becomes `self.max=` and `MinDigits` becomes `self.min_digits=`).
+-    def exclude_limit(parameter_name, method_name: transform(parameter_name))
+-      define_method(:"#{method_name}=") do |value|
+-        cop_dir = RuboCop::ExcludeLimit.cop_dir_for(self.class.badge.to_s)
+-        return unless cop_dir
+-
+-        cop_dir.mkpath
+-        filepath = cop_dir.join(parameter_name)
+-        filepath.write("#{value}\n", mode: 'a')
++    #
++    # Spinel cannot define a method whose name is built at run time, so
++    # Cop::Base defines the writers of the limits RuboCop declares.
++    if RUBY_ENGINE == "spinel"
++      def exclude_limit(parameter_name, method_name: nil); end
++    else
++      def exclude_limit(parameter_name, method_name: transform(parameter_name))
++        define_method(:"#{method_name}=") do |value|
++          RuboCop::ExcludeLimit.record(self, parameter_name, value)
++        end
+       end
+     end
+ 
+diff --git a/lib/rubocop/cop/layout/extra_spacing.rb b/lib/rubocop/cop/layout/extra_spacing.rb
+index b056d97..616f14d 100644
+--- a/lib/rubocop/cop/layout/extra_spacing.rb
++++ b/lib/rubocop/cop/layout/extra_spacing.rb
+@@ -137,9 +137,9 @@ module RuboCop
+         end
+ 
+         def uniform_alignment_allowed?(token, lines, spacings, entries)
+-          return @alignment_verdicts[lines] if @alignment_verdicts.key?(lines)
++          return @alignment_verdicts[lines.object_id] if @alignment_verdicts.key?(lines.object_id)
+ 
+-          @alignment_verdicts[lines] =
++          @alignment_verdicts[lines.object_id] =
+             spacings.uniq.size > 1 || distinct_spacings(entries).count(&:positive?) > 1 ||
+             aligned_on_other_column?(token, lines)
+         end
+@@ -163,7 +163,7 @@ module RuboCop
+         def group_profile(line_number)
+           group = alignment_lines(line_number)
+ 
+-          @group_profiles[group] ||= build_group_profile(group)
++          @group_profiles[group.object_id] ||= build_group_profile(group)
+         end
+ 
+         def build_group_profile(group)
+@@ -214,8 +214,10 @@ module RuboCop
+         end
+ 
+         def prepare_alignment_data
+-          @group_profiles = {}.compare_by_identity
+-          @alignment_verdicts = {}.compare_by_identity
++          # Spinel has no Hash#compare_by_identity, so the keys are object ids,
++          # which compare the same way.
++          @group_profiles = {}
++          @alignment_verdicts = {}
+           @tokens_by_line = processed_source.tokens.group_by(&:line)
+         end
+ 
+diff --git a/lib/rubocop/cop/layout/space_around_operators.rb b/lib/rubocop/cop/layout/space_around_operators.rb
+index 860cba8..17a95e0 100644
+--- a/lib/rubocop/cop/layout/space_around_operators.rb
++++ b/lib/rubocop/cop/layout/space_around_operators.rb
+@@ -290,8 +290,10 @@ module RuboCop
+         end
+ 
+         def hash_rocket_columns(hash_node)
+-          @hash_rocket_columns ||= {}.compare_by_identity
+-          @hash_rocket_columns[hash_node] ||= hash_node.pairs.select(&:hash_rocket?).map do |pair|
++          # Spinel has no Hash#compare_by_identity, so the keys are object ids,
++          # which compare the same way.
++          @hash_rocket_columns ||= {}
++          @hash_rocket_columns[hash_node.object_id] ||= hash_node.pairs.select(&:hash_rocket?).map do |pair|
+             pair.loc.operator.column
+           end.tally
+         end
+diff --git a/lib/rubocop/cop/lazy_loader.rb b/lib/rubocop/cop/lazy_loader.rb
+index f23921c..d6191b9 100644
+--- a/lib/rubocop/cop/lazy_loader.rb
++++ b/lib/rubocop/cop/lazy_loader.rb
+@@ -30,7 +30,8 @@ module RuboCop
+       def register_cop(constant_name, path)
+         raise ArgumentError, "cop path must be absolute: #{path}" unless File.absolute_path?(path)
+ 
+-        autoload constant_name, path
++        # Spinel requires each department's cops in the department's file instead.
++        autoload constant_name, path unless RUBY_ENGINE == 'spinel'
+ 
+         qualified_name = "#{name}::#{constant_name}"
+ 
+diff --git a/lib/rubocop/cop/mixin.rb b/lib/rubocop/cop/mixin.rb
+index 45e1bf6..bb98192 100644
+--- a/lib/rubocop/cop/mixin.rb
++++ b/lib/rubocop/cop/mixin.rb
+@@ -5,89 +5,94 @@ module RuboCop
+     # Autoloads mixin modules included by cops. Mixins are autoloaded to reduce the number of
+     # requires because they're used only when the relevant cop class is loaded.
+ 
+-    autoload :ArrayMinSize, "#{__dir__}/mixin/array_min_size"
+-    autoload :ArraySyntax, "#{__dir__}/mixin/array_syntax"
+-    autoload :Alignment, "#{__dir__}/mixin/alignment"
+-    autoload :AllowedIdentifiers, "#{__dir__}/mixin/allowed_identifiers"
+-    autoload :AllowedMethods, "#{__dir__}/mixin/allowed_methods"
+-    autoload :AllowedPattern, "#{__dir__}/mixin/allowed_pattern"
+-    autoload :AllowedReceivers, "#{__dir__}/mixin/allowed_receivers"
+-    autoload :ForbiddenIdentifiers, "#{__dir__}/mixin/forbidden_identifiers"
+-    autoload :ForbiddenPattern, "#{__dir__}/mixin/forbidden_pattern"
+-    autoload :AutoCorrector, "#{__dir__}/mixin/auto_corrector" # rubocop:todo Naming/InclusiveLanguage -- the file is named `auto_corrector.rb`
+-    autoload :CheckAssignment, "#{__dir__}/mixin/check_assignment"
+-    autoload :CheckLineBreakable, "#{__dir__}/mixin/check_line_breakable"
+-    autoload :CheckSingleLineSuitability, "#{__dir__}/mixin/check_single_line_suitability"
+-    autoload :ConfigurableMax, "#{__dir__}/mixin/configurable_max"
+-    autoload :CodeLength, "#{__dir__}/mixin/code_length"
+-    autoload :ConfigurableEnforcedStyle, "#{__dir__}/mixin/configurable_enforced_style"
+-    autoload :ConfigurableFormatting, "#{__dir__}/mixin/configurable_formatting"
+-    autoload :ConfigurableNaming, "#{__dir__}/mixin/configurable_naming"
+-    autoload :ConfigurableNumbering, "#{__dir__}/mixin/configurable_numbering"
+-    autoload :DigHelp, "#{__dir__}/mixin/dig_help"
+-    autoload :DocumentationComment, "#{__dir__}/mixin/documentation_comment"
+-    autoload :Duplication, "#{__dir__}/mixin/duplication"
+-    autoload :RangeHelp, "#{__dir__}/mixin/range_help"
+-    autoload :ProjectIndexHelp, "#{__dir__}/mixin/project_index_help"
+-    autoload :AnnotationComment, "#{__dir__}/mixin/annotation_comment"
+-    autoload :EmptyParameter, "#{__dir__}/mixin/empty_parameter"
+-    autoload :EndKeywordAlignment, "#{__dir__}/mixin/end_keyword_alignment"
+-    autoload :EndlessMethodBodyHelp, "#{__dir__}/mixin/endless_method_body_help"
+-    autoload :EndlessMethodRewriter, "#{__dir__}/mixin/endless_method_rewriter"
+-    autoload :EnforceSuperclass, "#{__dir__}/mixin/enforce_superclass"
+-    autoload :FirstElementLineBreak, "#{__dir__}/mixin/first_element_line_break"
+-    autoload :FrozenStringLiteral, "#{__dir__}/mixin/frozen_string_literal"
+-    autoload :GemDeclaration, "#{__dir__}/mixin/gem_declaration"
+-    autoload :GemspecHelp, "#{__dir__}/mixin/gemspec_help"
+-    autoload :HashAlignmentStyles, "#{__dir__}/mixin/hash_alignment_styles"
+-    autoload :HashSubset, "#{__dir__}/mixin/hash_subset"
+-    autoload :HashTransformMethod, "#{__dir__}/mixin/hash_transform_method"
+-    # Deprecated aliases of `AllowedMethods` and `AllowedPattern`, defined in those files.
+-    autoload :IgnoredMethods, "#{__dir__}/mixin/allowed_methods"
+-    autoload :IgnoredPattern, "#{__dir__}/mixin/allowed_pattern"
+-    autoload :IndexedMethodArity, "#{__dir__}/mixin/indexed_method_arity"
+-    autoload :IntegerNode, "#{__dir__}/mixin/integer_node"
+-    autoload :Interpolation, "#{__dir__}/mixin/interpolation"
+-    autoload :LineLengthHelp, "#{__dir__}/mixin/line_length_help"
+-    autoload :MatchRange, "#{__dir__}/mixin/match_range"
+-    autoload :HashShorthandSyntax, "#{__dir__}/mixin/hash_shorthand_syntax"
+-    autoload :MethodComplexity, "#{__dir__}/mixin/method_complexity"
+-    autoload :MethodPreference, "#{__dir__}/mixin/method_preference"
+-    autoload :MinBodyLength, "#{__dir__}/mixin/min_body_length"
+-    autoload :MinBranchesCount, "#{__dir__}/mixin/min_branches_count"
+-    autoload :MultilineElementIndentation, "#{__dir__}/mixin/multiline_element_indentation"
+-    autoload :MultilineElementLineBreaks, "#{__dir__}/mixin/multiline_element_line_breaks"
+-    autoload :MultilineExpressionIndentation, "#{__dir__}/mixin/multiline_expression_indentation"
+-    autoload :MultilineLiteralBraceLayout, "#{__dir__}/mixin/multiline_literal_brace_layout"
+-    autoload :NegativeConditional, "#{__dir__}/mixin/negative_conditional"
+-    autoload :Heredoc, "#{__dir__}/mixin/heredoc"
+-    autoload :NilMethods, "#{__dir__}/mixin/nil_methods"
+-    autoload :OnNormalIfUnless, "#{__dir__}/mixin/on_normal_if_unless"
+-    autoload :OrderedGemNode, "#{__dir__}/mixin/ordered_gem_node"
+-    autoload :Parentheses, "#{__dir__}/mixin/parentheses"
+-    autoload :PatternMatchingHelp, "#{__dir__}/mixin/pattern_matching_help"
+-    autoload :PercentArray, "#{__dir__}/mixin/percent_array"
+-    autoload :PercentLiteral, "#{__dir__}/mixin/percent_literal"
+-    autoload :PrecedingFollowingAlignment, "#{__dir__}/mixin/preceding_following_alignment"
+-    autoload :PreferredDelimiters, "#{__dir__}/mixin/preferred_delimiters"
+-    autoload :RationalLiteral, "#{__dir__}/mixin/rational_literal"
+-    autoload :ReparsedEquivalence, "#{__dir__}/mixin/reparsed_equivalence"
+-    autoload :RequireLibrary, "#{__dir__}/mixin/require_library"
+-    autoload :RescueNode, "#{__dir__}/mixin/rescue_node"
+-    autoload :SafeAssignment, "#{__dir__}/mixin/safe_assignment"
+-    autoload :SpaceAfterPunctuation, "#{__dir__}/mixin/space_after_punctuation"
+-    autoload :SpaceBeforePunctuation, "#{__dir__}/mixin/space_before_punctuation"
+-    autoload :SurroundingSpace, "#{__dir__}/mixin/surrounding_space"
+-    autoload :StatementModifier, "#{__dir__}/mixin/statement_modifier"
+-    autoload :StringHelp, "#{__dir__}/mixin/string_help"
+-    autoload :StringLiteralsHelp, "#{__dir__}/mixin/string_literals_help"
+-    autoload :SymbolHelp, "#{__dir__}/mixin/symbol_help"
+-    autoload :TargetRubyVersion, "#{__dir__}/mixin/target_ruby_version"
+-    autoload :TrailingBody, "#{__dir__}/mixin/trailing_body"
+-    autoload :TrailingComma, "#{__dir__}/mixin/trailing_comma"
+-    autoload :UncommunicativeName, "#{__dir__}/mixin/uncommunicative_name"
+-    autoload :VisibilityHelp, "#{__dir__}/mixin/visibility_help"
+-    autoload :CommentsHelp, "#{__dir__}/mixin/comments_help"
+-    autoload :DefNode, "#{__dir__}/mixin/def_node"
++    # The Spinel build's main program requires these files in CRuby's load
++    # order: Spinel loads an autoloaded file that another file reaches at no
++    # place it can order.
++    unless RUBY_ENGINE == 'spinel'
++      autoload :ArrayMinSize, "#{__dir__}/mixin/array_min_size"
++      autoload :ArraySyntax, "#{__dir__}/mixin/array_syntax"
++      autoload :Alignment, "#{__dir__}/mixin/alignment"
++      autoload :AllowedIdentifiers, "#{__dir__}/mixin/allowed_identifiers"
++      autoload :AllowedMethods, "#{__dir__}/mixin/allowed_methods"
++      autoload :AllowedPattern, "#{__dir__}/mixin/allowed_pattern"
++      autoload :AllowedReceivers, "#{__dir__}/mixin/allowed_receivers"
++      autoload :ForbiddenIdentifiers, "#{__dir__}/mixin/forbidden_identifiers"
++      autoload :ForbiddenPattern, "#{__dir__}/mixin/forbidden_pattern"
++      autoload :AutoCorrector, "#{__dir__}/mixin/auto_corrector" # rubocop:todo Naming/InclusiveLanguage -- the file is named `auto_corrector.rb`
++      autoload :CheckAssignment, "#{__dir__}/mixin/check_assignment"
++      autoload :CheckLineBreakable, "#{__dir__}/mixin/check_line_breakable"
++      autoload :CheckSingleLineSuitability, "#{__dir__}/mixin/check_single_line_suitability"
++      autoload :ConfigurableMax, "#{__dir__}/mixin/configurable_max"
++      autoload :CodeLength, "#{__dir__}/mixin/code_length"
++      autoload :ConfigurableEnforcedStyle, "#{__dir__}/mixin/configurable_enforced_style"
++      autoload :ConfigurableFormatting, "#{__dir__}/mixin/configurable_formatting"
++      autoload :ConfigurableNaming, "#{__dir__}/mixin/configurable_naming"
++      autoload :ConfigurableNumbering, "#{__dir__}/mixin/configurable_numbering"
++      autoload :DigHelp, "#{__dir__}/mixin/dig_help"
++      autoload :DocumentationComment, "#{__dir__}/mixin/documentation_comment"
++      autoload :Duplication, "#{__dir__}/mixin/duplication"
++      autoload :RangeHelp, "#{__dir__}/mixin/range_help"
++      autoload :ProjectIndexHelp, "#{__dir__}/mixin/project_index_help"
++      autoload :AnnotationComment, "#{__dir__}/mixin/annotation_comment"
++      autoload :EmptyParameter, "#{__dir__}/mixin/empty_parameter"
++      autoload :EndKeywordAlignment, "#{__dir__}/mixin/end_keyword_alignment"
++      autoload :EndlessMethodBodyHelp, "#{__dir__}/mixin/endless_method_body_help"
++      autoload :EndlessMethodRewriter, "#{__dir__}/mixin/endless_method_rewriter"
++      autoload :EnforceSuperclass, "#{__dir__}/mixin/enforce_superclass"
++      autoload :FirstElementLineBreak, "#{__dir__}/mixin/first_element_line_break"
++      autoload :FrozenStringLiteral, "#{__dir__}/mixin/frozen_string_literal"
++      autoload :GemDeclaration, "#{__dir__}/mixin/gem_declaration"
++      autoload :GemspecHelp, "#{__dir__}/mixin/gemspec_help"
++      autoload :HashAlignmentStyles, "#{__dir__}/mixin/hash_alignment_styles"
++      autoload :HashSubset, "#{__dir__}/mixin/hash_subset"
++      autoload :HashTransformMethod, "#{__dir__}/mixin/hash_transform_method"
++      # Deprecated aliases of `AllowedMethods` and `AllowedPattern`, defined in those files.
++      autoload :IgnoredMethods, "#{__dir__}/mixin/allowed_methods"
++      autoload :IgnoredPattern, "#{__dir__}/mixin/allowed_pattern"
++      autoload :IndexedMethodArity, "#{__dir__}/mixin/indexed_method_arity"
++      autoload :IntegerNode, "#{__dir__}/mixin/integer_node"
++      autoload :Interpolation, "#{__dir__}/mixin/interpolation"
++      autoload :LineLengthHelp, "#{__dir__}/mixin/line_length_help"
++      autoload :MatchRange, "#{__dir__}/mixin/match_range"
++      autoload :HashShorthandSyntax, "#{__dir__}/mixin/hash_shorthand_syntax"
++      autoload :MethodComplexity, "#{__dir__}/mixin/method_complexity"
++      autoload :MethodPreference, "#{__dir__}/mixin/method_preference"
++      autoload :MinBodyLength, "#{__dir__}/mixin/min_body_length"
++      autoload :MinBranchesCount, "#{__dir__}/mixin/min_branches_count"
++      autoload :MultilineElementIndentation, "#{__dir__}/mixin/multiline_element_indentation"
++      autoload :MultilineElementLineBreaks, "#{__dir__}/mixin/multiline_element_line_breaks"
++      autoload :MultilineExpressionIndentation, "#{__dir__}/mixin/multiline_expression_indentation"
++      autoload :MultilineLiteralBraceLayout, "#{__dir__}/mixin/multiline_literal_brace_layout"
++      autoload :NegativeConditional, "#{__dir__}/mixin/negative_conditional"
++      autoload :Heredoc, "#{__dir__}/mixin/heredoc"
++      autoload :NilMethods, "#{__dir__}/mixin/nil_methods"
++      autoload :OnNormalIfUnless, "#{__dir__}/mixin/on_normal_if_unless"
++      autoload :OrderedGemNode, "#{__dir__}/mixin/ordered_gem_node"
++      autoload :Parentheses, "#{__dir__}/mixin/parentheses"
++      autoload :PatternMatchingHelp, "#{__dir__}/mixin/pattern_matching_help"
++      autoload :PercentArray, "#{__dir__}/mixin/percent_array"
++      autoload :PercentLiteral, "#{__dir__}/mixin/percent_literal"
++      autoload :PrecedingFollowingAlignment, "#{__dir__}/mixin/preceding_following_alignment"
++      autoload :PreferredDelimiters, "#{__dir__}/mixin/preferred_delimiters"
++      autoload :RationalLiteral, "#{__dir__}/mixin/rational_literal"
++      autoload :ReparsedEquivalence, "#{__dir__}/mixin/reparsed_equivalence"
++      autoload :RequireLibrary, "#{__dir__}/mixin/require_library"
++      autoload :RescueNode, "#{__dir__}/mixin/rescue_node"
++      autoload :SafeAssignment, "#{__dir__}/mixin/safe_assignment"
++      autoload :SpaceAfterPunctuation, "#{__dir__}/mixin/space_after_punctuation"
++      autoload :SpaceBeforePunctuation, "#{__dir__}/mixin/space_before_punctuation"
++      autoload :SurroundingSpace, "#{__dir__}/mixin/surrounding_space"
++      autoload :StatementModifier, "#{__dir__}/mixin/statement_modifier"
++      autoload :StringHelp, "#{__dir__}/mixin/string_help"
++      autoload :StringLiteralsHelp, "#{__dir__}/mixin/string_literals_help"
++      autoload :SymbolHelp, "#{__dir__}/mixin/symbol_help"
++      autoload :TargetRubyVersion, "#{__dir__}/mixin/target_ruby_version"
++      autoload :TrailingBody, "#{__dir__}/mixin/trailing_body"
++      autoload :TrailingComma, "#{__dir__}/mixin/trailing_comma"
++      autoload :UncommunicativeName, "#{__dir__}/mixin/uncommunicative_name"
++      autoload :VisibilityHelp, "#{__dir__}/mixin/visibility_help"
++      autoload :CommentsHelp, "#{__dir__}/mixin/comments_help"
++      autoload :DefNode, "#{__dir__}/mixin/def_node"
++    end
+   end
+ end
+diff --git a/lib/rubocop/cop/mixin/check_line_breakable.rb b/lib/rubocop/cop/mixin/check_line_breakable.rb
+index 19dab1f..1230e90 100644
+--- a/lib/rubocop/cop/mixin/check_line_breakable.rb
++++ b/lib/rubocop/cop/mixin/check_line_breakable.rb
+@@ -199,11 +199,13 @@ module RuboCop
+       def children_could_be_broken_up?(node, children)
+         if @check_line_breakable_processed_source != processed_source
+           @check_line_breakable_processed_source = processed_source
+-          @children_could_be_broken_up_cache = {}.compare_by_identity
++          # Spinel has no Hash#compare_by_identity, so the keys are object ids,
++          # which compare the same way.
++          @children_could_be_broken_up_cache = {}
+         end
+ 
+-        @children_could_be_broken_up_cache.fetch(node) do
+-          @children_could_be_broken_up_cache[node] = compute_children_could_be_broken_up?(children)
++        @children_could_be_broken_up_cache.fetch(node.object_id) do
++          @children_could_be_broken_up_cache[node.object_id] = compute_children_could_be_broken_up?(children)
+         end
+       end
+ 
+diff --git a/lib/rubocop/cop/registry.rb b/lib/rubocop/cop/registry.rb
+index 676988f..274731a 100644
+--- a/lib/rubocop/cop/registry.rb
++++ b/lib/rubocop/cop/registry.rb
+@@ -60,9 +60,17 @@ module RuboCop
+         @enrollment_queue = cops
+         @options = options
+ 
+-        @enabled_cache = {}.compare_by_identity
+-        @disabled_cache = {}.compare_by_identity
+-        @disabled_names_cache = {}.compare_by_identity
++        # Spinel has no Hash#compare_by_identity. The keys are configs, which
++        # define no hash or eql?, so a plain hash keys them by identity too.
++        if RUBY_ENGINE == 'spinel'
++          @enabled_cache = {}
++          @disabled_cache = {}
++          @disabled_names_cache = {}
++        else
++          @enabled_cache = {}.compare_by_identity
++          @disabled_cache = {}.compare_by_identity
++          @disabled_names_cache = {}.compare_by_identity
++        end
+         @warnings = {}
+       end
+ 
+@@ -395,9 +403,17 @@ module RuboCop
+         @cops_by_badge = @cops_by_badge.dup
+         @enrollment_queue = @enrollment_queue.dup
+         @departments = @departments.dup
+-        @enabled_cache = {}.compare_by_identity
+-        @disabled_cache = {}.compare_by_identity
+-        @disabled_names_cache = {}.compare_by_identity
++        # Spinel has no Hash#compare_by_identity. The keys are configs, which
++        # define no hash or eql?, so a plain hash keys them by identity too.
++        if RUBY_ENGINE == 'spinel'
++          @enabled_cache = {}
++          @disabled_cache = {}
++          @disabled_names_cache = {}
++        else
++          @enabled_cache = {}.compare_by_identity
++          @disabled_cache = {}.compare_by_identity
++          @disabled_names_cache = {}.compare_by_identity
++        end
+         @warnings = {}
+         @unqualified_cop_names = nil
+       end
+diff --git a/lib/rubocop/core_ext/string.rb b/lib/rubocop/core_ext/string.rb
+index f9f52ca..332e719 100644
+--- a/lib/rubocop/core_ext/string.rb
++++ b/lib/rubocop/core_ext/string.rb
+@@ -2,7 +2,9 @@
+ 
+ # Extensions to the core String class
+ class String
+-  unless method_defined?(:blank?) && ' '.blank?
++  # Spinel cannot answer method_defined? at load time. Nothing in a Spinel
++  # build defines String#blank? first, so it takes the def.
++  if RUBY_ENGINE == 'spinel' || !(method_defined?(:blank?) && ' '.blank?)
+     # Checks whether a string is blank. A string is considered blank if it
+     # is either empty or contains only whitespace characters.
+     #
+diff --git a/lib/rubocop/ext/comment.rb b/lib/rubocop/ext/comment.rb
+index d9b8b39..1681b54 100644
+--- a/lib/rubocop/ext/comment.rb
++++ b/lib/rubocop/ext/comment.rb
+@@ -15,4 +15,12 @@ module RuboCop
+   end
+ end
+ 
+-Parser::Source::Comment.include RuboCop::Ext::Comment
++# Spinel cannot add a module to a class through a receiver; it takes an
++# include inside the class body. Both forms make the same class.
++module Parser
++  module Source
++    class Comment
++      include RuboCop::Ext::Comment
++    end
++  end
++end
+diff --git a/lib/rubocop/ext/range.rb b/lib/rubocop/ext/range.rb
+index f00e9fe..cb8d8ef 100644
+--- a/lib/rubocop/ext/range.rb
++++ b/lib/rubocop/ext/range.rb
+@@ -12,4 +12,12 @@ module RuboCop
+   end
+ end
+ 
+-Parser::Source::Range.include RuboCop::Ext::Range
++# Spinel cannot add a module to a class through a receiver; it takes an
++# include inside the class body. Both forms make the same class.
++module Parser
++  module Source
++    class Range
++      include RuboCop::Ext::Range
++    end
++  end
++end
+diff --git a/lib/rubocop/ext/regexp_node.rb b/lib/rubocop/ext/regexp_node.rb
+index 84fb47c..01a0d26 100644
+--- a/lib/rubocop/ext/regexp_node.rb
++++ b/lib/rubocop/ext/regexp_node.rb
+@@ -62,8 +62,14 @@ module RuboCop
+           end
+         end.join
+       end
++    end
++  end
+ 
+-      AST::RegexpNode.include self
++  # Spinel cannot add a module to a class through a receiver; it takes an
++  # include inside the class body. Both forms make the same class.
++  module AST
++    class RegexpNode
++      include ::RuboCop::Ext::RegexpNode
+     end
+   end
+ end
+diff --git a/lib/rubocop/ext/regexp_parser.rb b/lib/rubocop/ext/regexp_parser.rb
+index 0e6cf28..dacb1c1 100644
+--- a/lib/rubocop/ext/regexp_parser.rb
++++ b/lib/rubocop/ext/regexp_parser.rb
+@@ -70,9 +70,20 @@ module RuboCop
+           end
+         end
+       end
+-      ::Regexp::Expression::Base.include Expression::Base
+-      ::Regexp::Expression::Quantifier.include Expression::Base
+-      ::Regexp::Expression::CharacterSet.include Expression::CharacterSet
+     end
+   end
+ end
++
++# Spinel refuses `X.include M` with an explicit receiver, so the mixins are
++# included from inside each class body.
++class Regexp::Expression::Base
++  include ::RuboCop::Ext::RegexpParser::Expression::Base
++end
++
++class Regexp::Expression::Quantifier
++  include ::RuboCop::Ext::RegexpParser::Expression::Base
++end
++
++class Regexp::Expression::CharacterSet
++  include ::RuboCop::Ext::RegexpParser::Expression::CharacterSet
++end
+diff --git a/lib/rubocop/feature_loader.rb b/lib/rubocop/feature_loader.rb
+index fe71d8a..e42f3e8 100644
+--- a/lib/rubocop/feature_loader.rb
++++ b/lib/rubocop/feature_loader.rb
+@@ -29,23 +29,32 @@ module RuboCop
+       @feature = feature
+     end
+ 
+-    def load
+-      # Don't use `::Kernel.require(target)` to prevent the following error:
+-      # https://github.com/rubocop/rubocop/issues/10893
+-      require(target)
+-    rescue ::LoadError => e
+-      raise if e.path != target
+-
+-      begin
++    if RUBY_ENGINE == 'spinel'
++      # A Spinel build holds only the code it was built with, and a require of
++      # a path computed at run time keeps Spinel from ordering the files it
++      # loads. Plugins and required files are built into the program instead.
++      def load
++        raise ::LoadError, "#{target} is not built into this Spinel build of RuboCop"
++      end
++    else
++      def load
+         # Don't use `::Kernel.require(target)` to prevent the following error:
+         # https://github.com/rubocop/rubocop/issues/10893
+-        require(namespaced_target)
+-      rescue ::LoadError => error_for_namespaced_target
+-        # NOTE: This wrap is necessary due to JRuby 9.3.4.0 incompatibility:
+-        # https://github.com/jruby/jruby/issues/7316
+-        raise LoadError, e if error_for_namespaced_target.path == namespaced_target
++        require(target)
++      rescue ::LoadError => e
++        raise if e.path != target
++
++        begin
++          # Don't use `::Kernel.require(target)` to prevent the following error:
++          # https://github.com/rubocop/rubocop/issues/10893
++          require(namespaced_target)
++        rescue ::LoadError => error_for_namespaced_target
++          # NOTE: This wrap is necessary due to JRuby 9.3.4.0 incompatibility:
++          # https://github.com/jruby/jruby/issues/7316
++          raise LoadError, e if error_for_namespaced_target.path == namespaced_target
+ 
+-        raise error_for_namespaced_target
++          raise error_for_namespaced_target
++        end
+       end
+     end
+ 
+diff --git a/lib/rubocop/formatter.rb b/lib/rubocop/formatter.rb
+index f9f8263..5bd1ab5 100644
+--- a/lib/rubocop/formatter.rb
++++ b/lib/rubocop/formatter.rb
+@@ -3,34 +3,39 @@
+ module RuboCop
+   # The bootstrap module for formatter.
+   module Formatter
+-    autoload :Colorizable, 'rubocop/formatter/colorizable'
+-    autoload :TextUtil, 'rubocop/formatter/text_util'
++    # The Spinel build's main program requires these files in CRuby's load
++    # order: Spinel loads an autoloaded file that another file reaches at no
++    # place it can order.
++    unless RUBY_ENGINE == 'spinel'
++      autoload :Colorizable, 'rubocop/formatter/colorizable'
++      autoload :TextUtil, 'rubocop/formatter/text_util'
+ 
+-    autoload :BaseFormatter, 'rubocop/formatter/base_formatter'
+-    autoload :SimpleTextFormatter, 'rubocop/formatter/simple_text_formatter'
++      autoload :BaseFormatter, 'rubocop/formatter/base_formatter'
++      autoload :SimpleTextFormatter, 'rubocop/formatter/simple_text_formatter'
+ 
+-    # relies on simple text
+-    autoload :ClangStyleFormatter, 'rubocop/formatter/clang_style_formatter'
+-    autoload :DisabledConfigFormatter, 'rubocop/formatter/disabled_config_formatter'
+-    autoload :EmacsStyleFormatter, 'rubocop/formatter/emacs_style_formatter'
+-    autoload :FileListFormatter, 'rubocop/formatter/file_list_formatter'
+-    autoload :FuubarStyleFormatter, 'rubocop/formatter/fuubar_style_formatter'
+-    autoload :GitHubActionsFormatter, 'rubocop/formatter/github_actions_formatter'
+-    autoload :HTMLFormatter, 'rubocop/formatter/html_formatter'
+-    autoload :JSONFormatter, 'rubocop/formatter/json_formatter'
+-    autoload :JUnitFormatter, 'rubocop/formatter/junit_formatter'
+-    autoload :MarkdownFormatter, 'rubocop/formatter/markdown_formatter'
+-    autoload :OffenseCountFormatter, 'rubocop/formatter/offense_count_formatter'
+-    autoload :PacmanFormatter, 'rubocop/formatter/pacman_formatter'
+-    autoload :ProgressFormatter, 'rubocop/formatter/progress_formatter'
+-    autoload :QuietFormatter, 'rubocop/formatter/quiet_formatter'
+-    autoload :SARIFFormatter, 'rubocop/formatter/sarif_formatter'
+-    autoload :TapFormatter, 'rubocop/formatter/tap_formatter'
+-    autoload :WorstOffendersFormatter, 'rubocop/formatter/worst_offenders_formatter'
++      # relies on simple text
++      autoload :ClangStyleFormatter, 'rubocop/formatter/clang_style_formatter'
++      autoload :DisabledConfigFormatter, 'rubocop/formatter/disabled_config_formatter'
++      autoload :EmacsStyleFormatter, 'rubocop/formatter/emacs_style_formatter'
++      autoload :FileListFormatter, 'rubocop/formatter/file_list_formatter'
++      autoload :FuubarStyleFormatter, 'rubocop/formatter/fuubar_style_formatter'
++      autoload :GitHubActionsFormatter, 'rubocop/formatter/github_actions_formatter'
++      autoload :HTMLFormatter, 'rubocop/formatter/html_formatter'
++      autoload :JSONFormatter, 'rubocop/formatter/json_formatter'
++      autoload :JUnitFormatter, 'rubocop/formatter/junit_formatter'
++      autoload :MarkdownFormatter, 'rubocop/formatter/markdown_formatter'
++      autoload :OffenseCountFormatter, 'rubocop/formatter/offense_count_formatter'
++      autoload :PacmanFormatter, 'rubocop/formatter/pacman_formatter'
++      autoload :ProgressFormatter, 'rubocop/formatter/progress_formatter'
++      autoload :QuietFormatter, 'rubocop/formatter/quiet_formatter'
++      autoload :SARIFFormatter, 'rubocop/formatter/sarif_formatter'
++      autoload :TapFormatter, 'rubocop/formatter/tap_formatter'
++      autoload :WorstOffendersFormatter, 'rubocop/formatter/worst_offenders_formatter'
+ 
+-    # relies on progress formatter
+-    autoload :AutoGenConfigFormatter, 'rubocop/formatter/auto_gen_config_formatter'
++      # relies on progress formatter
++      autoload :AutoGenConfigFormatter, 'rubocop/formatter/auto_gen_config_formatter'
+ 
+-    autoload :FormatterSet, 'rubocop/formatter/formatter_set'
++      autoload :FormatterSet, 'rubocop/formatter/formatter_set'
++    end
+   end
+ end
+diff --git a/lib/rubocop/lockfile.rb b/lib/rubocop/lockfile.rb
+index b223c44..8a12119 100755
+--- a/lib/rubocop/lockfile.rb
++++ b/lib/rubocop/lockfile.rb
+@@ -1,11 +1,15 @@
+ # frozen_string_literal: true
+ 
+-begin
+-  # We might not be running with `bundle exec`, so we need to pull in Bundler ourselves,
+-  # in order to use `Bundler::LockfileParser`.
+-  require 'bundler'
+-rescue LoadError
+-  nil
++# The Spinel build has no Bundler, and a require that raises at a file's top
++# level keeps Spinel from placing the files loaded after it.
++unless RUBY_ENGINE == 'spinel'
++  begin
++    # We might not be running with `bundle exec`, so we need to pull in Bundler ourselves,
++    # in order to use `Bundler::LockfileParser`.
++    require 'bundler'
++  rescue LoadError
++    nil
++  end
+ end
+ 
+ module RuboCop
+diff --git a/lib/rubocop/options.rb b/lib/rubocop/options.rb
+index ebddefc..6044246 100644
+--- a/lib/rubocop/options.rb
++++ b/lib/rubocop/options.rb
+@@ -364,7 +364,13 @@ module RuboCop
+       else
+         # If any features were added on the CLI from `--require`,
+         # add them to the config.
+-        require file
++        if RUBY_ENGINE == 'spinel'
++          # Spinel reads a require of a computed path as one that can load
++          # any file, so the Spinel build loads no file named at run time.
++          raise ::LoadError, "#{file} is not built into this Spinel build of RuboCop"
++        else
++          require file
++        end
+         ConfigLoader.add_loaded_features(file)
+       end
+     end
+diff --git a/lib/rubocop/version.rb b/lib/rubocop/version.rb
+index b9ceb81..3c85f93 100644
+--- a/lib/rubocop/version.rb
++++ b/lib/rubocop/version.rb
+@@ -142,18 +142,26 @@ module RuboCop
+     # * Find by `bundle gem` version style (e.g. rubocop-rake)
+     #
+     # @api private
+-    def self.feature_version(feature)
+-      capitalized_feature = feature.capitalize
+-      extension_name = CANONICAL_FEATURE_NAMES.fetch(capitalized_feature, capitalized_feature)
+-
+-      # Find by RuboCop core version style (e.g. rubocop-performance, rubocop-rspec)
+-      RuboCop.const_get(extension_name)::Version::STRING
+-    rescue NameError
+-      begin
+-        # Find by `bundle gem` version style (e.g. rubocop-rake, rubocop-packaging)
+-        RuboCop.const_get(extension_name)::VERSION
++    if RUBY_ENGINE == 'spinel'
++      # The Spinel build loads no extension at run time, and Spinel cannot
++      # read a constant path through the module that const_get returns.
++      def self.feature_version(_feature)
++        nil
++      end
++    else
++      def self.feature_version(feature)
++        capitalized_feature = feature.capitalize
++        extension_name = CANONICAL_FEATURE_NAMES.fetch(capitalized_feature, capitalized_feature)
++
++        # Find by RuboCop core version style (e.g. rubocop-performance, rubocop-rspec)
++        RuboCop.const_get(extension_name)::Version::STRING
+       rescue NameError
+-        # noop
++        begin
++          # Find by `bundle gem` version style (e.g. rubocop-rake, rubocop-packaging)
++          RuboCop.const_get(extension_name)::VERSION
++        rescue NameError
++          # noop
++        end
+       end
+     end
+ 
