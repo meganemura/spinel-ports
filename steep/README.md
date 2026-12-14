@@ -54,6 +54,12 @@ On a small project almost all of the Spinel binary's time goes to the core signa
 In the one-file run, about 0.1 s of the Spinel binary's time is in no phase yet.
 Type checking is four fifths of the large run. Parsing Ruby alone takes the Spinel binary about as long as Scarp takes for the whole check.
 
+Inside the large run, 600 stack samples with gdb of a build with `--profile` (one process) show where the type checking goes.
+A sample counts for a part when any frame of its stack is in that part, so the parts overlap.
+`RBS::DefinitionBuilder` is in 15 percent of the samples, `Interface::Builder#shape` in 20, `Subtyping::Check#check` in 26, and the conversion of RBS types to Steep types (`AST::Types::Factory`) in 11.
+By the innermost frame, 21 percent of the samples allocate memory, 20 percent work on hashes, and 15 percent collect garbage.
+The units that `tools/cc-o2.sh` compiles at `-O1` hold the innermost generated frame of 26 samples (4 percent), so the `-O2` numbers above are close to a build with every unit at `-O2`.
+
 ### Earlier results
 
 Measured on a 4-core Linux machine. The Spinel builds are compiled at `-O0` unless noted.
