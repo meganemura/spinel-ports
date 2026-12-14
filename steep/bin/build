@@ -1,7 +1,8 @@
 #!/bin/sh
 # Builds one rung with Spinel into WORK/rungN.
 # Usage: steep/bin/build N WORK [spinel flags...]
-# SPINEL names the compiler (default WORK/spinel/spinel). OPT=2 keeps -O2.
+# SPINEL names the compiler (default WORK/spinel/spinel). OPT=2 builds at
+# -O2, with the few units GCC takes too long on at -O1 or -O0 (tools/cc-o2.sh).
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 n=${1:?usage: steep/bin/build N WORK}
@@ -10,7 +11,7 @@ shift 2
 spinel=${SPINEL:-$work/spinel/spinel}
 g=$work/gems
 cc=$here/tools/cc-o0.sh
-[ "${OPT:-0}" = 2 ] && cc=cc
+[ "${OPT:-0}" = 2 ] && cc=$here/tools/cc-o2.sh
 # Rung 9 holds signature validation code that the check never runs, and
 # Spinel refuses four closures in it; --defer-refusals turns those into
 # run-time errors.
