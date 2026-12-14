@@ -8,6 +8,12 @@ if RUBY_ENGINE == 'spinel'
   require_relative "evals"
 elsif ENV["AS_SPINEL"]
   require_relative "evals"
+  # The Spinel build has no Commissioner methods that call a callback by a
+  # name held in a variable. The twin drops them too, so a callback that
+  # evals.rb misses fails here as it would in the build.
+  %i[trigger_responding_cops trigger_restricted_cops invoke invoke_with_argument].each do |name|
+    RuboCop::Cop::Commissioner.send(:remove_method, name) if RuboCop::Cop::Commissioner.private_method_defined?(name, false)
+  end
 end
 
 # What the cops read of their configuration: config.rb, written from

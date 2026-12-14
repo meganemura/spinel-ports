@@ -916,10 +916,26 @@ index eef7d88..f4ce036 100644
  
        ## Type Predicates
 diff --git a/lib/rubocop/ast/traversal.rb b/lib/rubocop/ast/traversal.rb
-index ad478f4..18f6ed2 100644
+index ad478f4..048ef85 100644
 --- a/lib/rubocop/ast/traversal.rb
 +++ b/lib/rubocop/ast/traversal.rb
-@@ -38,16 +38,20 @@ module RuboCop
+@@ -17,7 +17,14 @@ module RuboCop
+       def walk(node)
+         return if node.nil?
+ 
+-        send(TYPE_TO_METHOD[node.type], node)
++        # Under Spinel the callbacks come from evals.rb, which visits a node
++        # through visit_node: a send with a name built at run time makes
++        # Spinel write a branch for every method of the program.
++        if RUBY_ENGINE == 'spinel'
++          visit_node(node)
++        else
++          send(TYPE_TO_METHOD[node.type], node)
++        end
+         nil
+       end
+ 
+@@ -38,16 +45,20 @@ module RuboCop
          def def_callback(type, *child_node_types,
                           expected_children_count: child_node_types.size..child_node_types.size,
                           body: self.body(child_node_types, expected_children_count))

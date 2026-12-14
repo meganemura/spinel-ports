@@ -981,7 +981,7 @@ module Traversal
   def on_(node)        # def on_send(node)
     node.children.each do |child|
     next unless child.instance_of?(Node)
-    send(TYPE_TO_METHOD[child.type], child)
+    visit_node(child)
   end
                      #   # body ...
     nil                       #   nil
@@ -1009,19 +1009,19 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_alias(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_and(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_and_asgn(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1036,31 +1036,31 @@ module Traversal
   def on_arg_expr(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_args(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_array(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_array_pattern(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_array_pattern_with_tail(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1073,7 +1073,7 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_begin(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1081,11 +1081,11 @@ module Traversal
   def on_block(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   child = node.children[2]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1093,7 +1093,7 @@ module Traversal
   def on_block_pass(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1113,19 +1113,19 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_break(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_case(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_case_match(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
@@ -1133,10 +1133,10 @@ module Traversal
   def on_casgn(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
   
   child = node.children[2]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1151,11 +1151,11 @@ module Traversal
   def on_class(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
   child = node.children[2]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1170,14 +1170,14 @@ module Traversal
   def on_const(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
   
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_const_pattern(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1186,7 +1186,7 @@ module Traversal
     node.children.each_with_index do |child, i|
     next if i == 1
   
-    send(TYPE_TO_METHOD[child.type], child) if child
+    visit_node(child) if child
   end
                      #   # body ...
     nil                       #   nil
@@ -1203,7 +1203,7 @@ module Traversal
   
   
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1212,9 +1212,9 @@ module Traversal
   
   
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   child = node.children[2]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1222,7 +1222,7 @@ module Traversal
   def on_defined?(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
                      #   # body ...
     nil                       #   nil
   end
@@ -1230,30 +1230,30 @@ module Traversal
   def on_defs(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   
   child = node.children[2]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   child = node.children[3]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_dstr(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_dsym(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_eflipflop(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
@@ -1266,13 +1266,13 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_ensure(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_erange(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
@@ -1285,7 +1285,7 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_find_pattern(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1298,7 +1298,7 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_for(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
@@ -1349,19 +1349,19 @@ module Traversal
   
   
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_hash(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_hash_pattern(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1369,11 +1369,11 @@ module Traversal
   def on_if(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
   child = node.children[2]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1381,37 +1381,37 @@ module Traversal
   def on_if_guard(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_iflipflop(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_in_match(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_in_pattern(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_index(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_indexasgn(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1424,7 +1424,7 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_irange(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
@@ -1432,10 +1432,10 @@ module Traversal
   def on_itblock(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   
   child = node.children[2]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1451,7 +1451,7 @@ module Traversal
   
   
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1464,13 +1464,13 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_kwargs(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_kwbegin(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1486,7 +1486,7 @@ module Traversal
   
   
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1501,7 +1501,7 @@ module Traversal
   def on_kwsplat(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1524,25 +1524,25 @@ module Traversal
   
   
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_masgn(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_match_alt(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_match_as(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1550,7 +1550,7 @@ module Traversal
   def on_match_current_line(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
                      #   # body ...
     nil                       #   nil
   end
@@ -1563,13 +1563,13 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_match_pattern(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_match_pattern_p(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
@@ -1577,7 +1577,7 @@ module Traversal
   def on_match_rest(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1590,7 +1590,7 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_match_with_lvasgn(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1598,13 +1598,13 @@ module Traversal
   def on_match_with_trailing_comma(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_mlhs(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1612,21 +1612,21 @@ module Traversal
   def on_module(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_mrasgn(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_next(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1641,7 +1641,7 @@ module Traversal
   def on_not(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
                      #   # body ...
     nil                       #   nil
   end
@@ -1656,10 +1656,10 @@ module Traversal
   def on_numblock(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   
   child = node.children[2]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1667,10 +1667,10 @@ module Traversal
   def on_op_asgn(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   
   child = node.children[2]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
                      #   # body ...
     nil                       #   nil
   end
@@ -1679,25 +1679,25 @@ module Traversal
   
   
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_or(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_or_asgn(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_pair(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1705,7 +1705,7 @@ module Traversal
   def on_pin(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
                      #   # body ...
     nil                       #   nil
   end
@@ -1713,7 +1713,7 @@ module Traversal
   def on_postexe(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1721,19 +1721,19 @@ module Traversal
   def on_preexe(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_procarg0(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_rasgn(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1753,7 +1753,7 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_regexp(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1766,13 +1766,13 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_resbody(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_rescue(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
@@ -1792,7 +1792,7 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_return(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1800,9 +1800,9 @@ module Traversal
   def on_sclass(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1818,7 +1818,7 @@ module Traversal
     node.children.each_with_index do |child, i|
     next if i == 1
   
-    send(TYPE_TO_METHOD[child.type], child) if child
+    visit_node(child) if child
   end
                      #   # body ...
     nil                       #   nil
@@ -1834,7 +1834,7 @@ module Traversal
   def on_splat(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
@@ -1847,7 +1847,7 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_super(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1867,7 +1867,7 @@ module Traversal
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_undef(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1875,7 +1875,7 @@ module Traversal
   def on_unless_guard(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
                      #   # body ...
     nil                       #   nil
   end
@@ -1883,21 +1883,21 @@ module Traversal
   def on_until(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_until_post(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:153
   def on_when(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) if child }
+    node.children.each { |child| visit_node(child) if child }
                      #   # body ...
     nil                       #   nil
   end
@@ -1905,27 +1905,27 @@ module Traversal
   def on_while(node)        # def on_send(node)
   
   child = node.children[0]
-  send(TYPE_TO_METHOD[child.type], child)
+  visit_node(child)
   child = node.children[1]
-  send(TYPE_TO_METHOD[child.type], child) if child
+  visit_node(child) if child
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_while_post(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_xstr(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
   # rubocop-ast-1.54.0/lib/rubocop/ast/traversal.rb:150
   def on_yield(node)        # def on_send(node)
-    node.children.each { |child| send(TYPE_TO_METHOD[child.type], child) }
+    node.children.each { |child| visit_node(child) }
                      #   # body ...
     nil                       #   nil
   end
@@ -1936,6 +1936,143 @@ module Traversal
                      #   # body ...
     nil                       #   nil
   end
+  def visit_node(node)
+    case node.type
+    when :__ENCODING__ then on___ENCODING__(node)
+    when :__FILE__ then on___FILE__(node)
+    when :__LINE__ then on___LINE__(node)
+    when :alias then on_alias(node)
+    when :and then on_and(node)
+    when :and_asgn then on_and_asgn(node)
+    when :arg then on_arg(node)
+    when :arg_expr then on_arg_expr(node)
+    when :args then on_args(node)
+    when :array then on_array(node)
+    when :array_pattern then on_array_pattern(node)
+    when :array_pattern_with_tail then on_array_pattern_with_tail(node)
+    when :back_ref then on_back_ref(node)
+    when :begin then on_begin(node)
+    when :block then on_block(node)
+    when :block_pass then on_block_pass(node)
+    when :blockarg then on_blockarg(node)
+    when :blocknilarg then on_blocknilarg(node)
+    when :break then on_break(node)
+    when :case then on_case(node)
+    when :case_match then on_case_match(node)
+    when :casgn then on_casgn(node)
+    when :cbase then on_cbase(node)
+    when :class then on_class(node)
+    when :complex then on_complex(node)
+    when :const then on_const(node)
+    when :const_pattern then on_const_pattern(node)
+    when :csend then on_csend(node)
+    when :cvar then on_cvar(node)
+    when :cvasgn then on_cvasgn(node)
+    when :def then on_def(node)
+    when :defined? then on_defined?(node)
+    when :defs then on_defs(node)
+    when :dstr then on_dstr(node)
+    when :dsym then on_dsym(node)
+    when :eflipflop then on_eflipflop(node)
+    when :empty_else then on_empty_else(node)
+    when :ensure then on_ensure(node)
+    when :erange then on_erange(node)
+    when :false then on_false(node)
+    when :find_pattern then on_find_pattern(node)
+    when :float then on_float(node)
+    when :for then on_for(node)
+    when :forward_arg then on_forward_arg(node)
+    when :forward_args then on_forward_args(node)
+    when :forwarded_args then on_forwarded_args(node)
+    when :forwarded_kwrestarg then on_forwarded_kwrestarg(node)
+    when :forwarded_restarg then on_forwarded_restarg(node)
+    when :gvar then on_gvar(node)
+    when :gvasgn then on_gvasgn(node)
+    when :hash then on_hash(node)
+    when :hash_pattern then on_hash_pattern(node)
+    when :if then on_if(node)
+    when :if_guard then on_if_guard(node)
+    when :iflipflop then on_iflipflop(node)
+    when :in_match then on_in_match(node)
+    when :in_pattern then on_in_pattern(node)
+    when :index then on_index(node)
+    when :indexasgn then on_indexasgn(node)
+    when :int then on_int(node)
+    when :irange then on_irange(node)
+    when :itblock then on_itblock(node)
+    when :ivar then on_ivar(node)
+    when :ivasgn then on_ivasgn(node)
+    when :kwarg then on_kwarg(node)
+    when :kwargs then on_kwargs(node)
+    when :kwbegin then on_kwbegin(node)
+    when :kwnilarg then on_kwnilarg(node)
+    when :kwoptarg then on_kwoptarg(node)
+    when :kwrestarg then on_kwrestarg(node)
+    when :kwsplat then on_kwsplat(node)
+    when :lambda then on_lambda(node)
+    when :lvar then on_lvar(node)
+    when :lvasgn then on_lvasgn(node)
+    when :masgn then on_masgn(node)
+    when :match_alt then on_match_alt(node)
+    when :match_as then on_match_as(node)
+    when :match_current_line then on_match_current_line(node)
+    when :match_nil_pattern then on_match_nil_pattern(node)
+    when :match_pattern then on_match_pattern(node)
+    when :match_pattern_p then on_match_pattern_p(node)
+    when :match_rest then on_match_rest(node)
+    when :match_var then on_match_var(node)
+    when :match_with_lvasgn then on_match_with_lvasgn(node)
+    when :match_with_trailing_comma then on_match_with_trailing_comma(node)
+    when :mlhs then on_mlhs(node)
+    when :module then on_module(node)
+    when :mrasgn then on_mrasgn(node)
+    when :next then on_next(node)
+    when :nil then on_nil(node)
+    when :not then on_not(node)
+    when :nth_ref then on_nth_ref(node)
+    when :numblock then on_numblock(node)
+    when :op_asgn then on_op_asgn(node)
+    when :optarg then on_optarg(node)
+    when :or then on_or(node)
+    when :or_asgn then on_or_asgn(node)
+    when :pair then on_pair(node)
+    when :pin then on_pin(node)
+    when :postexe then on_postexe(node)
+    when :preexe then on_preexe(node)
+    when :procarg0 then on_procarg0(node)
+    when :rasgn then on_rasgn(node)
+    when :rational then on_rational(node)
+    when :redo then on_redo(node)
+    when :regexp then on_regexp(node)
+    when :regopt then on_regopt(node)
+    when :resbody then on_resbody(node)
+    when :rescue then on_rescue(node)
+    when :restarg then on_restarg(node)
+    when :retry then on_retry(node)
+    when :return then on_return(node)
+    when :sclass then on_sclass(node)
+    when :self then on_self(node)
+    when :send then on_send(node)
+    when :shadowarg then on_shadowarg(node)
+    when :splat then on_splat(node)
+    when :str then on_str(node)
+    when :super then on_super(node)
+    when :sym then on_sym(node)
+    when :true then on_true(node)
+    when :undef then on_undef(node)
+    when :unless_guard then on_unless_guard(node)
+    when :until then on_until(node)
+    when :until_post then on_until_post(node)
+    when :when then on_when(node)
+    when :while then on_while(node)
+    when :while_post then on_while_post(node)
+    when :xstr then on_xstr(node)
+    when :yield then on_yield(node)
+    when :zsuper then on_zsuper(node)
+    else raise NoMethodError, "undefined method 'on_#{node.type}' for #{self.class}"
+    end
+  end
+  private :visit_node
 end
 end
 end
@@ -2204,10 +2341,10 @@ class Commissioner
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
           def on_defined?(node)                                                                                # def on_send(node)
-            trigger_responding_cops(:on_defined?, node)                                                        #   trigger_responding_cops(:on_send, node)
+            trigger_responding_cops__on_defined?(node)                                                        #   trigger_responding_cops(:on_send, node)
       #  trigger_restricted_cops(:on_defined?, node)                                                        #   trigger_restricted_cops(:on_send, node)
         super(node)                                                                                            #   super(node)
-        trigger_responding_cops(:after_defined?, node) unless callbacks_for(:after_defined?).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
+        trigger_responding_cops__after_defined?(node) unless callbacks_for(:after_defined?).empty?                  #   trigger_responding_cops(:after_send, node) if @callbacks[:after_send]
   #  trigger_restricted_cops(:after_defined?, node) unless @restricted_map[:after_defined?].empty?  #   trigger_restricted_cops(:after_send, node) unless @restricted_map[:after_send].empty?
           end
   # rubocop-1.93.0/lib/rubocop/cop/commissioner.rb:76
@@ -3309,6 +3446,14 @@ class Commissioner
     end
   end
   private :trigger_responding_cops__after_cvasgn
+  def trigger_responding_cops__after_defined?(node)
+    callbacks_for(:after_defined?).each do |cop|
+      with_cop_error_handling(cop, node) do
+        cop.after_defined?(node)
+      end
+    end
+  end
+  private :trigger_responding_cops__after_defined?
   def trigger_responding_cops__after_def(node)
     callbacks_for(:after_def).each do |cop|
       with_cop_error_handling(cop, node) do
@@ -4093,6 +4238,14 @@ class Commissioner
     end
   end
   private :trigger_responding_cops__on_cvasgn
+  def trigger_responding_cops__on_defined?(node)
+    callbacks_for(:on_defined?).each do |cop|
+      with_cop_error_handling(cop, node) do
+        cop.on_defined?(node)
+      end
+    end
+  end
+  private :trigger_responding_cops__on_defined?
   def trigger_responding_cops__on_def(node)
     callbacks_for(:on_def).each do |cop|
       with_cop_error_handling(cop, node) do
