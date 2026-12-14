@@ -1,0 +1,35 @@
+From 065bfc4dbbbe5d4ed04188b183aa15c67c211905 Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 05:42:17 +0000
+Subject: [PATCH 2/2] Cast self to the defining class in an operator arm of a
+ proc-form clone
+
+The operator arm of a method's proc-form clone cast self to each
+receiver class, but the clone takes the class that defines the method,
+so the C did not compile.
+---
+ src/codegen.c | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/src/codegen.c b/src/codegen.c
+index 740ff71b..2897cb0a 100644
+--- a/src/codegen.c
++++ b/src/codegen.c
+@@ -21534,8 +21534,12 @@ static int user_op_arm_scope(Compiler *c, int k, const char *op, int bcase, int
+   if (!m->reachable || scope_is_shadowed(c, mi) || m->is_transplanted_source) return -1;
+   /* (the function the call runs, with no block: a yielding one's clone,
+      as a method whose `super` passes the block on is) */
+-  mi = scope_unspliced_fn(c, mi);
+-  if (mi < 0) return -1;
++  int pf = scope_unspliced_fn(c, mi);
++  if (pf < 0) return -1;
++  /* a proc-form clone is the defining class's own function, not a per-class
++     entry: the arm casts self to that class */
++  if (pf != mi && !bcase && c->scopes[pf].class_id >= 0) defcls = c->scopes[pf].class_id;
++  mi = pf;
+   m = &c->scopes[mi];
+   if (!str_reopen && !(bcase && sp_streq(c->classes[k].name, "MatchData")) && m->nparams < 1) return -1;
+   int api = arm_arg_param(c, m);
+-- 
+2.43.0
+
