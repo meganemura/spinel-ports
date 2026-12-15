@@ -76,16 +76,16 @@ A port is done when its output is the same and it needs no patch. Each workflow 
 </details>
 
 <script>
-// The order of the ports, smallest step first. A port with no line yet is listed as waiting.
+// The ports, in alphabetical order. A port with no line yet is listed as waiting.
 const PORTS = [
-  { id: 'steep', title: 'Steep', what: 'The type checker, on its own smoke tests (rung 8) and on its own code (rung 9)', color: '--s1' },
-  { id: 'rbs-inline', title: 'rbs-inline', what: 'Writes RBS from the type comments in Ruby code', color: '--s2' },
-  { id: 'typegap', title: 'typegap', what: 'Steep\'s checker and the typegap rules, on a small project', color: '--s3' },
   { id: 'rbs', title: 'rbs validate', what: 'Validates the core and every stdlib signature', color: '--s4' },
+  { id: 'rbs-inline', title: 'rbs-inline', what: 'Writes RBS from the type comments in Ruby code', color: '--s2' },
   { id: 'rubocop', title: 'RuboCop', what: 'The default cops of every department but Style from N on, and five rubocop-rails cops, on RuboCop\'s own Lint and Style cops and Prism\'s node.rb', color: '--s6' },
+  { id: 'steep', title: 'Steep', what: 'The type checker, on its own smoke tests (rung 8) and on its own code (rung 9)', color: '--s1' },
   // Not a port of its own: the Steep port once a week on the newest Spinel
   // master, with the patches that still apply. Its gem patches are Steep's.
-  { id: 'steep-master', title: 'Steep on Spinel master', what: 'The Steep port once a week, built with the newest Spinel master in place of the pin', color: '--s1', watch: true }
+  { id: 'steep-master', title: 'Steep on Spinel master', what: 'The Steep port once a week, built with the newest Spinel master in place of the pin', color: '--s1', watch: true },
+  { id: 'typegap', title: 'typegap', what: 'Steep\'s checker and the typegap rules, on a small project', color: '--s3' }
 ];
 
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
