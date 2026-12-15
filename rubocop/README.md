@@ -1,7 +1,7 @@
 # RuboCop, department by department
 
-[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 with every cop of Bundler, Gemspec, Layout, Lint, Metrics, Migration, Naming, and Security that its `default.yml` enables, built with Spinel, but the cops [TODO.md](TODO.md) lists as left out.
-Style is the next department.
+[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 with every cop of Bundler, Gemspec, Layout, Lint, Metrics, Migration, Naming, and Security, and of Style from A to M, that its `default.yml` enables, built with Spinel, but the cops [TODO.md](TODO.md) lists as left out.
+Style is built a range of initial letters at a time (`PARTIAL_DEPARTMENTS` in `tools/departments.rb`); N to Z is next.
 It also builds five cops of the plugin [rubocop-rails](https://github.com/rubocop/rubocop-rails) 2.38.0, to set up how a plugin goes into the build.
 Each carries a part of what the plugin needs:
 
@@ -34,19 +34,19 @@ The configuration is `config.rb`: RuboCop's defaults with new cops enabled, writ
 ## Results
 
 Measured on a 4-core Linux machine, with CRuby 4.0.6 and a Spinel build at `-O0`, on the 482 files `rubocop/bin/test` checks.
-The three outputs were the same: 5436 offenses.
+The three outputs were the same: 6043 offenses.
 
 | Run | Wall | Max RSS |
 | --- | --- | --- |
-| CRuby (`layout.rb`) | 16.95 s | 160 MB |
-| Spinel, `-O0` | 31.33 s | 1003 MB |
+| CRuby (`layout.rb`) | 25.61 s | 178 MB |
+| Spinel, `-O0` | 40.57 s | 931 MB |
 
-The build took 39 minutes: 24 minutes of analysis, 7 minutes of writing C, and 7 minutes of C compilation.
+The build took 73 minutes: 45 minutes of analysis, 14 minutes of writing C, and 14 minutes of C compilation, with two C compiler jobs, because three ran out of memory.
 With the Layout cops alone it took 11 minutes.
 
 ## What the port leaves out
 
-The program is the core of one RuboCop run and nothing more: no CLI, no options, no configuration files, no cache, no formatter, no autocorrection, no LSP or MCP server, and no Style cops, and no cops of rubocop-rails but five.
+The program is the core of one RuboCop run and nothing more: no CLI, no options, no configuration files, no cache, no formatter, no autocorrection, no LSP or MCP server, no Style cops from N on, and no cops of rubocop-rails but five.
 `load.rb` requires only the files these cops need, in the order RuboCop loads them.
 
 A cop that hits a behavior Spinel does not have yet is left out, not worked around: the port waits for the fix in Spinel.

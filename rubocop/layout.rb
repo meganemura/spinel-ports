@@ -17,7 +17,8 @@ elsif ENV["AS_SPINEL"]
   end
   # Under Spinel a collection node answers only the Array methods that
   # collection_node.rb defines for it there. The twin keeps the same ones.
-  spinel_array_methods = %i[[] each empty? first last length size map any? count reject select filter_map]
+  spinel_array_methods = %i[[] each empty? first last length size map any? count reject select filter_map
+    find]
   (RuboCop::AST::CollectionNode.public_instance_methods(false) - spinel_array_methods).each do |name|
     RuboCop::AST::CollectionNode.send(:remove_method, name)
   end
@@ -108,6 +109,7 @@ klasses = CopData::ENABLED.reject { |n| CopData::LEFT_OUT.include?(n) }.map do |
   when "Migration" then RuboCop::Cop::Migration.const_get(name)
   when "Naming" then RuboCop::Cop::Naming.const_get(name)
   when "Security" then RuboCop::Cop::Security.const_get(name)
+  when "Style" then RuboCop::Cop::Style.const_get(name)
   when "Rails" then RuboCop::Cop::Rails.const_get(name)
   else raise "no department #{department}"
   end

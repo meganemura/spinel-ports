@@ -233,10 +233,10 @@ index 34e1315..a19b0a3 100644
          each_child_node(:pair) do |pair|
            yield(*pair)
 diff --git a/lib/rubocop/ast/node/mixin/collection_node.rb b/lib/rubocop/ast/node/mixin/collection_node.rb
-index 43083f1..8363e50 100644
+index 43083f1..e17501a 100644
 --- a/lib/rubocop/ast/node/mixin/collection_node.rb
 +++ b/lib/rubocop/ast/node/mixin/collection_node.rb
-@@ -6,11 +6,30 @@ module RuboCop
+@@ -6,11 +6,31 @@ module RuboCop
      module CollectionNode
        extend SimpleForwardable
  
@@ -264,6 +264,7 @@ index 43083f1..8363e50 100644
 +        def reject(&block) = to_a.reject(&block)
 +        def select(&block) = to_a.select(&block)
 +        def filter_map(&block) = to_a.filter_map(&block)
++        def find(&block) = to_a.find(&block)
 +      end
      end
    end
@@ -743,7 +744,7 @@ index 5b51c18..f500fcc 100644
          if opening&.end_with?("'") || opening&.start_with?('%q', '%s', '%w', '%i')
            return non_interpolating_lines(unescaped, escaped, start_offset, percent_array)
 diff --git a/lib/rubocop/ast/processed_source.rb b/lib/rubocop/ast/processed_source.rb
-index 23ac919..a402921 100644
+index 23ac919..701a2a2 100644
 --- a/lib/rubocop/ast/processed_source.rb
 +++ b/lib/rubocop/ast/processed_source.rb
 @@ -80,7 +80,8 @@ module RuboCop
@@ -756,7 +757,24 @@ index 23ac919..a402921 100644
          new(file, ruby_version, path, parser_engine: parser_engine)
        end
  
-@@ -332,8 +333,11 @@ module RuboCop
+@@ -212,7 +213,15 @@ module RuboCop
+ 
+       # Enumerates on the comments contained with the given `line_range`
+       def each_comment_in_lines(line_range)
+-        return to_enum(:each_comment_in_lines, line_range) unless block_given?
++        unless block_given?
++          # Spinel answers `any?` with no block on an enumerator from `to_enum`
++          # wrongly, so it hands out the comments as an Array instead.
++          if RUBY_ENGINE == 'spinel'
++            return line_range.map { |line| comment_index[line] }.compact
++          end
++
++          return to_enum(:each_comment_in_lines, line_range)
++        end
+ 
+         line_range.each do |line|
+           if (comment = comment_index[line])
+@@ -332,8 +341,11 @@ module RuboCop
        end
  
        def comment_index
@@ -769,7 +787,7 @@ index 23ac919..a402921 100644
          end
        end
  
-@@ -405,80 +409,82 @@ module RuboCop
+@@ -405,80 +417,82 @@ module RuboCop
          @parser_tokens
        end
  
@@ -922,7 +940,7 @@ index 23ac919..a402921 100644
        end
  
        # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
-@@ -488,13 +494,18 @@ module RuboCop
+@@ -488,13 +502,18 @@ module RuboCop
          # regular parsing with Prism occurs.
          prism = PrismPreparsed.new(prism_result) if prism_result && parser_engine != :parser_whitequark
  

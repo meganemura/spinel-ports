@@ -12,6 +12,17 @@ PLUGIN_COPS = %w[
   Rails/IndexWith
   Rails/UniqueValidationWithoutIndex
 ].freeze
+# A department the port builds part of, by the first letter of the cop's name,
+# so that one build adds a part of a large department at a time.
+PARTIAL_DEPARTMENTS = { "Style" => "A".."M" }.freeze
+
+# Whether the port builds the cop of this name, such as "Style/Alias", when
+# the configuration enables it and LEFT_OUT does not name it.
+def port_builds?(name)
+  department, cop = name.split("/")
+  DEPARTMENTS.include?(department) || PLUGIN_COPS.include?(name) ||
+    PARTIAL_DEPARTMENTS.fetch(department, nil)&.cover?(cop[0]) || false
+end
 
 # The enabled cops the port leaves out, with the reason, and the issue about
 # it in Spinel when there is one. tools/gen_config.rb writes the names into
@@ -28,6 +39,18 @@ LEFT_OUT = {
   },
   "Gemspec/RubyVersionGlobalsUsage" => {
     why: "Spinel answers `any?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `gem_specification`."
+  },
+  "Style/ConditionalAssignment" => {
+    why: "It defines its `on_*` callbacks with `define_method` and a name built at run time, which Spinel does not support (a documented limitation)."
+  },
+  "Style/Documentation" => {
+    why: "Its comments come from `ast_with_comments`, a hash keyed by node identity that is handed out as a value. Spinel refuses `compare_by_identity` on such a hash (a documented limitation)."
+  },
+  "Style/MapIntoArray" => {
+    why: "It forces a lazy chain with `find` (`reverse_each.lazy.map(...).find`). Spinel fuses a lazy chain only into `first`, `to_a`, `force`, or `each` (a documented limitation)."
+  },
+  "Style/MethodCallWithoutArgsParentheses" => {
+    why: "It reparses a scope through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`. Spinel refuses that (a documented limitation)."
   },
   "Lint/ShadowedException" => {
     why: "It finds exception classes by the names in the source (`Kernel.const_get`), and Spinel cannot look up a constant by a name it gets at run time."

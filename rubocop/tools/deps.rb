@@ -12,7 +12,7 @@ require_relative "../config"
 libs = %w[rubocop rubocop-rails].map { Gem.loaded_specs.fetch(_1).full_gem_path + "/lib/" }
 lib = libs[0]
 lib_of = ->(path) { libs.find { path&.start_with?(_1) } }
-DEPARTMENTS.each { |d| m = RuboCop::Cop.const_get(d); m.constants.each { m.const_get(_1) } }
+(DEPARTMENTS + PARTIAL_DEPARTMENTS.keys).each { |d| m = RuboCop::Cop.const_get(d); m.constants.each { m.const_get(_1) } }
 PLUGIN_COPS.each { |n| d, c = n.split("/"); RuboCop::Cop.const_get(d).const_get(c) }
 RuboCop::Cop.constants.each { RuboCop::Cop.const_get(_1) rescue nil }
 # The files load.rb requires before the cops; they are not listed again.
@@ -54,6 +54,11 @@ def resolve(name, nest)
     owner = (outer.empty? ? Object : Object.const_get(outer.join("::")) rescue nil)
     feature = owner.is_a?(Module) && owner.autoload?(last.to_sym, false)
     return ([feature] + $LOAD_PATH.map { "#{_1}/#{feature}" }).map { "#{_1}.rb" }.find { File.exist?(_1) } if feature
+    # A name found through a class's ancestors answers where the module
+    # declares the autoload; loading it and asking by its own name answers
+    # the file that defines it.
+    value = Object.const_get(full) rescue nil
+    full = value.name if value.is_a?(Module) && value.name
     loc = Object.const_source_location(full) rescue nil
     return loc[0] if loc && !loc.empty?
   end

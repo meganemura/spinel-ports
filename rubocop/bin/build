@@ -13,7 +13,8 @@ done <<GEMS
 $(cat "$here/gems.txt"; grep -E '^(parser|prism|racc|ast) ' "$here/../steep/gems.txt")
 GEMS
 # Some units of this program take more memory in cc than one job per core
-# leaves (about 3 GB at -O0), so the build runs fewer jobs than cores.
-jobs=$(( $(nproc) > 3 ? 3 : $(nproc) ))
+# leaves (3 GB and more at -O0), so the build runs two jobs; three ran out of
+# memory on a machine of 15 GB once Style was in.
+jobs=${JOBS:-2}
 LANG=C.UTF-8 "${SPINEL:-$work/spinel/spinel}" --no-inline-rbs --timing --incremental \
   --jobs="$jobs" --cc="$cc" --defer-refusals "$@" "$here/layout.rb" -o "$work/layout"

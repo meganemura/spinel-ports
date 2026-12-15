@@ -8,7 +8,7 @@ require_relative "departments"
 config = RuboCop::ConfigStore.new.for_dir(File.expand_path("../test", __dir__))
 reg = RuboCop::Cop::Registry.global
 enabled = reg.select { reg.enabled?(_1, config) }.map(&:cop_name).sort
-built = ->(name) { (DEPARTMENTS.include?(name.split("/").first) || PLUGIN_COPS.include?(name)) && !LEFT_OUT.key?(name) }
+built = ->(name) { port_builds?(name) && !LEFT_OUT.key?(name) }
 out = +<<~MD
   # What the port builds, and what is left
 
