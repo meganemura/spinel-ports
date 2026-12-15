@@ -186,6 +186,9 @@ steep/bin/check 8 "$WORK" "$WORK/gems/rbs-4.2.0" path/to/steep/smoke/*/
 CRuby の側には `Gemfile` の gem が要ります(`BUNDLE_GEMFILE=steep/Gemfile RUBYOPT=-rbundler/setup`)。
 段 9 まで含めた全部の手順は `.github/workflows/steep.yml` にあります。
 Steep の Steepfile から `rungs/plan9.rb` で `app.plan` を作り、`steep check --save-expectations` で Steep 自身の答えを作ります。
+同じワークフローは週に 1 回、ピン留めした版の代わりに Spinel master の最新でビルドします(`SPINEL_REF=master spinel/build.sh`)。
+その結果は status ページに「Steep on Spinel master」として出ます。
+出力がまだ同じか、段 9 の時間、Spinel がもう要らなくなったパッチが分かります。
 
 段 9 は 2 つ目の引数で作業プロセスの数を受け取ります(`rung9 app.plan 4`)。
 各プロセスは親が作った環境から fork し、N 個おきのファイルを検査します。

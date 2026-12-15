@@ -18,13 +18,16 @@ File.write(File.join(out, "history.jsonl"), lines.map { JSON.generate(_1) + "\n"
 badge = ->(name, label, message, color) do
   File.write(File.join(out, "#{name}.json"), JSON.generate(schemaVersion: 1, label:, message:, color:))
 end
-latest = lines.group_by { _1["port"] }.transform_values(&:last)
+# The badges speak of the ports as pinned. A run on another Spinel, such as
+# the weekly one on Spinel master, names its spinel_ref and stays off them.
+pinned = lines.reject { _1["spinel_ref"] }
+latest = pinned.group_by { _1["port"] }.transform_values(&:last)
 same = latest.count { _2["result"] == "success" }
 badge.("badge-ports", "same output as CRuby",
   latest.empty? ? "no run" : "#{same} of #{latest.size} ports",
   latest.empty? ? "lightgrey" : (same == latest.size ? "brightgreen" : "orange"))
 # Steep checking itself (rung 9) is the largest program here, so its time
 # stands for the speed of the whole.
-rung9 = lines.reverse.lazy.filter_map { |l| l["checks"]&.find { _1["name"] == "rung 9" } }.first
+rung9 = pinned.reverse.lazy.filter_map { |l| l["port"] == "steep" && l["checks"]&.find { _1["name"] == "rung 9" } }.first
 badge.("badge-steep", "Steep on Spinel, time of CRuby",
   rung9 ? format("%.2fx", rung9["spinel"]["wall"] / rung9["cruby"]["wall"]) : "no run", rung9 ? "blue" : "lightgrey")
