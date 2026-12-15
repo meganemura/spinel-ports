@@ -1,0 +1,14 @@
+source "http://rubygems.org"
+
+gem "rails", "~> 8.1"
+gem "puma"
+gem "bootsnap", require: false
+gem "puma"
+
+group :development do
+  gem "debug"
+end
+
+group :development do
+  gem "web-console"
+end

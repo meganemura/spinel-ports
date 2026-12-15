@@ -1,6 +1,8 @@
-# RuboCop Layout と Lint、いくつかのプラグインの cop
+# RuboCop を部門ごとに
 
-[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 の Layout と Lint の cop のうち、`default.yml` で有効なものを全部入れて、Spinel でビルドします。
+[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 の Bundler、Gemspec、Layout、Lint、Metrics、Migration、Naming、Security の cop のうち、`default.yml` で有効なものを入れて、Spinel でビルドします。
+[TODO.md](TODO.md) が入れていないとする cop は除きます。
+次の部門は Style です。
 プラグイン [rubocop-rails](https://github.com/rubocop/rubocop-rails) 2.38.0 の cop も 5 つビルドします。
 プラグインをビルドに入れる仕組みを整えるためです。
 それぞれがプラグインに要るものの一部を受け持ちます。
@@ -32,38 +34,36 @@ rubocop/bin/test "$WORK"
 `OPT=2 rubocop/bin/build "$WORK"` は `-O2` でビルドします。
 時間は何倍もかかります。
 
-`rubocop/bin/test` は、リリース版の RuboCop(rubocop-rails プラグインつきで、`tools/departments.rb` の部門と cop を `rubocop --only` で指定し、移植に入れていない cop は除く)、CRuby で動かす同じプログラム(`layout.rb`)、Spinel のビルドを、`test/` のファイル(`test/lint.rb` は多くの Lint cop に引っかかり、`test/bakery` は架空の Rails アプリです)、RuboCop 自身の Lint と Style の cop、Prism の `node.rb` に対して動かし、違反を比べます。
+`rubocop/bin/test` は、リリース版の RuboCop(rubocop-rails プラグインつきで、`tools/departments.rb` の部門と cop を `rubocop --only` で指定し、移植に入れていない cop は除く)、CRuby で動かす同じプログラム(`layout.rb`)、Spinel のビルドを、`test/` のファイル(`test/lint.rb` は多くの Lint cop に、`test/security.rb` は Security の cop に引っかかり、`test/bakery` は Gemfile と gemspec のある架空の Rails アプリです)、RuboCop 自身の Lint と Style の cop、Prism の `node.rb` に対して動かし、違反を比べます。
 
 ## 結果
 
-4 コアの Linux マシンで、CRuby 4.0.6 と `-O0` の Spinel ビルドを、`rubocop/bin/test` が調べる 479 ファイルで測りました。
-3 つの出力は同じで、違反は 4256 件でした。
+4 コアの Linux マシンで、CRuby 4.0.6 と `-O0` の Spinel ビルドを、`rubocop/bin/test` が調べる 482 ファイルで測りました。
+3 つの出力は同じで、違反は 5436 件でした。
 
 | 実行 | 時間 | 最大 RSS |
 | --- | --- | --- |
-| CRuby(`layout.rb`) | 16.68 秒 | 183 MB |
-| Spinel、`-O0` | 30.04 秒 | 740 MB |
+| CRuby(`layout.rb`) | 16.95 秒 | 160 MB |
+| Spinel、`-O0` | 31.33 秒 | 1003 MB |
 
-ビルドは 42 分でした。
-解析が 29 分、C を書くのが 6 分、C のコンパイルが 7 分です。
+ビルドは 39 分でした。
+解析が 24 分、C を書くのが 7 分、C のコンパイルが 7 分です。
 Layout の cop だけのときは 11 分でした。
 
 ## 移植に入れていないもの
 
 このプログラムは RuboCop の 1 回の実行の芯だけです。
 CLI、オプション、設定ファイル、キャッシュ、フォーマッター、自動修正、LSP と MCP のサーバーはありません。
-Layout と Lint 以外の cop は rubocop-rails の 5 つだけです。
+Style の cop はなく、rubocop-rails の cop は 5 つだけです。
 `load.rb` はこれらの cop が使うファイルだけを、RuboCop と同じ順に読み込みます。
 
-Lint の cop のうち 3 つは入れていません。
-`Lint/Syntax` と `Lint/RedundantCopDisableDirective` は、cop の Commissioner でなくランナーが動かします。
-前者はパーサーの診断を出し、後者はほかの全 cop の違反を読みます。
-`Lint/ShadowedException` はソースに書かれた名前から例外クラスを探します(`Kernel.const_get`)。
-Spinel は実行時に得た名前で定数を引けません。
+Spinel にまだない振る舞いに当たった cop は、回り道を書かずに外します。
+Spinel の直しを待ちます。
 `Lint/RedundantSafeNavigation` は `InferNonNilReceiver` なしで動きます。
 これは既定で無効で、使う補助のクラスは読み込みません。
 
-`tools/departments.rb` に、移植がビルドする部門とプラグインの cop を並べます。
+`tools/departments.rb` に、移植がビルドする部門とプラグインの cop、入れていない cop とその理由を並べます。
+[TODO.md](TODO.md) は部門ごとに、ビルドした cop、入れていない cop、まだ試していない cop を数え、入れていない cop を Spinel の issue に結びつけます。
 
 rubocop-rails は RuboCop 自身の cop の設定も変えます(たとえば `ActiveSupportExtensionsEnabled` や、`Lint/UselessAccessModifier` の `ContextCreatingMethods`)。
 `tools/gen_config.rb` はマージしたあとの設定を書きます。

@@ -1,6 +1,7 @@
-# RuboCop Layout and Lint, and a few plugin cops
+# RuboCop, department by department
 
-[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 with every Layout and Lint cop that its `default.yml` enables, built with Spinel.
+[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 with every cop of Bundler, Gemspec, Layout, Lint, Metrics, Migration, Naming, and Security that its `default.yml` enables, built with Spinel, but the cops [TODO.md](TODO.md) lists as left out.
+Style is the next department.
 It also builds five cops of the plugin [rubocop-rails](https://github.com/rubocop/rubocop-rails) 2.38.0, to set up how a plugin goes into the build.
 Each carries a part of what the plugin needs:
 
@@ -28,32 +29,31 @@ It has no command line options and reads no configuration file.
 The configuration is `config.rb`: RuboCop's defaults with new cops enabled, written by `tools/gen_config.rb`.
 `OPT=2 rubocop/bin/build "$WORK"` builds at `-O2`, which takes several times longer.
 
-`rubocop/bin/test` runs released RuboCop (`rubocop --only` the departments and cops of `tools/departments.rb`, with the rubocop-rails plugin and without the cops the port leaves out), the CRuby twin (`layout.rb` on CRuby), and the Spinel build on the files in `test/` (`test/lint.rb` trips many Lint cops, and `test/bakery` is an invented Rails app), RuboCop's own Lint and Style cops, and Prism's `node.rb`, and compares their offenses.
+`rubocop/bin/test` runs released RuboCop (`rubocop --only` the departments and cops of `tools/departments.rb`, with the rubocop-rails plugin and without the cops the port leaves out), the CRuby twin (`layout.rb` on CRuby), and the Spinel build on the files in `test/` (`test/lint.rb` trips many Lint cops, `test/security.rb` the Security cops, and `test/bakery` is an invented Rails app with a Gemfile and a gemspec), RuboCop's own Lint and Style cops, and Prism's `node.rb`, and compares their offenses.
 
 ## Results
 
-Measured on a 4-core Linux machine, with CRuby 4.0.6 and a Spinel build at `-O0`, on the 479 files `rubocop/bin/test` checks.
-The three outputs were the same: 4256 offenses.
+Measured on a 4-core Linux machine, with CRuby 4.0.6 and a Spinel build at `-O0`, on the 482 files `rubocop/bin/test` checks.
+The three outputs were the same: 5436 offenses.
 
 | Run | Wall | Max RSS |
 | --- | --- | --- |
-| CRuby (`layout.rb`) | 16.68 s | 183 MB |
-| Spinel, `-O0` | 30.04 s | 740 MB |
+| CRuby (`layout.rb`) | 16.95 s | 160 MB |
+| Spinel, `-O0` | 31.33 s | 1003 MB |
 
-The build took 42 minutes: 29 minutes of analysis, 6 minutes of writing C, and 7 minutes of C compilation.
+The build took 39 minutes: 24 minutes of analysis, 7 minutes of writing C, and 7 minutes of C compilation.
 With the Layout cops alone it took 11 minutes.
 
 ## What the port leaves out
 
-The program is the core of one RuboCop run and nothing more: no CLI, no options, no configuration files, no cache, no formatter, no autocorrection, no LSP or MCP server, and no cops outside Layout and Lint but the five of rubocop-rails.
+The program is the core of one RuboCop run and nothing more: no CLI, no options, no configuration files, no cache, no formatter, no autocorrection, no LSP or MCP server, and no Style cops, and no cops of rubocop-rails but five.
 `load.rb` requires only the files these cops need, in the order RuboCop loads them.
 
-Three Lint cops are left out.
-`Lint/Syntax` and `Lint/RedundantCopDisableDirective` are run by the runner, not by the cops' commissioner: the first reports the parser's diagnostics, and the second reads the offenses of every other cop.
-`Lint/ShadowedException` finds exception classes by the names in the source (`Kernel.const_get`), and Spinel cannot look up a constant by a name it gets at run time.
+A cop that hits a behavior Spinel does not have yet is left out, not worked around: the port waits for the fix in Spinel.
 `Lint/RedundantSafeNavigation` runs without `InferNonNilReceiver`, which is off by default; its helper is not loaded.
 
-`tools/departments.rb` lists the departments and the plugin cops that the port builds.
+`tools/departments.rb` lists the departments and the plugin cops that the port builds, and the cops it leaves out with the reason.
+[TODO.md](TODO.md) counts, for each department, the cops built, left out, and not tried yet, and links each left-out cop to the Spinel issue about it.
 
 rubocop-rails changes the configuration of RuboCop's own cops too (for example `ActiveSupportExtensionsEnabled`, and the `ContextCreatingMethods` of `Lint/UselessAccessModifier`), and `tools/gen_config.rb` writes the merged configuration.
 The port reads the `Include` and `Exclude` patterns of each cop relative to the directory it runs in, as RuboCop reads them relative to the directory of `.rubocop.yml`.

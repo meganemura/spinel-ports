@@ -27,6 +27,7 @@ OTHERS.each { out << "    #{_1.inspect} => #{literal.(config.for_cop(_1))},\n" }
 out << "  }.freeze\n"
 enabled = cops.select { reg.enabled?(_1, config) }
 out << "  ENABLED = #{enabled.map { _1.name.delete_prefix('RuboCop::Cop::') }.inspect}.freeze\n"
+out << "  LEFT_OUT = #{LEFT_OUT.keys.map { _1.sub('/', '::') }.inspect}.freeze\n"
 # The cops the port does not load, with whether each is enabled. A comment
 # directive may name any of them: Lint/CopDirectiveSyntax reports a name
 # RuboCop does not know, and `rubocop:enable all` skips the cops the

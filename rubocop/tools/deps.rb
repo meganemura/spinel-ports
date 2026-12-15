@@ -18,13 +18,13 @@ RuboCop::Cop.constants.each { RuboCop::Cop.const_get(_1) rescue nil }
 # The files load.rb requires before the cops; they are not listed again.
 core = File.read(File.expand_path("../load.rb", __dir__)).scan(/^require "(rubocop\/[^"]+)"/).flatten.map { lib + _1 + ".rb" }
 core = core.take_while { !_1.include?("/cop/mixin/") }
-cops = RuboCop::Cop::Registry.global.select { CopData::ENABLED.include?(_1.name.delete_prefix("RuboCop::Cop::")) }
+cops = RuboCop::Cop::Registry.global.select { CopData::ENABLED.include?(_1.name.delete_prefix("RuboCop::Cop::")) && !CopData::LEFT_OUT.include?(_1.name.delete_prefix("RuboCop::Cop::")) }
 todo = cops.map { Object.const_source_location(_1.name)[0] }
 seen = {}
 # Only helpers are followed. A cop of another department or a file of the
 # command line that a cop names (in autocorrect_incompatible_with, say) is
 # never reached in the port, and following it would load most of RuboCop.
-FOLLOW = %r{\Arubocop/(cop/(mixin|correctors|variable_force|utils)/|cop/(force|variable_force)\.rb|name_similarity\.rb|file_finder\.rb|rails/(schema_loader|migration_file_skippable))}
+FOLLOW = %r{\Arubocop/(cop/(mixin|correctors|variable_force|utils|metrics/utils)/|cop/(force|variable_force)\.rb|name_similarity\.rb|file_finder\.rb|rails/(schema_loader|migration_file_skippable))}
 # Every constant a file names, with the namespaces it is written in, so a
 # short name resolves the way Ruby resolves it.
 def names(path)
@@ -48,6 +48,12 @@ end
 def resolve(name, nest)
   (nest.size).downto(0) do |i|
     full = (nest.first(i).join("::").split("::") + [name]).reject(&:empty?).join("::")
+    # A constant that is still an autoload answers the file that declares the
+    # autoload, so the file it would load is asked for instead.
+    *outer, last = full.split("::")
+    owner = (outer.empty? ? Object : Object.const_get(outer.join("::")) rescue nil)
+    feature = owner.is_a?(Module) && owner.autoload?(last.to_sym, false)
+    return ([feature] + $LOAD_PATH.map { "#{_1}/#{feature}" }).map { "#{_1}.rb" }.find { File.exist?(_1) } if feature
     loc = Object.const_source_location(full) rescue nil
     return loc[0] if loc && !loc.empty?
   end

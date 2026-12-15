@@ -52,8 +52,34 @@ class PortConfig
     h["Include"] || h["Exclude"]
   end
   def path_relative_to_config(path) = RuboCop::PathUtil.relative_path(path, base_dir_for_path_parameters)
-  def file_to_include?(_f) = true
-  def file_to_exclude?(_f) = false
+  # AllCops' Include and Exclude, which config.rb keeps relative to the
+  # directory the port runs in, as RuboCop's are to the directory of
+  # .rubocop.yml.
+  def file_to_include?(file)
+    relative = path_relative_to_config(file)
+    return false if relative.start_with?(".") && !relative.start_with?("..") && !possibly_include_hidden?
+
+    CopData::ALL.fetch("Include").any? do |pattern|
+      next false if block_given? && !yield(pattern)
+
+      RuboCop::PathUtil.match_path?(pattern, relative)
+    end
+  end
+
+  def possibly_include_hidden?
+    CopData::ALL.fetch("Include").any? { |s| s.is_a?(Regexp) || s.start_with?(".") || s.include?("/.") }
+  end
+
+  def file_to_exclude?(file)
+    relative = path_relative_to_config(file)
+    CopData::ALL.fetch("Exclude").any? { |pattern| RuboCop::PathUtil.match_path?(pattern, relative) }
+  end
+
+  def allowed_camel_case_file?(file)
+    return true if File.extname(file) == ".gemspec"
+
+    file_to_include?(file) { |pattern| /[A-Z]/.match?(pattern.to_s) }
+  end
   def for_all_cops = CopData::ALL
   def loaded_path = nil
   def base_dir_for_path_parameters = Dir.pwd
@@ -67,18 +93,23 @@ config = PortConfig.new
 # The cops the port does not load are registered by name, as RuboCop
 # registers every cop before it loads one.
 CopData::UNLOADED.each_key { |n| RuboCop::Cop::Registry.global.lazy_load(n, "RuboCop::Cop::#{n.sub('/', '::')}") }
-# The runner, not the commissioner, runs these two: Lint/Syntax reports the
-# parser's diagnostics, and Lint/RedundantCopDisableDirective reads the
-# offenses of every other cop. Lint/ShadowedException finds the exception
-# classes by the names in the source (Kernel.const_get), and Spinel cannot look
-# up a constant by a name it gets at run time. The port leaves out all three.
-LEFT_OUT_COPS = %w[Lint::Syntax Lint::RedundantCopDisableDirective Lint::ShadowedException].freeze
-klasses = CopData::ENABLED.reject { |n| LEFT_OUT_COPS.include?(n) }.map do |n|
+CopData::LEFT_OUT.each { |n| RuboCop::Cop::Registry.global.lazy_load(n.sub("::", "/"), "RuboCop::Cop::#{n}") }
+# The cops the port leaves out are not loaded; tools/departments.rb says why.
+klasses = CopData::ENABLED.reject { |n| CopData::LEFT_OUT.include?(n) }.map do |n|
   department, name = n.split("::")
+  # Spinel looks up a constant by a runtime name only under a module it knows,
+  # so each department names its module.
   case department
+  when "Bundler" then RuboCop::Cop::Bundler.const_get(name)
+  when "Gemspec" then RuboCop::Cop::Gemspec.const_get(name)
+  when "Layout" then RuboCop::Cop::Layout.const_get(name)
   when "Lint" then RuboCop::Cop::Lint.const_get(name)
+  when "Metrics" then RuboCop::Cop::Metrics.const_get(name)
+  when "Migration" then RuboCop::Cop::Migration.const_get(name)
+  when "Naming" then RuboCop::Cop::Naming.const_get(name)
+  when "Security" then RuboCop::Cop::Security.const_get(name)
   when "Rails" then RuboCop::Cop::Rails.const_get(name)
-  else RuboCop::Cop::Layout.const_get(name)
+  else raise "no department #{department}"
   end
 end
 # A cop for syntax newer or older than Ruby 3.4, or for another Rails, does

@@ -21,7 +21,7 @@ trap 'rm -rf "$tmp"' EXIT
 # the versions of gems from, which turn on cops such as
 # Rails/HttpStatusNameConsistency.
 mkdir "$tmp/in"
-cp "$here/test/.rubocop.yml" "$here/test/Gemfile.lock" "$here/test/a.rb" "$here/test/p.rb" "$here/test/lint.rb" "$tmp/in/"
+cp "$here/test/.rubocop.yml" "$here/test/Gemfile.lock" "$here/test/a.rb" "$here/test/p.rb" "$here/test/lint.rb" "$here/test/security.rb" "$tmp/in/"
 lint=$(bundle exec ruby -e 'print Gem.loaded_specs.fetch("rubocop").full_gem_path')/lib/rubocop/cop/lint
 for f in "$lint"/*.rb; do cp "$f" "$tmp/in/lint_$(basename "$f")"; done
 for f in "$lint"/../style/*.rb; do cp "$f" "$tmp/in/style_$(basename "$f")"; done
@@ -31,7 +31,7 @@ cp "$prism/lib/prism/node.rb" "$tmp/in/prism_node.rb"
 # of the directory: they find db/schema.rb and config/environments there.
 cp -r "$here/test/bakery/." "$tmp/in/"
 cd "$tmp/in"
-mapfile -t files < <(find . -name '*.rb' -o -name '*.rake' | sed 's|^\./||' | sort)
+mapfile -t files < <(find . -name '*.rb' -o -name '*.rake' -o -name Gemfile -o -name '*.gemspec' | sed 's|^\./||' | sort)
 
 timer=$(type -P time)
 format="wall %e s, user %U s, sys %S s, max RSS %M KiB"
@@ -43,16 +43,19 @@ inc=()
 while read -r gem version; do inc+=("-I$g/$gem-$version/lib"); done \
   < <(cat "$here/gems.txt"; grep -E '^(parser|racc|ast) ' "$here/../steep/gems.txt")
 
-# Lint/Syntax cannot be turned off, and reports nothing on these files. The
-# port leaves out Lint/RedundantCopDisableDirective, which the runner runs, and
-# Lint/ShadowedException, which looks up constants by name at run time.
+# The cops the port leaves out (tools/departments.rb) are left out of released
+# RuboCop too, but Lint/Syntax, which it runs anyway and which reports nothing
+# on these files.
 only=$(ruby -r "$here/tools/departments.rb" -e 'print (DEPARTMENTS + PLUGIN_COPS).join(",")')
-bundle exec rubocop --cache false --only "$only" --except Lint/RedundantCopDisableDirective,Lint/ShadowedException -f emacs "${files[@]}" > "$tmp/real.txt" || test "$?" = 1
+except=$(ruby -r "$here/tools/departments.rb" -e 'print LEFT_OUT.reject { _2[:runs_anyway] }.keys.join(",")')
+bundle exec rubocop --cache false --only "$only" --except "$except" -f emacs "${files[@]}" > "$tmp/real.txt" 2> "$tmp/real.err" || test "$?" = 1
 "$timer" -f "cruby $format" -o "$out/cruby.time" \
   env AS_SPINEL=1 bundle exec ruby "${inc[@]}" "$here/layout.rb" "${files[@]}" > "$tmp/twin.txt" || test "$?" = 1
 "$timer" -f "spinel $format" -o "$out/spinel.time" \
   "$work/layout" "${files[@]}" > "$tmp/native.txt" 2> "$tmp/native.err" || test "$?" = 1
-if [ -s "$tmp/native.err" ]; then cat "$tmp/native.err" >&2; exit 1; fi
+# The warnings RuboCop prints, such as a directive without a department, are
+# the same too; anything else on stderr is an error of the build.
+diff -u "$tmp/real.err" "$tmp/native.err"
 sort "$tmp/real.txt" > "$tmp/real.sorted"
 diff -u "$tmp/real.sorted" <(sort "$tmp/twin.txt")
 diff -u "$tmp/real.sorted" <(sort "$tmp/native.txt")
