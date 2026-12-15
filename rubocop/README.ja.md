@@ -1,9 +1,9 @@
 # RuboCop を部門ごとに
 
-[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 の Bundler、Gemspec、Layout、Lint、Metrics、Migration、Naming、Security と、Style の A から M で始まる cop のうち、`default.yml` で有効なものを入れて、Spinel でビルドします。
+[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 の Bundler、Gemspec、Layout、Lint、Metrics、Migration、Naming、Security、Style の 9 部門の cop のうち、`default.yml` で有効なものを入れて、Spinel でビルドします。
 [TODO.md](TODO.md) が入れていないとする cop は除きます。
-Style は cop の頭文字の範囲ごとに足します(`tools/departments.rb` の `PARTIAL_DEPARTMENTS`)。
-次は N から Z です。
+次は rubocop-rails の cop です。
+大きな部門は、Style のときのように cop の頭文字の範囲ごとに足せます(`tools/departments.rb` の `PARTIAL_DEPARTMENTS`)。
 プラグイン [rubocop-rails](https://github.com/rubocop/rubocop-rails) 2.38.0 の cop も 5 つビルドします。
 プラグインをビルドに入れる仕組みを整えるためです。
 それぞれがプラグインに要るものの一部を受け持ちます。
@@ -40,23 +40,26 @@ rubocop/bin/test "$WORK"
 ## 結果
 
 4 コアの Linux マシンで、CRuby 4.0.6 と `-O0` の Spinel ビルドを、`rubocop/bin/test` が調べる 482 ファイルで測りました。
-3 つの出力は同じで、違反は 6043 件でした。
+3 つの出力は同じで、違反は 7510 件でした。
 
 | 実行 | 時間 | 最大 RSS |
 | --- | --- | --- |
-| CRuby(`layout.rb`) | 25.61 秒 | 178 MB |
-| Spinel、`-O0` | 40.57 秒 | 931 MB |
+| CRuby(`layout.rb`) | 30.20 秒 | 210 MB |
+| Spinel、`-O0` | 53.53 秒 | 893 MB |
 
-ビルドは 73 分でした。
-解析が 45 分、C を書くのが 14 分、C のコンパイルが 14 分です。
-C コンパイラーは 2 つ並べて動かしました。3 つではメモリーが足りなかったためです。
+ビルドは 108 分でした。
+解析が 59 分、C を書くのが 25 分、C のコンパイルが 24 分です。
+C コンパイラーは 2 つ並べて動かしました。
+3 つではメモリーが足りなかったためです。
+Spinel はビルドのたびにプログラム全体を解析し直します。
+キャッシュから使い回せるのは C の単位のオブジェクトだけです。
 Layout の cop だけのときは 11 分でした。
 
 ## 移植に入れていないもの
 
 このプログラムは RuboCop の 1 回の実行の芯だけです。
 CLI、オプション、設定ファイル、キャッシュ、フォーマッター、自動修正、LSP と MCP のサーバーはありません。
-Style の N 以降の cop はなく、rubocop-rails の cop は 5 つだけです。
+rubocop-rails の cop は 5 つだけです。
 `load.rb` はこれらの cop が使うファイルだけを、RuboCop と同じ順に読み込みます。
 
 Spinel にまだない振る舞いに当たった cop は、回り道を書かずに外します。

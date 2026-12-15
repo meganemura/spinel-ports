@@ -233,10 +233,10 @@ index 34e1315..a19b0a3 100644
          each_child_node(:pair) do |pair|
            yield(*pair)
 diff --git a/lib/rubocop/ast/node/mixin/collection_node.rb b/lib/rubocop/ast/node/mixin/collection_node.rb
-index 43083f1..e17501a 100644
+index 43083f1..371242f 100644
 --- a/lib/rubocop/ast/node/mixin/collection_node.rb
 +++ b/lib/rubocop/ast/node/mixin/collection_node.rb
-@@ -6,11 +6,31 @@ module RuboCop
+@@ -6,11 +6,33 @@ module RuboCop
      module CollectionNode
        extend SimpleForwardable
  
@@ -265,6 +265,8 @@ index 43083f1..e17501a 100644
 +        def select(&block) = to_a.select(&block)
 +        def filter_map(&block) = to_a.filter_map(&block)
 +        def find(&block) = to_a.find(&block)
++        def each_with_index(&block) = to_a.each_with_index(&block)
++        def one?(&block) = to_a.one?(&block)
 +      end
      end
    end

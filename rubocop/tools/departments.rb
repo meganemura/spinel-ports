@@ -4,7 +4,7 @@
 # part of what the plugin needs (its configuration, path patterns, Rack's
 # status codes, ActiveSupport's inflections, the schema, and version
 # requirements) at a build time short enough to try changes.
-DEPARTMENTS = %w[Bundler Gemspec Layout Lint Metrics Migration Naming Security].freeze
+DEPARTMENTS = %w[Bundler Gemspec Layout Lint Metrics Migration Naming Security Style].freeze
 PLUGIN_COPS = %w[
   Rails/HasManyOrHasOneDependent
   Rails/HttpStatus
@@ -14,7 +14,7 @@ PLUGIN_COPS = %w[
 ].freeze
 # A department the port builds part of, by the first letter of the cop's name,
 # so that one build adds a part of a large department at a time.
-PARTIAL_DEPARTMENTS = { "Style" => "A".."M" }.freeze
+PARTIAL_DEPARTMENTS = {}.freeze
 
 # Whether the port builds the cop of this name, such as "Style/Alias", when
 # the configuration enables it and LEFT_OUT does not name it.
@@ -48,6 +48,18 @@ LEFT_OUT = {
   },
   "Style/MapIntoArray" => {
     why: "It forces a lazy chain with `find` (`reverse_each.lazy.map(...).find`). Spinel fuses a lazy chain only into `first`, `to_a`, `force`, or `each` (a documented limitation)."
+  },
+  "Style/RedundantLineContinuation" => {
+    why: "Like `Style/MethodCallWithoutArgsParentheses`, it verifies its corrections through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`."
+  },
+  "Style/RedundantParentheses" => {
+    why: "Like `Style/MethodCallWithoutArgsParentheses`, it verifies its corrections through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`."
+  },
+  "Style/SwapValues" => {
+    why: "It defines its `on_*` callbacks with `alias_method` and a name built at run time, which Spinel does not support (a documented limitation)."
+  },
+  "Style/TernaryParentheses" => {
+    why: "Like `Style/MethodCallWithoutArgsParentheses`, it verifies its corrections through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`."
   },
   "Style/MethodCallWithoutArgsParentheses" => {
     why: "It reparses a scope through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`. Spinel refuses that (a documented limitation)."

@@ -60,7 +60,7 @@ A port is done when its output is the same and it needs no patch. Each workflow 
 <ul class="ports" id="ports"></ul>
 
 <h2>Next</h2>
-<p class="note">RuboCop runs the default cops of every department but Style from N on, and five cops of rubocop-rails. A cop that hits a Spinel bug is left out until Spinel fixes it; rubocop/TODO.md counts what is built and left. Style is added a range of initial letters at a time; N to Z is next.</p>
+<p class="note">RuboCop runs the default cops of every department, and five cops of rubocop-rails. A cop that hits a Spinel bug is left out until Spinel fixes it; rubocop/TODO.md counts what is built and left. The cops of rubocop-rails are next.</p>
 
 <h2>Spinel time against CRuby</h2>
 <p class="note">The Spinel binary's wall time as a share of CRuby's, for each timed check. Below 100% the binary is faster. The workflows compile the C at <code>-O0</code> to keep a build short, so a binary built at <code>-O2</code> runs faster than these runs show.</p>
@@ -80,7 +80,7 @@ A port is done when its output is the same and it needs no patch. Each workflow 
 const PORTS = [
   { id: 'rbs', title: 'rbs validate', what: 'Validates the core and every stdlib signature', color: '--s4' },
   { id: 'rbs-inline', title: 'rbs-inline', what: 'Writes RBS from the type comments in Ruby code', color: '--s2' },
-  { id: 'rubocop', title: 'RuboCop', what: 'The default cops of every department but Style from N on, and five rubocop-rails cops, on RuboCop\'s own Lint and Style cops and Prism\'s node.rb', color: '--s6' },
+  { id: 'rubocop', title: 'RuboCop', what: 'The default cops of every department, and five rubocop-rails cops, on RuboCop\'s own Lint and Style cops and Prism\'s node.rb', color: '--s6' },
   { id: 'steep', title: 'Steep', what: 'The type checker, on its own smoke tests (rung 8) and on its own code (rung 9)', color: '--s1' },
   // Not a port of its own: the Steep port once a week on the newest Spinel
   // master, with the patches that still apply. Its gem patches are Steep's.

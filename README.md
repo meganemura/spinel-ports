@@ -19,7 +19,7 @@ A port is a place to learn what Spinel needs. The fixes that belong in Spinel or
 | --- | --- | --- |
 | [rbs-inline/](rbs-inline/) | rbs-inline 0.14.0 | Generates RBS from annotations in Ruby files |
 | [rbs/](rbs/) | `rbs validate` from rbs 4.2.0 | Validates signature directories with the same errors as `rbs validate` |
-| [rubocop/](rubocop/) | RuboCop 1.93.0, every department but Style from N on, and five rubocop-rails cops | Checks Ruby files with the default cops of every department but Style from N on, and five rubocop-rails cops, with the same offenses as released RuboCop |
+| [rubocop/](rubocop/) | RuboCop 1.93.0, every department, and five rubocop-rails cops | Checks Ruby files with the default cops of every department, and five rubocop-rails cops, with the same offenses as released RuboCop |
 | [steep/](steep/) | The type checker of [Steep](https://github.com/soutaro/steep) 2.1.0 | Checks Steep's smoke tests and Steep's own code with the same diagnostics as Steep |
 | [typegap/](typegap/) | typegap 0.2.0 | Checks one Steep target, with optional signature generation and Steep statistics |
 

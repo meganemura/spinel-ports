@@ -18,7 +18,7 @@ elsif ENV["AS_SPINEL"]
   # Under Spinel a collection node answers only the Array methods that
   # collection_node.rb defines for it there. The twin keeps the same ones.
   spinel_array_methods = %i[[] each empty? first last length size map any? count reject select filter_map
-    find]
+    find each_with_index one?]
   (RuboCop::AST::CollectionNode.public_instance_methods(false) - spinel_array_methods).each do |name|
     RuboCop::AST::CollectionNode.send(:remove_method, name)
   end

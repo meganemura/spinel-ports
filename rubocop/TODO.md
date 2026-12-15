@@ -15,8 +15,8 @@ The cops counted are the ones that `test/.rubocop.yml` enables: RuboCop's defaul
 | Naming | 18 | 18 | 0 | 0 |
 | Rails | 126 | 5 | 0 | 121 |
 | Security | 7 | 7 | 0 | 0 |
-| Style | 266 | 128 | 4 | 134 |
-| All | 683 | 420 | 8 | 255 |
+| Style | 266 | 258 | 8 | 0 |
+| All | 683 | 550 | 12 | 121 |
 
 ## Left out
 
@@ -33,3 +33,7 @@ The issue column links the issue about the Spinel behavior, once there is one.
 | `Style/Documentation` | Its comments come from `ast_with_comments`, a hash keyed by node identity that is handed out as a value. Spinel refuses `compare_by_identity` on such a hash (a documented limitation). | - |
 | `Style/MapIntoArray` | It forces a lazy chain with `find` (`reverse_each.lazy.map(...).find`). Spinel fuses a lazy chain only into `first`, `to_a`, `force`, or `each` (a documented limitation). | - |
 | `Style/MethodCallWithoutArgsParentheses` | It reparses a scope through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`. Spinel refuses that (a documented limitation). | - |
+| `Style/RedundantLineContinuation` | Like `Style/MethodCallWithoutArgsParentheses`, it verifies its corrections through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`. | - |
+| `Style/RedundantParentheses` | Like `Style/MethodCallWithoutArgsParentheses`, it verifies its corrections through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`. | - |
+| `Style/SwapValues` | It defines its `on_*` callbacks with `alias_method` and a name built at run time, which Spinel does not support (a documented limitation). | - |
+| `Style/TernaryParentheses` | Like `Style/MethodCallWithoutArgsParentheses`, it verifies its corrections through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`. | - |
