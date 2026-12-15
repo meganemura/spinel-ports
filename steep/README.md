@@ -169,6 +169,7 @@ steep/bin/check 8 "$WORK" "$WORK/gems/rbs-4.2.0" path/to/steep/smoke/*/
 
 `bin/check` runs the rung under CRuby and as the Spinel binary, and fails when the two outputs differ. With `EXPECT=FILE` it also compares them with Steep's expectations. The CRuby side needs the gems of `Gemfile` (`BUNDLE_GEMFILE=steep/Gemfile RUBYOPT=-rbundler/setup`).
 `.github/workflows/steep.yml` is the whole sequence, rung 9 included: it writes `app.plan` from Steep's Steepfile with `rungs/plan9.rb`, and Steep's own expectations with `steep check --save-expectations`.
+Once a week the same workflow builds with the newest Spinel master in place of the pin (`SPINEL_REF=master spinel/build.sh`), and the status page shows that run as "Steep on Spinel master": whether the output is still the same, the time of rung 9, and which patches Spinel no longer needs.
 
 Rung 9 takes the number of workers as a second argument (`rung9 app.plan 4`). Each worker is a forked process that checks every Nth file from the environment the parent built, as Steep's workers do, and the output is the same for any number.
 `OPT=2 steep/bin/build N "$WORK"` builds at `-O2`. `tools/cc-o2.sh` then compiles the few units GCC takes too long on at `-O1` or `-O0`, and the build takes about 30 minutes.

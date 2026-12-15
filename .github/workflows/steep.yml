@@ -1,12 +1,25 @@
 # Builds the Steep port with the patched Spinel and checks that the binary
 # reports what Steep reports. A cold run takes about 30 minutes, so it runs
 # every night, on demand, and on a push to main that changes what it builds.
+#
+# Once a week it builds with the newest Spinel master in place of the pin,
+# to see how the port does on Spinel as it is now: whether the output is
+# still CRuby's, rung 9's time, and which patches Spinel no longer needs.
+# Those runs go on the status page as the port steep-master.
 name: steep
 
 on:
   schedule:
     - cron: "0 18 * * *"
+    # Spinel master, once a week. The expressions below name this cron.
+    - cron: "0 20 * * 0"
   workflow_dispatch:
+    inputs:
+      spinel:
+        description: The Spinel to build with
+        type: choice
+        options: [pin, master]
+        default: pin
   # A push to main runs the port only when it changes what the port builds.
   push:
     branches: [main]
@@ -16,7 +29,7 @@ on:
       - .github/workflows/steep.yml
 
 concurrency:
-  group: steep
+  group: steep-${{ (github.event.schedule == '0 20 * * 0' || inputs.spinel == 'master') && 'master' || 'pin' }}
   cancel-in-progress: true
 
 permissions:
@@ -28,6 +41,9 @@ env:
   BUNDLE_GEMFILE: ${{ github.workspace }}/steep/Gemfile
   CCACHE_DIR: ${{ github.workspace }}/work/ccache
   SPINEL_CACHE_DIR: ${{ github.workspace }}/work/spinel-cache
+  # Empty for the pin; spinel/build.sh reads it.
+  SPINEL_REF: ${{ (github.event.schedule == '0 20 * * 0' || inputs.spinel == 'master') && 'master' || '' }}
+  PORT: ${{ (github.event.schedule == '0 20 * * 0' || inputs.spinel == 'master') && 'steep-master' || 'steep' }}
 
 jobs:
   steep:
@@ -60,13 +76,15 @@ jobs:
             work/ccache
             work/spinel-cache
             work/fetch
-          key: steep-units-${{ github.run_id }}
-          restore-keys: steep-units-
+          key: ${{ env.PORT }}-units-${{ github.run_id }}
+          restore-keys: ${{ env.PORT }}-units-
 
       # The patched Spinel itself, keyed by everything under spinel/, so a run
       # that changes neither the pin nor the patches skips its build of about
-      # five minutes. The four port workflows share it.
+      # five minutes. The four port workflows share it. A run on Spinel master
+      # builds it every time: the key would not know when master moved.
       - id: spinel
+        if: env.SPINEL_REF == ''
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: work/spinel
@@ -107,7 +125,8 @@ jobs:
       - name: Record the run for the status page
         if: always() && github.ref == 'refs/heads/main'
         run: |
-          ruby status/record.rb --port steep \
+          ruby status/record.rb --port "$PORT" \
+            ${SPINEL_REF:+--spinel-ref "$SPINEL_REF" --spinel-build "$WORK/spinel"} \
             --result "${{ job.status }}" \
             --build-seconds "$WORK/build.seconds" \
             --check "rung 8=$WORK/out8" \

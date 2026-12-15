@@ -82,7 +82,10 @@ const PORTS = [
   { id: 'rbs-inline', title: 'rbs-inline', what: 'Writes RBS from the type comments in Ruby code', color: '--s2' },
   { id: 'typegap', title: 'typegap', what: 'Steep\'s checker and the typegap rules, on a small project', color: '--s3' },
   { id: 'rbs', title: 'rbs validate', what: 'Validates the core and every stdlib signature', color: '--s4' },
-  { id: 'rubocop', title: 'RuboCop Layout and Lint', what: 'Every default Layout and Lint cop and five rubocop-rails cops, on RuboCop\'s own Lint and Style cops and Prism\'s node.rb', color: '--s6' }
+  { id: 'rubocop', title: 'RuboCop Layout and Lint', what: 'Every default Layout and Lint cop and five rubocop-rails cops, on RuboCop\'s own Lint and Style cops and Prism\'s node.rb', color: '--s6' },
+  // Not a port of its own: the Steep port once a week on the newest Spinel
+  // master, with the patches that still apply. Its gem patches are Steep's.
+  { id: 'steep-master', title: 'Steep on Spinel master', what: 'The Steep port once a week, built with the newest Spinel master in place of the pin', color: '--s1', watch: true }
 ];
 
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -148,7 +151,9 @@ function ports(rows) {
       }
       if (last.build_seconds != null) parts.push(`<span>build ${secs(last.build_seconds)}</span>`);
       parts.push(`<span>gem patches ${last.gem_patches.lines.toLocaleString()} lines in ${last.gem_patches.files} files</span>`);
-      parts.push(`<span>Spinel ${esc(last.spinel.slice(0, 7))}</span>`);
+      parts.push(`<span>Spinel ${esc(last.spinel.slice(0, 7))}${last.spinel_ref ? ` (${esc(last.spinel_ref)})` : ''}</span>`);
+      if (last.spinel_upstream?.length) parts.push(`<span>in Spinel now: ${last.spinel_upstream.map(esc).join(', ')}</span>`);
+      if (last.spinel_stale?.length) parts.push(`<span>no longer apply: ${last.spinel_stale.map(esc).join(', ')}</span>`);
       facts = `<div class="facts">${parts.join('')}</div>`;
     }
     return `<li><div class="head"><span class="name">${esc(port.title)}</span>${state}</div>` +
@@ -176,11 +181,12 @@ function speed(rows) {
 }
 
 function patches(rows) {
-  const series = PORTS.map(port => ({
+  const series = PORTS.filter(port => !port.watch).map(port => ({
     name: port.title, color: port.color,
     value: row => row.port === port.id ? row.gem_patches.lines : null
   }));
-  series.push({ name: 'Spinel', color: '--s5', value: row => row.spinel_patches.lines });
+  // The patches as pinned; a run on Spinel master skips the ones it no longer takes.
+  series.push({ name: 'Spinel', color: '--s5', value: row => row.spinel_ref ? null : row.spinel_patches.lines });
   legend('legend-patches', series);
   chart('chart-patches', rows, series);
 }
