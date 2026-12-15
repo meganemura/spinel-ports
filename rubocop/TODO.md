@@ -7,16 +7,16 @@ The cops counted are the ones that `test/.rubocop.yml` enables: RuboCop's defaul
 | Department | Enabled | Built | Left out | Not tried yet |
 | --- | ---: | ---: | ---: | ---: |
 | Bundler | 5 | 5 | 0 | 0 |
-| Gemspec | 9 | 8 | 1 | 0 |
+| Gemspec | 9 | 7 | 2 | 0 |
 | Layout | 86 | 86 | 0 | 0 |
-| Lint | 155 | 152 | 3 | 0 |
-| Metrics | 10 | 10 | 0 | 0 |
+| Lint | 155 | 151 | 4 | 0 |
+| Metrics | 10 | 9 | 1 | 0 |
 | Migration | 1 | 1 | 0 | 0 |
-| Naming | 18 | 18 | 0 | 0 |
+| Naming | 18 | 16 | 2 | 0 |
 | Rails | 126 | 5 | 0 | 121 |
 | Security | 7 | 7 | 0 | 0 |
-| Style | 266 | 258 | 8 | 0 |
-| All | 683 | 550 | 12 | 121 |
+| Style | 266 | 240 | 26 | 0 |
+| All | 683 | 527 | 35 | 121 |
 
 ## Left out
 
@@ -25,15 +25,38 @@ The issue column links the issue about the Spinel behavior, once there is one.
 
 | Cop | Why | Issue |
 | --- | --- | --- |
+| `Gemspec/RequiredRubyVersion` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_descendant`. | - |
 | `Gemspec/RubyVersionGlobalsUsage` | Spinel answers `any?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `gem_specification`. | - |
 | `Lint/RedundantCopDisableDirective` | The runner runs it after every other cop, on their offenses; it is not a cop of the commissioner. | - |
 | `Lint/ShadowedException` | It finds exception classes by the names in the source (`Kernel.const_get`), and Spinel cannot look up a constant by a name it gets at run time. | - |
 | `Lint/Syntax` | The runner reports the parser's diagnostics as this cop; it is not a cop of the commissioner. It reports nothing on the test files. | - |
+| `Lint/ToEnumArguments` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_child_node`. | - |
+| `Metrics/ClassLength` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
+| `Naming/BlockForwarding` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor` and `each_descendant`. | - |
+| `Naming/RescuedExceptionsVariableName` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
+| `Style/AccessModifierDeclarations` | Its comments come from `ast_with_comments`, a hash keyed by node identity that is handed out as a value. Spinel refuses `compare_by_identity` on such a hash (a documented limitation). | - |
+| `Style/Alias` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
+| `Style/ArgumentsForwarding` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
+| `Style/BlockDelimiters` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_child_node`. | - |
+| `Style/CaseLikeIf` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_capture`. | - |
+| `Style/ClassEqualityComparison` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
 | `Style/ConditionalAssignment` | It defines its `on_*` callbacks with `define_method` and a name built at run time, which Spinel does not support (a documented limitation). | - |
+| `Style/DataInheritance` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_node`. | - |
+| `Style/DocumentDynamicEvalDefinition` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_child_node`. | - |
 | `Style/Documentation` | Its comments come from `ast_with_comments`, a hash keyed by node identity that is handed out as a value. Spinel refuses `compare_by_identity` on such a hash (a documented limitation). | - |
+| `Style/InverseMethods` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_node`. | - |
 | `Style/MapIntoArray` | It forces a lazy chain with `find` (`reverse_each.lazy.map(...).find`). Spinel fuses a lazy chain only into `first`, `to_a`, `force`, or `each` (a documented limitation). | - |
 | `Style/MethodCallWithoutArgsParentheses` | It reparses a scope through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`. Spinel refuses that (a documented limitation). | - |
+| `Style/MultilineMemoization` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_child_node`. | - |
+| `Style/PerlBackrefs` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
+| `Style/RedundantFormat` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_descendant`. | - |
+| `Style/RedundantInitialize` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_child_node`. | - |
 | `Style/RedundantLineContinuation` | Like `Style/MethodCallWithoutArgsParentheses`, it verifies its corrections through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`. | - |
 | `Style/RedundantParentheses` | Like `Style/MethodCallWithoutArgsParentheses`, it verifies its corrections through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`. | - |
+| `Style/SafeNavigation` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
+| `Style/SingleLineDoEndBlock` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_descendant` (through `CheckSingleLineSuitability`). | - |
+| `Style/SoleNestedConditional` | Its comments come from `ast_with_comments`, a hash keyed by node identity that is handed out as a value. Spinel refuses `compare_by_identity` on such a hash (a documented limitation). | - |
+| `Style/StringConcatenation` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_descendant`. | - |
+| `Style/StructInheritance` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_node`. | - |
 | `Style/SwapValues` | It defines its `on_*` callbacks with `alias_method` and a name built at run time, which Spinel does not support (a documented limitation). | - |
 | `Style/TernaryParentheses` | Like `Style/MethodCallWithoutArgsParentheses`, it verifies its corrections through `ReparsedEquivalence`, whose `scope_groups` hands out a hash made with `compare_by_identity`. | - |

@@ -53,7 +53,6 @@ module RuboCop::AST::NodePattern::Sets
   SET_NEW_ = ::Set.new([:new, :[]]).freeze
   SET_NEW_COMPILE = ::Set.new([:new, :compile]).freeze
   SET_NEW_OPEN = ::Set.new([:new, :open]).freeze
-  SET_NIL_ = ::Set.new([:nil?, :!]).freeze
   SET_POSITIVE_ZERO = ::Set.new([:positive?, :zero?]).freeze
   SET_PRIVATE_PROTECTED_PUBLIC = ::Set.new([:private, :protected, :public]).freeze
   SET_PUBLIC_PROTECTED_PRIVATE_MODULE_FUNCTION = ::Set.new([:public, :protected, :private, :module_function]).freeze
@@ -76,28 +75,24 @@ module RuboCop::AST::NodePattern::Sets
   SET_SQUISH_SQUISH = ::Set.new([:squish, :squish!]).freeze
   SET_STRUCT_CLASS = ::Set.new([:Struct, :Class]).freeze
   SET_SUCC_PRED_NEXT = ::Set.new([:succ, :pred, :next]).freeze
-  SET_TO_ENUM_ENUM_FOR = ::Set.new([:to_enum, :enum_for]).freeze
   SET_TO_H_TO_HASH = ::Set.new([:to_h, :to_hash]).freeze
   SET_TO_H_TO_HASH_MERGE_ETC = ::Set.new([:to_h, :to_hash, :merge, :merge!, :update, :invert, :except, :tally]).freeze
   SET_TRUE_FALSE = ::Set.new([:true, :false]).freeze
   SET_ZERO_POSITIVE_NEGATIVE = ::Set.new([:zero?, :positive?, :negative?]).freeze
-  SET__ = ::Set.new([:!=, :!~]).freeze
+  SET__ = ::Set.new([:==, :!=]).freeze
   SET__AT_SLICE = ::Set.new([:[], :at, :slice]).freeze
   SET__DUP = ::Set.new([:+@, :dup]).freeze
-  SET__EQUAL_EQL = ::Set.new([:==, :equal?, :eql?]).freeze
   SET__FETCH = ::Set.new([:[], :fetch]).freeze
   SET__GLOB = ::Set.new([:[], :glob]).freeze
   SET___ = ::Set.new([:==, :>, :<]).freeze
-  SET___2 = ::Set.new([:==, :!=]).freeze
-  SET___3 = ::Set.new([:[], :[]=]).freeze
-  SET___4 = ::Set.new([:==, :>=]).freeze
-  SET___5 = ::Set.new([:==, :===]).freeze
-  SET___6 = ::Set.new([:>, :==]).freeze
-  SET___7 = ::Set.new([:+, :-]).freeze
-  SET___8 = ::Set.new([:>, :!=]).freeze
-  SET___9 = ::Set.new([:<, :!=]).freeze
+  SET___2 = ::Set.new([:[], :[]=]).freeze
+  SET___3 = ::Set.new([:==, :>=]).freeze
+  SET___4 = ::Set.new([:==, :===]).freeze
+  SET___5 = ::Set.new([:>, :==]).freeze
+  SET___6 = ::Set.new([:+, :-]).freeze
+  SET___7 = ::Set.new([:>, :!=]).freeze
+  SET___8 = ::Set.new([:<, :!=]).freeze
   SET___MATCH_MATCH = ::Set.new([:=~, :!~, :match, :match?]).freeze
-  SET___METHOD_____CALLEE__ = ::Set.new([:__method__, :__callee__]).freeze
   SET____ = ::Set.new([:<, :>, :<=, :>=]).freeze
   SET____2 = ::Set.new([:==, :!=, :>]).freeze
   SET____ETC = ::Set.new([:+, :-, :*, :**, :/, :%, :<<]).freeze
@@ -3477,65 +3472,6 @@ end
 end
 module RuboCop
 module Cop
-module Gemspec
-class RequiredRubyVersion
-  # rubocop-1.93.0/lib/rubocop/cop/gemspec/required_ruby_version.rb:68
-  def defined_ruby_version(param0 = self)
-    node = param0
-    captures = Array.new(1)
-    return unless ((captures[0] = node; node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
-  node.str_type? &&
-  true) || (captures[0] = node; node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
-  node.array_type? &&
-  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
-  sequence2.str_type? &&
-  true) &&
-  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
-  sequence2.str_type? &&
-  true)) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
-  node.send_type? &&
-  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
-  sequence2.const_type? &&
-  (sequence4 = sequence2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
-  sequence4.const_type? &&
-  sequence4.children[-2].nil?() &&
-  :Gem === sequence4.children[-1]) &&
-  :Requirement === sequence2.children[-1]) &&
-  :new === node.children[1] &&
-  (cur_child = node.children[cur_index = 2]; cur_child || true) && (accumulate2 = Array.new) &&
-  (node.children.size  - cur_index - 0).times do
-    break node.children.size  - cur_index <= 0 && cur_index - 2 >= 1 unless (captures[0] = cur_child; cur_child.is_a?(::RuboCop::AST::Node) && cur_child.str_type?) && (cur_child = node.children[cur_index +=1]; cur_child || true) && accumulate2.push(captures[0...1])
-  end \
-   &&
-  (captures[0...1] = if accumulate2.empty?
-    (0...1).map{[]} # Transpose hack won't work for empty case
-  else
-    accumulate2.transpose
-  end) \
-  )
-  block_given? ? yield(captures[0]) : captures[0]
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/gemspec/required_ruby_version.rb:63
-  def required_ruby_version?(param0)
-  
-  
-    param0.each_node do |node|
-      if node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.send_type? &&
-  true &&
-  :required_ruby_version= === node.children[-2] &&
-  true
-        return true
-      end
-    end
-    nil
-  end
-end
-end
-end
-end
-module RuboCop
-module Cop
 module GemspecHelp
   # rubocop-1.93.0/lib/rubocop/cop/mixin/gemspec_help.rb:30
   def assignment_method_declarations(param0)
@@ -4455,7 +4391,7 @@ class IdentityComparison
   sequence2.send_type? &&
   (unify_lhs_receiver = sequence2.children[-2]; unify_lhs_receiver = unify_lhs_receiver; true) &&
   :object_id === sequence2.children[-1]) &&
-  (captures[0] = node.children[-2]; ::RuboCop::AST::NodePattern::Sets::SET___2 === node.children[-2]) &&
+  (captures[0] = node.children[-2]; ::RuboCop::AST::NodePattern::Sets::SET__ === node.children[-2]) &&
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
   sequence2.send_type? &&
   (unify_rhs_receiver = sequence2.children[-2]; unify_rhs_receiver = unify_rhs_receiver; true) &&
@@ -5706,52 +5642,6 @@ end
 module RuboCop
 module Cop
 module Lint
-class ToEnumArguments
-  # rubocop-1.93.0/lib/rubocop/cop/lint/to_enum_arguments.rb:33
-  def enum_conversion_call?(param0 = self)
-    node = param0
-    captures = Array.new(2)
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
-  node.send_type? &&
-  (union2 = node.children[0]; (union2.nil?() || union2.is_a?(::RuboCop::AST::Node) && union2.self_type?)) &&
-  ::RuboCop::AST::NodePattern::Sets::SET_TO_ENUM_ENUM_FOR === node.children[1] &&
-  (captures[0] = node.children[2]; true) &&
-  true && (captures[1] = node.children[3...node.children.size - 0])
-  block_given? ? yield(*captures) : captures
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/lint/to_enum_arguments.rb:38
-  def method_name?(param0 = self,param1)
-    node = param0
-  
-    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
-  node.send_type? &&
-  node.children[-2].nil?() &&
-  ::RuboCop::AST::NodePattern::Sets::SET___METHOD_____CALLEE__ === node.children[-1] || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
-  node.sym_type? &&
-  param1 === node.children[-1])
-  block_given? ? yield() : true
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/lint/to_enum_arguments.rb:43
-  def passing_keyword_arg?(param0 = self,param1)
-    node = param0
-  
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
-  node.pair_type? &&
-  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
-  sequence2.sym_type? &&
-  param1 === sequence2.children[-1]) &&
-  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
-  sequence2.lvar_type? &&
-  param1 === sequence2.children[-1])
-  block_given? ? yield() : true
-    end
-end
-end
-end
-end
-module RuboCop
-module Cop
-module Lint
 class UnescapedBracketInRegexp
   # rubocop-1.93.0/lib/rubocop/cop/lint/unescaped_bracket_in_regexp.rb:37
   def regexp_constructor(param0)
@@ -5809,7 +5699,7 @@ class UnmodifiedReduceAccumulator
   (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
   sequence2.lvar_type? &&
   param1 === sequence2.children[-1]) &&
-  ::RuboCop::AST::NodePattern::Sets::SET___3 === node.children[1] &&
+  ::RuboCop::AST::NodePattern::Sets::SET___2 === node.children[1] &&
   true
   block_given? ? yield() : true
     end
@@ -5821,7 +5711,7 @@ class UnmodifiedReduceAccumulator
       if (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 5 &&
   node.send_type? &&
   (unify_receiver = node.children[0]; unify_receiver = unify_receiver; true) &&
-  !(::RuboCop::AST::NodePattern::Sets::SET___3 === node.children[1]) &&
+  !(::RuboCop::AST::NodePattern::Sets::SET___2 === node.children[1]) &&
   (cur_child = node.children[cur_index = 2]; cur_child || true) && (matched2 = {}; true) &&
   (node.children.size  - cur_index - 0).times do
     break node.children.size  - cur_index <= 0 && cur_index - 2 >= 2 unless case
@@ -7537,69 +7427,6 @@ end
 module RuboCop
 module Cop
 module Style
-class AccessModifierDeclarations
-  # rubocop-1.93.0/lib/rubocop/cop/style/access_modifier_declarations.rb:168
-  def access_modifier_with_alias_method?(param0 = self)
-    node = param0
-  
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.send_type? &&
-  node.children[-3].nil?() &&
-  ::RuboCop::AST::NodePattern::Sets::SET_PUBLIC_PROTECTED_PRIVATE_MODULE_FUNCTION === node.children[-2] &&
-  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 5 &&
-  sequence2.send_type? &&
-  sequence2.children[-4].nil?() &&
-  :alias_method === sequence2.children[-3] &&
-  true &&
-  true)
-  block_given? ? yield() : true
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/access_modifier_declarations.rb:162
-  def access_modifier_with_attr?(param0 = self)
-    node = param0
-  
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.send_type? &&
-  node.children[-3].nil?() &&
-  ::RuboCop::AST::NodePattern::Sets::SET_PUBLIC_PROTECTED_PRIVATE_MODULE_FUNCTION === node.children[-2] &&
-  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 4 &&
-  sequence2.send_type? &&
-  sequence2.children[0].nil?() &&
-  ::RuboCop::AST::NodePattern::Sets::SET_ATTR_READER_ATTR_WRITER_ATTR_ACCESSOR_ATTR === sequence2.children[1] &&
-  (cur_child3 = sequence2.children[cur_index3 = 2]; cur_child3 || true) && (sequence2.children.size  - cur_index3 - 0).times do
-    break sequence2.children.size  - cur_index3 <= 0 && cur_index3 - 2 >= 1 unless true && (cur_child3 = sequence2.children[cur_index3 +=1]; cur_child3 || true)
-  end \
-  )
-  block_given? ? yield() : true
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/access_modifier_declarations.rb:155
-  def access_modifier_with_symbol?(param0 = self)
-    node = param0
-  
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
-  node.send_type? &&
-  node.children[0].nil?() &&
-  ::RuboCop::AST::NodePattern::Sets::SET_PUBLIC_PROTECTED_PRIVATE_MODULE_FUNCTION === node.children[1] &&
-  (node.children.size  - 2 >= 1 &&
-  (cur_child = node.children[cur_index = 2]; cur_child || true) && (node.children.size  - cur_index - 0).times do
-    break node.children.size  - cur_index <= 0 && cur_index - 2 >= 1 unless cur_child.is_a?(::RuboCop::AST::Node) && cur_child.children.size  + 1 == 2 &&
-  cur_child.sym_type? &&
-  true && (cur_child = node.children[cur_index +=1]; cur_child || true)
-  end \
-   || 
-  node.children.size  - 2 == 1 &&
-  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
-  sequence2.splat_type? &&
-  (union4 = sequence2.children[-1]; (percent_symbol_array?(union4) || union4.is_a?(::RuboCop::AST::Node) && union4.const_type? || union4.is_a?(::RuboCop::AST::Node) && union4.send_type?))))
-  block_given? ? yield() : true
-    end
-end
-end
-end
-end
-module RuboCop
-module Cop
-module Style
 class AmbiguousEndlessMethodDefinition
   # rubocop-1.93.0/lib/rubocop/cop/style/ambiguous_endless_method_definition.rb:40
   def ambiguous_endless_method_body(param0 = self)
@@ -7626,115 +7453,6 @@ class AmbiguousEndlessMethodDefinition
   ascend.children[-1].is_a?(::RuboCop::AST::Node) && ascend.children[-1].any_def_type?))
   block_given? ? yield(captures[0]) : captures[0]
     end
-end
-end
-end
-end
-module RuboCop
-module Cop
-module Style
-class ArgumentsForwarding
-class SendNodeClassifier
-  # rubocop-1.93.0/lib/rubocop/cop/style/arguments_forwarding.rb:427
-  def def_all_anonymous_args?(param0 = self)
-    node = param0
-  
-    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.def_type? &&
-  true &&
-  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 4 &&
-  sequence2.args_type? &&
-  true &&
-  (sequence4 = sequence2.children[-3]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 1 &&
-  sequence4.restarg_type?) &&
-  (sequence4 = sequence2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 1 &&
-  sequence4.kwrestarg_type?) &&
-  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
-  sequence4.blockarg_type? &&
-  sequence4.children[-1].nil?())) &&
-  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 5 &&
-  node.defs_type? &&
-  true &&
-  true &&
-  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 4 &&
-  sequence2.args_type? &&
-  true &&
-  (sequence4 = sequence2.children[-3]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 1 &&
-  sequence4.restarg_type?) &&
-  (sequence4 = sequence2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 1 &&
-  sequence4.kwrestarg_type?) &&
-  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
-  sequence4.blockarg_type? &&
-  sequence4.children[-1].nil?())) &&
-  true)
-  block_given? ? yield() : true
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/arguments_forwarding.rb:421
-  def extract_forwarded_kwrest_arg(param0 = self,param1)
-    node = param0
-    captures = Array.new(1)
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
-  node.hash_type? &&
-  (cur_child = node.children[cur_index = 0]; cur_child || true) && (matched2 = {}; true) &&
-  (node.children.size  - cur_index - 0).times do
-    break node.children.size  - cur_index <= 0 && cur_index - 0 >= 1 unless case
-  when !matched2[0] && (captures[0] = cur_child; cur_child.is_a?(::RuboCop::AST::Node) && cur_child.children.size  + 1 == 2 &&
-  cur_child.kwsplat_type? &&
-  (sequence4 = cur_child.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 2 &&
-  sequence4.lvar_type? &&
-  param1 === sequence4.children[-1])) then matched2[0] = true
-  else true
-  end \
-   && (cur_child = node.children[cur_index +=1]; cur_child || true)
-  end \
-   &&
-  matched2.size == 1 \
-  
-  block_given? ? yield(captures[0]) : captures[0]
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/arguments_forwarding.rb:424
-  def forwarded_block_arg?(param0 = self,param1)
-    node = param0
-  
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
-  node.block_pass_type? &&
-  (union2 = node.children[-1]; (union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 2 &&
-  union2.lvar_type? &&
-  param1 === union2.children[-1] || union2.nil?()))
-  block_given? ? yield() : true
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/arguments_forwarding.rb:418
-  def forwarded_rest_arg?(param0 = self,param1)
-    node = param0
-  
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
-  node.splat_type? &&
-  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
-  sequence2.lvar_type? &&
-  param1 === sequence2.children[-1])
-  block_given? ? yield() : true
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/arguments_forwarding.rb:435
-  def send_all_anonymous_args?(param0 = self)
-    node = param0
-  
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 6 &&
-  node.call_type? &&
-  true &&
-  true &&
-  true &&
-  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 1 &&
-  sequence2.forwarded_restarg_type?) &&
-  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
-  sequence2.hash_type? &&
-  (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 1 &&
-  sequence4.forwarded_kwrestarg_type?)) &&
-  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
-  sequence2.block_pass_type? &&
-  sequence2.children[-1].nil?())
-  block_given? ? yield() : true
-    end
-end
 end
 end
 end
@@ -8040,34 +7758,6 @@ class CaseEquality
   sequence2.self_type?) &&
   :class === node.children[-1]
   block_given? ? yield() : true
-    end
-end
-end
-end
-end
-module RuboCop
-module Cop
-module Style
-class ClassEqualityComparison
-  # rubocop-1.93.0/lib/rubocop/cop/style/class_equality_comparison.rb:64
-  def class_comparison_candidate?(param0 = self)
-    node = param0
-    captures = Array.new(2)
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.send_type? &&
-  (union2 = node.children[-3]; ((captures[0] = union2; union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
-  union2.send_type? &&
-  true &&
-  :class === union2.children[-1]) || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
-  union2.send_type? &&
-  (captures[0] = union2.children[-2]; (sequence4 = union2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
-  sequence4.send_type? &&
-  true &&
-  :class === sequence4.children[-1])) &&
-  class_name_method?(union2.children[-1]))) &&
-  ::RuboCop::AST::NodePattern::Sets::SET__EQUAL_EQL === node.children[-2] &&
-  (captures[1] = node.children[-1]; true)
-  block_given? ? yield(*captures) : captures
     end
 end
 end
@@ -8560,38 +8250,6 @@ class ComparableClamp
   unify_x === sequence4.children[-1]) &&
   unify_min === sequence2.children[-2] &&
   unify_x === sequence2.children[-1]))
-  block_given? ? yield() : true
-    end
-end
-end
-end
-end
-module RuboCop
-module Cop
-module Style
-class DataInheritance
-  # rubocop-1.93.0/lib/rubocop/cop/style/data_inheritance.rb:72
-  def data_define?(param0 = self)
-    node = param0
-  
-    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
-  node.send_type? &&
-  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
-  sequence2.const_type? &&
-  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
-  :Data === sequence2.children[-1]) &&
-  :define === node.children[1] &&
-  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
-  node.block_type? &&
-  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
-  sequence2.send_type? &&
-  (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
-  sequence4.const_type? &&
-  (union6 = sequence4.children[-2]; (union6.nil?() || union6.is_a?(::RuboCop::AST::Node) && union6.cbase_type?)) &&
-  :Data === sequence4.children[-1]) &&
-  :define === sequence2.children[1] &&
-  true) &&
-  true)
   block_given? ? yield() : true
     end
 end
@@ -9138,7 +8796,7 @@ class EvenOdd
   (sequence6 = sequence4.children[-1]; sequence6.is_a?(::RuboCop::AST::Node) && sequence6.children.size  + 1 == 2 &&
   sequence6.int_type? &&
   2 === sequence6.children[-1])))) &&
-  (captures[1] = node.children[-2]; ::RuboCop::AST::NodePattern::Sets::SET___2 === node.children[-2]) &&
+  (captures[1] = node.children[-2]; ::RuboCop::AST::NodePattern::Sets::SET__ === node.children[-2]) &&
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
   sequence2.int_type? &&
   (captures[2] = sequence2.children[-1]; ::RuboCop::AST::NodePattern::Sets::SET_0_1 === sequence2.children[-1]))
@@ -9313,7 +8971,7 @@ class FileEmpty
   ::RuboCop::AST::NodePattern::Sets::SET_FILE_FILETEST === sequence4.children[-1])) &&
   :size === sequence2.children[-2] &&
   (captures[1] = sequence2.children[-1]; true)) &&
-  ::RuboCop::AST::NodePattern::Sets::SET___4 === node.children[-2] &&
+  ::RuboCop::AST::NodePattern::Sets::SET___3 === node.children[-2] &&
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
   sequence2.int_type? &&
   0 === sequence2.children[-1]) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
@@ -9329,7 +8987,7 @@ class FileEmpty
   :size === sequence4.children[-2] &&
   (captures[1] = sequence4.children[-1]; true)) &&
   :! === sequence2.children[-1]) &&
-  ::RuboCop::AST::NodePattern::Sets::SET___4 === node.children[-2] &&
+  ::RuboCop::AST::NodePattern::Sets::SET___3 === node.children[-2] &&
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
   sequence2.int_type? &&
   0 === sequence2.children[-1]) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
@@ -9352,7 +9010,7 @@ class FileEmpty
   ::RuboCop::AST::NodePattern::Sets::SET_FILE_FILETEST === sequence4.children[-1])) &&
   ::RuboCop::AST::NodePattern::Sets::SET_READ_BINREAD === sequence2.children[-2] &&
   (captures[1] = sequence2.children[-1]; true)) &&
-  ::RuboCop::AST::NodePattern::Sets::SET___2 === node.children[-2] &&
+  ::RuboCop::AST::NodePattern::Sets::SET__ === node.children[-2] &&
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
   sequence2.str_type? &&
   sequence2.children[-1].empty?()) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
@@ -9368,7 +9026,7 @@ class FileEmpty
   ::RuboCop::AST::NodePattern::Sets::SET_READ_BINREAD === sequence4.children[-2] &&
   (captures[1] = sequence4.children[-1]; true)) &&
   :! === sequence2.children[-1]) &&
-  ::RuboCop::AST::NodePattern::Sets::SET___2 === node.children[-2] &&
+  ::RuboCop::AST::NodePattern::Sets::SET__ === node.children[-2] &&
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
   sequence2.str_type? &&
   sequence2.children[-1].empty?()) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
@@ -10253,92 +9911,6 @@ end
 module RuboCop
 module Cop
 module Style
-class InverseMethods
-  # rubocop-1.93.0/lib/rubocop/cop/style/inverse_methods.rb:70
-  def inverse_block?(param0 = self)
-    node = param0
-    captures = Array.new(3)
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
-  node.any_block_type? &&
-  (captures[0] = node.children[0]; (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
-  sequence2.call_type? &&
-  (sequence4 = sequence2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 >= 1 &&
-  true &&
-  true) &&
-  (captures[1] = sequence2.children[-1]; true))) &&
-  true &&
-  (union2 = node.children[-1]; ((captures[2] = union2; union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 >= 2 &&
-  union2.call_type? &&
-  true &&
-  :! === union2.children[-1]) || (captures[2] = union2; union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 >= 3 &&
-  union2.send_type? &&
-  (sequence4 = union2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 >= 1 &&
-  true &&
-  true) &&
-  ::RuboCop::AST::NodePattern::Sets::SET__ === union2.children[1] &&
-  true) || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 >= 2 &&
-  union2.begin_type? &&
-  true &&
-  (captures[2] = union2.children[-1]; (sequence4 = union2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 >= 2 &&
-  sequence4.call_type? &&
-  true &&
-  :! === sequence4.children[-1])) || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 >= 2 &&
-  union2.begin_type? &&
-  true &&
-  (captures[2] = union2.children[-1]; (sequence4 = union2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 >= 3 &&
-  sequence4.send_type? &&
-  (sequence6 = sequence4.children[0]; sequence6.is_a?(::RuboCop::AST::Node) && sequence6.children.size  + 1 >= 1 &&
-  true &&
-  true) &&
-  ::RuboCop::AST::NodePattern::Sets::SET__ === sequence4.children[1] &&
-  true))))
-  block_given? ? yield(*captures) : captures
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/inverse_methods.rb:61
-  def inverse_candidate?(param0 = self)
-    node = param0
-    captures = Array.new(4)
-    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
-  node.send_type? &&
-  (captures[0] = node.children[-2]; (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
-  sequence2.call_type? &&
-  (captures[1] = sequence2.children[0]; (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 >= 1 &&
-  true &&
-  true)) &&
-  (captures[2] = sequence2.children[1]; true) &&
-  true && (captures[3] = sequence2.children[2...sequence2.children.size - 0]))) &&
-  :! === node.children[-1] || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
-  node.send_type? &&
-  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 2 &&
-  sequence2.any_block_type? &&
-  (captures[0] = sequence2.children[0]; (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
-  sequence4.call_type? &&
-  (captures[1] = sequence4.children[-2]; (sequence6 = sequence4.children[-2]; sequence6.is_a?(::RuboCop::AST::Node) && sequence6.children.size  + 1 >= 1 &&
-  true &&
-  true)) &&
-  (captures[2] = sequence4.children[-1]; true))) &&
-  true && (captures[3] = sequence2.children[1...sequence2.children.size - 0])) &&
-  :! === node.children[-1] || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
-  node.send_type? &&
-  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
-  sequence2.begin_type? &&
-  (captures[0] = sequence2.children[-1]; (sequence4 = sequence2.children[-1]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 >= 3 &&
-  sequence4.call_type? &&
-  (captures[1] = sequence4.children[0]; (sequence6 = sequence4.children[0]; sequence6.is_a?(::RuboCop::AST::Node) && sequence6.children.size  + 1 >= 1 &&
-  true &&
-  true)) &&
-  (captures[2] = sequence4.children[1]; true) &&
-  true && (captures[3] = sequence4.children[2...sequence4.children.size - 0])))) &&
-  :! === node.children[-1])
-  block_given? ? yield(*captures) : captures
-    end
-end
-end
-end
-end
-module RuboCop
-module Cop
-module Style
 class KeywordArgumentsMerging
   # rubocop-1.93.0/lib/rubocop/cop/style/keyword_arguments_merging.rb:27
   def merge_kwargs?(param0 = self)
@@ -11061,7 +10633,7 @@ class NilComparison
     return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
   node.send_type? &&
   true &&
-  ::RuboCop::AST::NodePattern::Sets::SET___5 === node.children[-2] &&
+  ::RuboCop::AST::NodePattern::Sets::SET___4 === node.children[-2] &&
   node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].nil_type?
   block_given? ? yield() : true
     end
@@ -11176,7 +10748,7 @@ class NumericPredicate
   true &&
   :& === union2.children[-2] &&
   true)) &&
-  ::RuboCop::AST::NodePattern::Sets::SET___6 === node.children[-2] &&
+  ::RuboCop::AST::NodePattern::Sets::SET___5 === node.children[-2] &&
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
   sequence2.int_type? &&
   0 === sequence2.children[-1]))
@@ -11504,7 +11076,7 @@ class RandomWithOffset
     return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
   node.send_type? &&
   node.children[-3].is_a?(::RuboCop::AST::Node) && node.children[-3].int_type? &&
-  ::RuboCop::AST::NodePattern::Sets::SET___7 === node.children[-2] &&
+  ::RuboCop::AST::NodePattern::Sets::SET___6 === node.children[-2] &&
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
   sequence2.send_type? &&
   (union4 = sequence2.children[-3]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.children.size  + 1 == 3 &&
@@ -11564,7 +11136,7 @@ class RandomWithOffset
   union4.range_type? &&
   union4.children[-2].is_a?(::RuboCop::AST::Node) && union4.children[-2].int_type? &&
   union4.children[-1].is_a?(::RuboCop::AST::Node) && union4.children[-1].int_type?))) &&
-  ::RuboCop::AST::NodePattern::Sets::SET___7 === node.children[-2] &&
+  ::RuboCop::AST::NodePattern::Sets::SET___6 === node.children[-2] &&
   node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].int_type?
   block_given? ? yield() : true
     end
@@ -11992,116 +11564,6 @@ end
 module RuboCop
 module Cop
 module Style
-class RedundantFormat
-  # rubocop-1.93.0/lib/rubocop/cop/style/redundant_format.rb:73
-  def complex_number?(param0 = self)
-    node = param0
-  
-    return unless (node.is_a?(::RuboCop::AST::Node) && node.complex_type? || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.send_type? &&
-  node.children[-3].is_a?(::RuboCop::AST::Node) && node.children[-3].int_type? &&
-  :+ === node.children[-2] &&
-  node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].complex_type? || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
-  node.begin_type? &&
-  node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].complex_type? || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
-  node.begin_type? &&
-  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
-  sequence2.send_type? &&
-  sequence2.children[-3].is_a?(::RuboCop::AST::Node) && sequence2.children[-3].int_type? &&
-  :+ === sequence2.children[-2] &&
-  sequence2.children[-1].is_a?(::RuboCop::AST::Node) && sequence2.children[-1].complex_type?))
-  block_given? ? yield() : true
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/redundant_format.rb:78
-  def find_hash_value_node(param0,param1)
-    captures = Array.new(1)
-    return enum_for(:find_hash_value_node,param0,param1) unless block_given?
-  
-    param0.each_node do |node|
-      if node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
-  node.pair_type? &&
-  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
-  sequence2.sym_type? &&
-  param1 === sequence2.children[-1]) &&
-  (captures[0] = node.children[-1]; true)
-        yield(captures[0])
-      end
-    end
-    nil
-  end
-  # rubocop-1.93.0/lib/rubocop/cop/style/redundant_format.rb:63
-  def format_without_additional_args?(param0 = self)
-    node = param0
-    captures = Array.new(1)
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.send_type? &&
-  (union2 = node.children[-3]; (union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
-  union2.const_type? &&
-  (union4 = union2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
-  :Kernel === union2.children[-1] || union2.nil?())) &&
-  RESTRICT_ON_SEND === node.children[-2] &&
-  (captures[0] = node.children[-1]; (union2 = node.children[-1]; (union2.is_a?(::RuboCop::AST::Node) && union2.str_type? || union2.is_a?(::RuboCop::AST::Node) && union2.dstr_type? || union2.is_a?(::RuboCop::AST::Node) && union2.const_type?)))
-  block_given? ? yield(captures[0]) : captures[0]
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/redundant_format.rb:68
-  def rational_number?(param0 = self)
-    node = param0
-  
-    return unless (node.is_a?(::RuboCop::AST::Node) && node.rational_type? || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.send_type? &&
-  node.children[-3].is_a?(::RuboCop::AST::Node) && node.children[-3].int_type? &&
-  :/ === node.children[-2] &&
-  node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].rational_type? || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
-  node.begin_type? &&
-  node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].rational_type? || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
-  node.begin_type? &&
-  (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 4 &&
-  sequence2.send_type? &&
-  sequence2.children[-3].is_a?(::RuboCop::AST::Node) && sequence2.children[-3].int_type? &&
-  :/ === sequence2.children[-2] &&
-  sequence2.children[-1].is_a?(::RuboCop::AST::Node) && sequence2.children[-1].rational_type?))
-  block_given? ? yield() : true
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/redundant_format.rb:83
-  def splatted_arguments?(param0 = self)
-    node = param0
-  
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 4 &&
-  node.send_type? &&
-  true &&
-  RESTRICT_ON_SEND === node.children[1] &&
-  (cur_child = node.children[cur_index = 2]; cur_child || true) && (matched2 = {}; true) &&
-  (node.children.size  - cur_index - 0).times do
-    break node.children.size  - cur_index <= 0 && cur_index - 2 >= 1 unless case
-  when !matched2[0] && (cur_child.is_a?(::RuboCop::AST::Node) && cur_child.splat_type? || cur_child.is_a?(::RuboCop::AST::Node) && cur_child.children.size  + 1 >= 2 &&
-  cur_child.hash_type? &&
-  (cur_child3 = cur_child.children[cur_index3 = 0]; cur_child3 || true) && (matched4 = {}; true) &&
-  (cur_child.children.size  - cur_index3 - 0).times do
-    break cur_child.children.size  - cur_index3 <= 0 && cur_index3 - 0 >= 1 unless case
-  when !matched4[0] && cur_child3.is_a?(::RuboCop::AST::Node) && cur_child3.kwsplat_type? then matched4[0] = true
-  else true
-  end \
-   && (cur_child3 = cur_child.children[cur_index3 +=1]; cur_child3 || true)
-  end \
-   &&
-  matched4.size == 1 \
-  ) then matched2[0] = true
-  else true
-  end \
-   && (cur_child = node.children[cur_index +=1]; cur_child || true)
-  end \
-   &&
-  matched2.size == 1 \
-  
-  block_given? ? yield() : true
-    end
-end
-end
-end
-end
-module RuboCop
-module Cop
-module Style
 class RedundantFreeze
   # rubocop-1.93.0/lib/rubocop/cop/style/redundant_freeze.rb:67
   def numeric_operation?(param0 = self)
@@ -12150,50 +11612,6 @@ class RedundantFreeze
   ::RuboCop::AST::NodePattern::Sets::SET_COUNT_LENGTH_SIZE === sequence2.children[1] &&
   true) &&
   true)
-  block_given? ? yield() : true
-    end
-end
-end
-end
-end
-module RuboCop
-module Cop
-module Style
-class RedundantInitialize
-  # rubocop-1.93.0/lib/rubocop/cop/style/redundant_initialize.rb:119
-  def initialize_forwards?(param0 = self)
-    node = param0
-    captures = Array.new(2)
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.def_type? &&
-  true &&
-  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 1 &&
-  sequence2.args_type? &&
-  (cur_child3 = sequence2.children[cur_index3 = 0]; cur_child3 || true) && (accumulate4 = Array.new) &&
-  (sequence2.children.size  - cur_index3 - 0).times do
-    break sequence2.children.size  - cur_index3 <= 0 unless (captures[0] = cur_child3; cur_child3.is_a?(::RuboCop::AST::Node) && cur_child3.arg_type?) && (cur_child3 = sequence2.children[cur_index3 +=1]; cur_child3 || true) && accumulate4.push(captures[0...1])
-  end \
-   &&
-  (captures[0...1] = if accumulate4.empty?
-    (0...1).map{[]} # Transpose hack won't work for empty case
-  else
-    accumulate4.transpose
-  end) \
-  ) &&
-  (captures[1] = node.children[-1]; (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 1 &&
-  (sequence2.super_type? || sequence2.zsuper_type?) &&
-  true))
-  block_given? ? yield(*captures) : captures
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/redundant_initialize.rb:124
-  def private_definition?(param0 = self)
-    node = param0
-  
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.send_type? &&
-  node.children[-3].nil?() &&
-  :private === node.children[-2] &&
-  node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].def_type?
   block_given? ? yield() : true
     end
 end
@@ -12554,113 +11972,6 @@ class ReverseFind
   end \
   
   block_given? ? yield() : true
-    end
-end
-end
-end
-end
-module RuboCop
-module Cop
-module Style
-class SafeNavigation
-  # rubocop-1.93.0/lib/rubocop/cop/style/safe_navigation.rb:150
-  def and_inside_begin?(param0 = self)
-    node = param0
-  
-    return unless ::RuboCop::AST::NodePattern.descend(node).any? do |descendant|
-    descendant.is_a?(::RuboCop::AST::Node) && descendant.children.size  + 1 >= 2 &&
-  descendant.begin_type? &&
-  descendant.children[0].is_a?(::RuboCop::AST::Node) && descendant.children[0].and_type? &&
-  true
-  end
-  block_given? ? yield() : true
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/safe_navigation.rb:144
-  def and_with_rhs_or?(param0 = self)
-    node = param0
-  
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
-  node.and_type? &&
-  true &&
-  (union2 = node.children[-1]; (union2.is_a?(::RuboCop::AST::Node) && union2.or_type? || union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 2 &&
-  union2.begin_type? &&
-  union2.children[-1].is_a?(::RuboCop::AST::Node) && union2.children[-1].or_type?))
-  block_given? ? yield() : true
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/safe_navigation.rb:118
-  def modifier_if_safe_navigation_candidate(param0 = self)
-    node = param0
-    captures = Array.new(2)
-    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.if_type? &&
-  (union2 = node.children[-3]; (union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
-  union2.send_type? &&
-  (captures[0] = union2.children[-2]; true) &&
-  ::RuboCop::AST::NodePattern::Sets::SET_NIL_ === union2.children[-1] || (captures[0] = union2; true))) &&
-  node.children[-2].nil?() &&
-  (captures[1] = node.children[-1]; true) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.if_type? &&
-  (union2 = node.children[-3]; (union2.is_a?(::RuboCop::AST::Node) && union2.children.size  + 1 == 3 &&
-  union2.send_type? &&
-  (sequence4 = union2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
-  sequence4.send_type? &&
-  (captures[0] = sequence4.children[-2]; true) &&
-  :nil? === sequence4.children[-1]) &&
-  :! === union2.children[-1] || (captures[0] = union2; true))) &&
-  (captures[1] = node.children[-2]; true) &&
-  node.children[-1].nil?())
-  block_given? ? yield(*captures) : captures
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/safe_navigation.rb:147
-  def not_nil_check?(param0 = self)
-    node = param0
-    captures = Array.new(1)
-    return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 3 &&
-  node.send_type? &&
-  (sequence2 = node.children[-2]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
-  sequence2.send_type? &&
-  (captures[0] = sequence2.children[-2]; true) &&
-  :nil? === sequence2.children[-1]) &&
-  :! === node.children[-1]
-  block_given? ? yield(captures[0]) : captures[0]
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/safe_navigation.rb:153
-  def strip_begin(param0 = self)
-    node = param0
-    captures = Array.new(1)
-    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 2 &&
-  node.begin_type? &&
-  (captures[0] = node.children[-1]; !(node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].begin_type?)) || (captures[0] = node; !(node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 1 &&
-  node.begin_type?)))
-  block_given? ? yield(captures[0]) : captures[0]
-    end
-  # rubocop-1.93.0/lib/rubocop/cop/style/safe_navigation.rb:133
-  def ternary_safe_navigation_candidate(param0 = self)
-    node = param0
-    captures = Array.new(2)
-    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.if_type? &&
-  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
-  sequence2.send_type? &&
-  (captures[0] = sequence2.children[-2]; true) &&
-  ::RuboCop::AST::NodePattern::Sets::SET_NIL_ === sequence2.children[-1]) &&
-  node.children[-2].is_a?(::RuboCop::AST::Node) && node.children[-2].nil_type? &&
-  (captures[1] = node.children[-1]; true) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.if_type? &&
-  (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
-  sequence2.send_type? &&
-  (sequence4 = sequence2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
-  sequence4.send_type? &&
-  (captures[0] = sequence4.children[-2]; true) &&
-  :nil? === sequence4.children[-1]) &&
-  :! === sequence2.children[-1]) &&
-  (captures[1] = node.children[-2]; true) &&
-  node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].nil_type? || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.if_type? &&
-  (captures[0] = node.children[-3]; true) &&
-  (captures[1] = node.children[-2]; true) &&
-  node.children[-1].is_a?(::RuboCop::AST::Node) && node.children[-1].nil_type?)
-  block_given? ? yield(*captures) : captures
     end
 end
 end
@@ -13557,29 +12868,6 @@ end
 module RuboCop
 module Cop
 module Style
-class StringConcatenation
-  # rubocop-1.93.0/lib/rubocop/cop/style/string_concatenation.rb:69
-  def string_concatenation?(param0 = self)
-    node = param0
-  
-    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.send_type? &&
-  node.children[-3].str_type?() &&
-  :+ === node.children[-2] &&
-  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
-  node.send_type? &&
-  true &&
-  :+ === node.children[-2] &&
-  node.children[-1].str_type?())
-  block_given? ? yield() : true
-    end
-end
-end
-end
-end
-module RuboCop
-module Cop
-module Style
 class Strip
   # rubocop-1.93.0/lib/rubocop/cop/style/strip.rb:24
   def lstrip_rstrip(param0 = self)
@@ -13599,38 +12887,6 @@ class Strip
   :lstrip === sequence2.children[-1])) &&
   :rstrip === node.children[-1])
   block_given? ? yield(captures[0]) : captures[0]
-    end
-end
-end
-end
-end
-module RuboCop
-module Cop
-module Style
-class StructInheritance
-  # rubocop-1.93.0/lib/rubocop/cop/style/struct_inheritance.rb:69
-  def struct_constructor?(param0 = self)
-    node = param0
-  
-    return unless (node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 3 &&
-  node.send_type? &&
-  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
-  sequence2.const_type? &&
-  (union4 = sequence2.children[-2]; (union4.nil?() || union4.is_a?(::RuboCop::AST::Node) && union4.cbase_type?)) &&
-  :Struct === sequence2.children[-1]) &&
-  :new === node.children[1] &&
-  true || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 >= 2 &&
-  node.block_type? &&
-  (sequence2 = node.children[0]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 >= 3 &&
-  sequence2.send_type? &&
-  (sequence4 = sequence2.children[0]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 == 3 &&
-  sequence4.const_type? &&
-  (union6 = sequence4.children[-2]; (union6.nil?() || union6.is_a?(::RuboCop::AST::Node) && union6.cbase_type?)) &&
-  :Struct === sequence4.children[-1]) &&
-  :new === sequence2.children[1] &&
-  true) &&
-  true)
-  block_given? ? yield() : true
     end
 end
 end
@@ -14167,7 +13423,7 @@ class YodaCondition
     return unless node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
   node.send_type? &&
   source_file_path_constant?(node.children[-3]) &&
-  ::RuboCop::AST::NodePattern::Sets::SET___2 === node.children[-2] &&
+  ::RuboCop::AST::NodePattern::Sets::SET__ === node.children[-2] &&
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
   sequence2.gvar_type? &&
   program_name?(sequence2.children[-1]))
@@ -14242,7 +13498,7 @@ class ZeroLengthPredicate
   true &&
   true) &&
   (captures[0] = sequence2.children[-1]; ::RuboCop::AST::NodePattern::Sets::SET_LENGTH_SIZE === sequence2.children[-1])) &&
-  (captures[1] = node.children[-2]; ::RuboCop::AST::NodePattern::Sets::SET___8 === node.children[-2]) &&
+  (captures[1] = node.children[-2]; ::RuboCop::AST::NodePattern::Sets::SET___7 === node.children[-2]) &&
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
   sequence2.int_type? &&
   (captures[2] = sequence2.children[-1]; 0 === sequence2.children[-1])) || node.is_a?(::RuboCop::AST::Node) && node.children.size  + 1 == 4 &&
@@ -14250,7 +13506,7 @@ class ZeroLengthPredicate
   (sequence2 = node.children[-3]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 2 &&
   sequence2.int_type? &&
   (captures[0] = sequence2.children[-1]; 0 === sequence2.children[-1])) &&
-  (captures[1] = node.children[-2]; ::RuboCop::AST::NodePattern::Sets::SET___9 === node.children[-2]) &&
+  (captures[1] = node.children[-2]; ::RuboCop::AST::NodePattern::Sets::SET___8 === node.children[-2]) &&
   (sequence2 = node.children[-1]; sequence2.is_a?(::RuboCop::AST::Node) && sequence2.children.size  + 1 == 3 &&
   sequence2.call_type? &&
   (sequence4 = sequence2.children[-2]; sequence4.is_a?(::RuboCop::AST::Node) && sequence4.children.size  + 1 >= 1 &&
@@ -16428,14 +15684,9 @@ class RuboCop::Cop::Gemspec::RequireMFA
     [:on_block]
   end
 end
-class RuboCop::Cop::Gemspec::RequiredRubyVersion
-  def self.callbacks_needed
-    [:on_new_investigation, :on_send]
-  end
-end
 class RuboCop::Cop::Layout::AccessModifierIndentation
   def self.callbacks_needed
-    [:on_module, :on_sclass, :on_class, :on_block]
+    [:on_module, :on_sclass, :on_block, :on_class]
   end
 end
 class RuboCop::Cop::Layout::ArgumentAlignment
@@ -16465,7 +15716,7 @@ class RuboCop::Cop::Layout::BlockAlignment
 end
 class RuboCop::Cop::Layout::BlockEndNewline
   def self.callbacks_needed
-    [:on_numblock, :on_itblock, :on_block]
+    [:on_block, :on_numblock, :on_itblock]
   end
 end
 class RuboCop::Cop::Layout::CaseIndentation
@@ -16535,7 +15786,7 @@ class RuboCop::Cop::Layout::EmptyLines
 end
 class RuboCop::Cop::Layout::EmptyLinesAfterModuleInclusion
   def self.callbacks_needed
-    [:on_new_investigation, :on_send]
+    [:on_send, :on_new_investigation]
   end
 end
 class RuboCop::Cop::Layout::EmptyLinesAroundAccessModifier
@@ -16675,7 +15926,7 @@ class RuboCop::Cop::Layout::LineEndStringConcatenationIndentation
 end
 class RuboCop::Cop::Layout::LineLength
   def self.callbacks_needed
-    [:on_def, :on_block, :on_numblock, :on_itblock, :on_defs, :on_send, :on_csend, :on_str, :on_potential_breakable_node, :on_new_investigation, :on_investigation_end, :on_dstr, :on_array, :on_hash]
+    [:on_potential_breakable_node, :on_def, :on_block, :on_numblock, :on_itblock, :on_defs, :on_csend, :on_send, :on_str, :on_new_investigation, :on_investigation_end, :on_dstr, :on_array, :on_hash]
   end
 end
 class RuboCop::Cop::Layout::MultilineArrayBraceLayout
@@ -16770,12 +16021,12 @@ class RuboCop::Cop::Layout::SpaceAroundMethodCallOperator
 end
 class RuboCop::Cop::Layout::SpaceAroundOperators
   def self.callbacks_needed
-    [:on_or_asgn, :on_or, :on_and, :on_match_alt, :on_match_as, :on_resbody, :on_match_pattern, :on_casgn, :on_class, :on_def, :on_op_asgn, :on_if, :on_defs, :on_send, :on_lvasgn, :on_setter_method, :on_assignment, :on_binary, :on_gvasgn, :on_ivasgn, :on_cvasgn, :on_sclass, :on_pair, :on_masgn, :on_and_asgn]
+    [:on_or, :on_and, :on_match_alt, :on_match_as, :on_setter_method, :on_resbody, :on_assignment, :on_binary, :on_match_pattern, :on_casgn, :on_class, :on_def, :on_if, :on_op_asgn, :on_defs, :on_send, :on_lvasgn, :on_ivasgn, :on_cvasgn, :on_gvasgn, :on_sclass, :on_pair, :on_masgn, :on_or_asgn, :on_and_asgn]
   end
 end
 class RuboCop::Cop::Layout::SpaceBeforeBlockBraces
   def self.callbacks_needed
-    [:on_numblock, :on_itblock, :on_block]
+    [:on_block, :on_numblock, :on_itblock]
   end
 end
 class RuboCop::Cop::Layout::SpaceBeforeBrackets
@@ -16905,7 +16156,7 @@ class RuboCop::Cop::Lint::ArrayLiteralInRegexp
 end
 class RuboCop::Cop::Lint::AssignmentInCondition
   def self.callbacks_needed
-    [:on_until, :on_if, :on_while]
+    [:on_until, :on_while, :on_if]
   end
 end
 class RuboCop::Cop::Lint::BigDecimalNew
@@ -16930,7 +16181,7 @@ class RuboCop::Cop::Lint::CircularArgumentReference
 end
 class RuboCop::Cop::Lint::ConstantDefinitionInBlock
   def self.callbacks_needed
-    [:on_module, :on_casgn, :on_class]
+    [:on_casgn, :on_class, :on_module]
   end
 end
 class RuboCop::Cop::Lint::ConstantOverwrittenInRescue
@@ -16985,7 +16236,7 @@ class RuboCop::Cop::Lint::DisjunctiveAssignmentInConstructor
 end
 class RuboCop::Cop::Lint::DuplicateBranch
   def self.callbacks_needed
-    [:on_case_match, :on_branching_statement, :on_if, :on_case, :on_rescue]
+    [:on_case_match, :on_if, :on_branching_statement, :on_case, :on_rescue]
   end
 end
 class RuboCop::Cop::Lint::DuplicateCaseCondition
@@ -17110,7 +16361,7 @@ class RuboCop::Cop::Lint::FlipFlop
 end
 class RuboCop::Cop::Lint::FloatComparison
   def self.callbacks_needed
-    [:on_send, :on_csend, :on_case]
+    [:on_csend, :on_send, :on_case]
   end
 end
 class RuboCop::Cop::Lint::FloatOutOfRange
@@ -17180,7 +16431,7 @@ class RuboCop::Cop::Lint::LiteralAsCondition
 end
 class RuboCop::Cop::Lint::LiteralAssignmentInCondition
   def self.callbacks_needed
-    [:on_if, :on_until, :on_while]
+    [:on_until, :on_while, :on_if]
   end
 end
 class RuboCop::Cop::Lint::LiteralInInterpolation
@@ -17255,7 +16506,7 @@ class RuboCop::Cop::Lint::NonAtomicFileOperation
 end
 class RuboCop::Cop::Lint::NonDeterministicRequireOrder
   def self.callbacks_needed
-    [:on_block_pass, :on_block, :on_numblock]
+    [:on_block_pass, :on_numblock, :on_block]
   end
 end
 class RuboCop::Cop::Lint::NonLocalExitFromIterator
@@ -17300,7 +16551,7 @@ class RuboCop::Cop::Lint::PercentStringArray
 end
 class RuboCop::Cop::Lint::PercentSymbolArray
   def self.callbacks_needed
-    [:on_array, :on_percent_literal]
+    [:on_percent_literal, :on_array]
   end
 end
 class RuboCop::Cop::Lint::RaiseException
@@ -17345,12 +16596,12 @@ class RuboCop::Cop::Lint::RedundantSplatExpansion
 end
 class RuboCop::Cop::Lint::RedundantStringCoercion
   def self.callbacks_needed
-    [:on_interpolation, :on_send, :on_dstr, :on_dsym, :on_xstr, :on_regexp, :on_node_with_interpolations]
+    [:on_send, :on_interpolation, :on_dstr, :on_dsym, :on_xstr, :on_regexp, :on_node_with_interpolations]
   end
 end
 class RuboCop::Cop::Lint::RedundantTypeConversion
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Lint::RedundantWithIndex
@@ -17375,7 +16626,7 @@ class RuboCop::Cop::Lint::RegexpAsCondition
 end
 class RuboCop::Cop::Lint::RequireParentheses
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Lint::RequireRangeParentheses
@@ -17466,11 +16717,6 @@ end
 class RuboCop::Cop::Lint::SymbolConversion
   def self.callbacks_needed
     [:on_sym, :on_send, :on_hash]
-  end
-end
-class RuboCop::Cop::Lint::ToEnumArguments
-  def self.callbacks_needed
-    [:on_send]
   end
 end
 class RuboCop::Cop::Lint::ToJSON
@@ -17638,11 +16884,6 @@ class RuboCop::Cop::Metrics::BlockNesting
     [:on_new_investigation]
   end
 end
-class RuboCop::Cop::Metrics::ClassLength
-  def self.callbacks_needed
-    [:on_sclass, :on_casgn, :on_class]
-  end
-end
 class RuboCop::Cop::Metrics::CollectionLiteralLength
   def self.callbacks_needed
     [:on_hash, :on_index, :on_send, :on_array]
@@ -17693,11 +16934,6 @@ class RuboCop::Cop::Naming::BinaryOperatorParameterName
     [:on_def]
   end
 end
-class RuboCop::Cop::Naming::BlockForwarding
-  def self.callbacks_needed
-    [:on_def, :on_defs]
-  end
-end
 class RuboCop::Cop::Naming::BlockParameterName
   def self.callbacks_needed
     [:on_block]
@@ -17735,7 +16971,7 @@ class RuboCop::Cop::Naming::MemoizedInstanceVariableName
 end
 class RuboCop::Cop::Naming::MethodName
   def self.callbacks_needed
-    [:on_alias, :on_def, :on_send, :on_defs]
+    [:on_alias, :on_def, :on_defs, :on_send]
   end
 end
 class RuboCop::Cop::Naming::MethodParameterName
@@ -17751,11 +16987,6 @@ end
 class RuboCop::Cop::Naming::PredicatePrefix
   def self.callbacks_needed
     [:on_def, :on_defs, :on_send]
-  end
-end
-class RuboCop::Cop::Naming::RescuedExceptionsVariableName
-  def self.callbacks_needed
-    [:on_resbody]
   end
 end
 class RuboCop::Cop::Naming::VariableName
@@ -17785,7 +17016,7 @@ class RuboCop::Cop::Rails::HttpStatusNameConsistency
 end
 class RuboCop::Cop::Rails::IndexWith
   def self.callbacks_needed
-    [:on_bad_to_h, :on_bad_hash_brackets_map, :on_bad_map_to_h, :on_bad_each_with_object, :on_numblock, :on_itblock, :on_send, :on_csend, :on_block]
+    [:on_bad_each_with_object, :on_bad_to_h, :on_bad_hash_brackets_map, :on_bad_map_to_h, :on_block, :on_numblock, :on_itblock, :on_send, :on_csend]
   end
 end
 class RuboCop::Cop::Rails::UniqueValidationWithoutIndex
@@ -17828,19 +17059,9 @@ class RuboCop::Cop::Security::YAMLLoad
     [:on_send]
   end
 end
-class RuboCop::Cop::Style::AccessModifierDeclarations
-  def self.callbacks_needed
-    [:on_send]
-  end
-end
 class RuboCop::Cop::Style::AccessorGrouping
   def self.callbacks_needed
     [:on_class, :on_module, :on_sclass]
-  end
-end
-class RuboCop::Cop::Style::Alias
-  def self.callbacks_needed
-    [:on_alias, :on_send]
   end
 end
 class RuboCop::Cop::Style::AmbiguousEndlessMethodDefinition
@@ -17851,11 +17072,6 @@ end
 class RuboCop::Cop::Style::AndOr
   def self.callbacks_needed
     [:on_or, :on_and, :on_while_post, :on_until_post, :on_if, :on_until, :on_while]
-  end
-end
-class RuboCop::Cop::Style::ArgumentsForwarding
-  def self.callbacks_needed
-    [:on_def, :on_defs]
   end
 end
 class RuboCop::Cop::Style::ArrayIntersect
@@ -17903,19 +17119,9 @@ class RuboCop::Cop::Style::BlockComments
     [:on_new_investigation]
   end
 end
-class RuboCop::Cop::Style::BlockDelimiters
-  def self.callbacks_needed
-    [:on_super, :on_yield, :on_block, :on_numblock, :on_itblock, :on_send, :on_csend]
-  end
-end
 class RuboCop::Cop::Style::CaseEquality
   def self.callbacks_needed
     [:on_send]
-  end
-end
-class RuboCop::Cop::Style::CaseLikeIf
-  def self.callbacks_needed
-    [:on_if]
   end
 end
 class RuboCop::Cop::Style::CharacterLiteral
@@ -17931,11 +17137,6 @@ end
 class RuboCop::Cop::Style::ClassCheck
   def self.callbacks_needed
     [:on_csend, :on_send]
-  end
-end
-class RuboCop::Cop::Style::ClassEqualityComparison
-  def self.callbacks_needed
-    [:on_send]
   end
 end
 class RuboCop::Cop::Style::ClassMethods
@@ -18008,11 +17209,6 @@ class RuboCop::Cop::Style::ConcatArrayLiterals
     [:on_send, :on_csend]
   end
 end
-class RuboCop::Cop::Style::DataInheritance
-  def self.callbacks_needed
-    [:on_class]
-  end
-end
 class RuboCop::Cop::Style::DefWithParentheses
   def self.callbacks_needed
     [:on_defs, :on_def]
@@ -18036,11 +17232,6 @@ end
 class RuboCop::Cop::Style::DirectiveScope
   def self.callbacks_needed
     [:on_new_investigation]
-  end
-end
-class RuboCop::Cop::Style::DocumentDynamicEvalDefinition
-  def self.callbacks_needed
-    [:on_send]
   end
 end
 class RuboCop::Cop::Style::DoubleNegation
@@ -18195,7 +17386,7 @@ class RuboCop::Cop::Style::FloatDivision
 end
 class RuboCop::Cop::Style::For
   def self.callbacks_needed
-    [:on_for, :on_block, :on_numblock, :on_itblock]
+    [:on_numblock, :on_itblock, :on_block, :on_for]
   end
 end
 class RuboCop::Cop::Style::FormatString
@@ -18225,7 +17416,7 @@ class RuboCop::Cop::Style::GlobalVars
 end
 class RuboCop::Cop::Style::GuardClause
   def self.callbacks_needed
-    [:on_def, :on_if, :on_numblock, :on_itblock, :on_defs, :on_block]
+    [:on_def, :on_if, :on_block, :on_numblock, :on_itblock, :on_defs]
   end
 end
 class RuboCop::Cop::Style::HashAsLastArrayItem
@@ -18270,17 +17461,17 @@ class RuboCop::Cop::Style::HashSyntax
 end
 class RuboCop::Cop::Style::HashTransformKeys
   def self.callbacks_needed
-    [:on_bad_to_h, :on_bad_hash_brackets_map, :on_bad_map_to_h, :on_bad_each_with_object, :on_send, :on_csend, :on_block]
+    [:on_bad_each_with_object, :on_bad_to_h, :on_bad_hash_brackets_map, :on_bad_map_to_h, :on_block, :on_send, :on_csend]
   end
 end
 class RuboCop::Cop::Style::HashTransformValues
   def self.callbacks_needed
-    [:on_bad_to_h, :on_bad_hash_brackets_map, :on_bad_map_to_h, :on_bad_each_with_object, :on_send, :on_csend, :on_block]
+    [:on_bad_each_with_object, :on_bad_to_h, :on_bad_hash_brackets_map, :on_bad_map_to_h, :on_block, :on_send, :on_csend]
   end
 end
 class RuboCop::Cop::Style::IdenticalConditionalBranches
   def self.callbacks_needed
-    [:on_case_match, :on_case, :on_if]
+    [:on_case, :on_case_match, :on_if]
   end
 end
 class RuboCop::Cop::Style::IfInsideElse
@@ -18318,11 +17509,6 @@ class RuboCop::Cop::Style::InfiniteLoop
     [:on_while_post, :on_until_post, :on_while, :on_until, :after_leaving_scope]
   end
 end
-class RuboCop::Cop::Style::InverseMethods
-  def self.callbacks_needed
-    [:on_block, :on_numblock, :on_itblock, :on_send, :on_csend]
-  end
-end
 class RuboCop::Cop::Style::ItAssignment
   def self.callbacks_needed
     [:on_restarg, :on_lvasgn, :on_arg, :on_blockarg, :on_kwarg, :on_optarg, :on_kwoptarg, :on_kwrestarg]
@@ -18330,7 +17516,7 @@ class RuboCop::Cop::Style::ItAssignment
 end
 class RuboCop::Cop::Style::ItBlockParameter
   def self.callbacks_needed
-    [:on_numblock, :on_itblock, :on_block, :on_new_investigation]
+    [:on_block, :on_numblock, :on_itblock, :on_new_investigation]
   end
 end
 class RuboCop::Cop::Style::KeywordArgumentsMerging
@@ -18370,7 +17556,7 @@ class RuboCop::Cop::Style::MapCompactWithConditionalBlock
 end
 class RuboCop::Cop::Style::MapJoin
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Style::MapToHash
@@ -18390,7 +17576,7 @@ class RuboCop::Cop::Style::MethodDefParentheses
 end
 class RuboCop::Cop::Style::MinMax
   def self.callbacks_needed
-    [:on_array, :on_return]
+    [:on_return, :on_array]
   end
 end
 class RuboCop::Cop::Style::MinMaxComparison
@@ -18443,11 +17629,6 @@ class RuboCop::Cop::Style::MultilineInPatternThen
     [:on_in_pattern]
   end
 end
-class RuboCop::Cop::Style::MultilineMemoization
-  def self.callbacks_needed
-    [:on_or_asgn]
-  end
-end
 class RuboCop::Cop::Style::MultilineTernaryOperator
   def self.callbacks_needed
     [:on_if]
@@ -18475,7 +17656,7 @@ class RuboCop::Cop::Style::NegatedIf
 end
 class RuboCop::Cop::Style::NegatedIfElseCondition
   def self.callbacks_needed
-    [:on_if, :on_new_investigation]
+    [:on_new_investigation, :on_if]
   end
 end
 class RuboCop::Cop::Style::NegatedUnless
@@ -18628,11 +17809,6 @@ class RuboCop::Cop::Style::PercentQLiterals
     [:on_str]
   end
 end
-class RuboCop::Cop::Style::PerlBackrefs
-  def self.callbacks_needed
-    [:on_gvar, :on_nth_ref, :on_back_ref]
-  end
-end
 class RuboCop::Cop::Style::PredicateWithKind
   def self.callbacks_needed
     [:on_send, :on_csend]
@@ -18748,11 +17924,6 @@ class RuboCop::Cop::Style::RedundantFilterChain
     [:on_send, :on_csend]
   end
 end
-class RuboCop::Cop::Style::RedundantFormat
-  def self.callbacks_needed
-    [:on_send]
-  end
-end
 class RuboCop::Cop::Style::RedundantFreeze
   def self.callbacks_needed
     [:on_send]
@@ -18761,11 +17932,6 @@ end
 class RuboCop::Cop::Style::RedundantHeredocDelimiterQuotes
   def self.callbacks_needed
     [:on_heredoc, :on_str, :on_dstr, :on_xstr]
-  end
-end
-class RuboCop::Cop::Style::RedundantInitialize
-  def self.callbacks_needed
-    [:on_def]
   end
 end
 class RuboCop::Cop::Style::RedundantInterpolation
@@ -18865,12 +18031,7 @@ class RuboCop::Cop::Style::ReturnNilInPredicateMethodDefinition
 end
 class RuboCop::Cop::Style::ReverseFind
   def self.callbacks_needed
-    [:on_send, :on_csend]
-  end
-end
-class RuboCop::Cop::Style::SafeNavigation
-  def self.callbacks_needed
-    [:on_and, :on_if]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Style::SafeNavigationChainLength
@@ -18910,7 +18071,7 @@ class RuboCop::Cop::Style::Semicolon
 end
 class RuboCop::Cop::Style::SendWithLiteralMethodName
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end
 class RuboCop::Cop::Style::SignalException
@@ -18923,11 +18084,6 @@ class RuboCop::Cop::Style::SingleArgumentDig
     [:on_send]
   end
 end
-class RuboCop::Cop::Style::SingleLineDoEndBlock
-  def self.callbacks_needed
-    [:on_numblock, :on_itblock, :on_block]
-  end
-end
 class RuboCop::Cop::Style::SingleLineMethods
   def self.callbacks_needed
     [:on_def, :on_defs]
@@ -18936,11 +18092,6 @@ end
 class RuboCop::Cop::Style::SlicingWithRange
   def self.callbacks_needed
     [:on_send, :on_csend]
-  end
-end
-class RuboCop::Cop::Style::SoleNestedConditional
-  def self.callbacks_needed
-    [:on_if]
   end
 end
 class RuboCop::Cop::Style::SpecialGlobalVars
@@ -18963,11 +18114,6 @@ class RuboCop::Cop::Style::StringChars
     [:on_csend, :on_send]
   end
 end
-class RuboCop::Cop::Style::StringConcatenation
-  def self.callbacks_needed
-    [:on_new_investigation, :on_send]
-  end
-end
 class RuboCop::Cop::Style::StringLiterals
   def self.callbacks_needed
     [:on_dstr, :on_str, :on_regexp]
@@ -18981,11 +18127,6 @@ end
 class RuboCop::Cop::Style::Strip
   def self.callbacks_needed
     [:on_csend, :on_send]
-  end
-end
-class RuboCop::Cop::Style::StructInheritance
-  def self.callbacks_needed
-    [:on_class]
   end
 end
 class RuboCop::Cop::Style::SuperArguments
@@ -19020,7 +18161,7 @@ class RuboCop::Cop::Style::TallyMethod
 end
 class RuboCop::Cop::Style::TimeNow
   def self.callbacks_needed
-    [:on_csend, :on_send]
+    [:on_send, :on_csend]
   end
 end
 class RuboCop::Cop::Style::TrailingBodyOnClass
@@ -19115,6 +18256,6 @@ class RuboCop::Cop::Style::YodaCondition
 end
 class RuboCop::Cop::Style::ZeroLengthPredicate
   def self.callbacks_needed
-    [:on_send, :on_csend]
+    [:on_csend, :on_send]
   end
 end

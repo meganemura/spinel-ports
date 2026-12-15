@@ -66,5 +66,74 @@ LEFT_OUT = {
   },
   "Lint/ShadowedException" => {
     why: "It finds exception classes by the names in the source (`Kernel.const_get`), and Spinel cannot look up a constant by a name it gets at run time."
+  },
+  "Gemspec/RequiredRubyVersion" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_descendant`."
+  },
+  "Lint/ToEnumArguments" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_child_node`."
+  },
+  "Metrics/ClassLength" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`."
+  },
+  "Naming/BlockForwarding" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor` and `each_descendant`."
+  },
+  "Naming/RescuedExceptionsVariableName" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`."
+  },
+  "Style/Alias" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`."
+  },
+  "Style/ArgumentsForwarding" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`."
+  },
+  "Style/BlockDelimiters" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_child_node`."
+  },
+  "Style/CaseLikeIf" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_capture`."
+  },
+  "Style/ClassEqualityComparison" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`."
+  },
+  "Style/DataInheritance" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_node`."
+  },
+  "Style/DocumentDynamicEvalDefinition" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_child_node`."
+  },
+  "Style/InverseMethods" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_node`."
+  },
+  "Style/MultilineMemoization" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_child_node`."
+  },
+  "Style/PerlBackrefs" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`."
+  },
+  "Style/RedundantFormat" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_descendant`."
+  },
+  "Style/RedundantInitialize" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_child_node`."
+  },
+  "Style/SafeNavigation" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`."
+  },
+  "Style/SingleLineDoEndBlock" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_descendant` (through `CheckSingleLineSuitability`)."
+  },
+  "Style/StringConcatenation" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_descendant`."
+  },
+  "Style/StructInheritance" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_node`."
+  },
+  "Style/AccessModifierDeclarations" => {
+    why: "Its comments come from `ast_with_comments`, a hash keyed by node identity that is handed out as a value. Spinel refuses `compare_by_identity` on such a hash (a documented limitation)."
+  },
+  "Style/SoleNestedConditional" => {
+    why: "Its comments come from `ast_with_comments`, a hash keyed by node identity that is handed out as a value. Spinel refuses `compare_by_identity` on such a hash (a documented limitation)."
   }
 }.freeze
