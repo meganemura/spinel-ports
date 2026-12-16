@@ -23,6 +23,7 @@ Status at pin `8ea70b5`. The speed numbers are rung 9 at `-O0` on 4 cores: the p
 | 0014 | speed | Small keyword hashes are sized from the number of arguments | Steep port | not filed |
 | 0015 | fix | The operator arm of a proc-form clone casts self to the defining class | RuboCop port: without it the C does not compile (24 errors) | not filed |
 | 0016 | speed | The replayed ancestors of a class that takes a late include are built once per include, not on every `is_a?` | RuboCop port: was 45 percent of the instructions on a Rails app; a 300-class repro takes 56 s without it and 0.7 s with it | not filed |
+| 0017 | speed | The answer of a class comparison for two classes named by id is kept until a replayed include runs | RuboCop port: is_a? walked every ancestor, about 10 percent of the instructions after 0016 | not filed |
 
 ## Dropped
 

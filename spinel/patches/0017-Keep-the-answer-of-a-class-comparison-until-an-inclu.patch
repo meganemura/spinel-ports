@@ -1,0 +1,61 @@
+From 8df53b5e454bbec94384f27301855b019a87836e Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 17:54:00 +0000
+Subject: [PATCH] Keep the answer of a class comparison until an include runs
+
+is_a?, === and rescue compare a value's class with another class by
+walking every ancestor. Between two replayed includes the answer for
+two classes named by id cannot change, so a small table keeps it,
+keyed on the tick count and the guard cells. A class made at run time
+or carried by its name is walked each time.
+---
+ src/codegen.c | 20 +++++++++++++++++++-
+ 1 file changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/src/codegen.c b/src/codegen.c
+index 32201ea7..f628a726 100644
+--- a/src/codegen.c
++++ b/src/codegen.c
+@@ -26838,6 +26838,7 @@ static void emit_anc_dyn_replay(Compiler *c, const unsigned char *has_guard, con
+                 "    else{sp_anc_cst=(sp_AncVec*)malloc(sizeof(sp_AncVec)*%d);sp_anc_cib=(sp_AncIdx*)malloc(sizeof(sp_AncIdx)*%d);}\n"
+                 "    sp_anc_replay_build(sp_anc_cst,sp_anc_cib); sp_anc_cseq=q; sp_anc_cgs=gs; sp_anc_cok=1;\n  }\n"
+                 "  *st=sp_anc_cst; *ib=sp_anc_cib;\n}\n", n_dev > 0 ? "sp_anc_seq" : "0", n_dyn, n_dyn);
++  buf_printf(b, "static unsigned int sp_anc_seq_now(void){return %s;}\n", n_dev > 0 ? "sp_anc_seq" : "0");
+   free(dev_idx);
+   buf_puts(b, "static int sp_anc_is_dyn(int cls){\n  switch(cls){\n");
+   for (int d = 0; d < n_dyn; d++) {
+@@ -27423,13 +27424,30 @@ static void emit_class_machinery(const NodeTable *nt, Compiler *c, Buf *b, char
+     buf_puts(b, "    if(sp_class_is_module_val(m)) sp_PolyArray_push(r,a->data[i]); }\n");
+     buf_puts(b, "  return r;\n}\n\n");
+     /* Module-aware <= by the ancestors walk (replaces simpler versions). */
+-    buf_puts(b, "static int sp_class_le_mod(sp_Class a,sp_Class b){\n  sp_sclass_unmodeled(a); sp_sclass_unmodeled(b);\n");
++    /* The answer for two classes the program names by id changes only when
++       a replayed include runs (the tick count and the guard cells), so a
++       small table keeps it: is_a?, === and rescue ask the same pairs
++       millions of times, and each walk visits every ancestor. A class made
++       at run time or carried by its name is walked each time. */
++    buf_puts(b, "static int sp_class_le_walk(sp_Class a,sp_Class b){\n");
+     buf_puts(b, "  /* a<=b: b is an ancestor of a, so b must appear in a's ancestors */\n");
+     buf_puts(b, "  if(sp_class_anc_walk(a,b,NULL))return 1;\n");
+     /* User-class sp_class_ancestors stops before builtin parents.
+        If the target is a builtin, fall back to the chain-walking check. */
+     buf_puts(b, "  if(b.cls_id<0)return sp_class_is_ancestor(b,a);\n");
+     buf_puts(b, "  return 0;\n}\n");
++    buf_puts(b, "typedef struct { sp_int a, b; unsigned int q; unsigned long g; int r; } sp_LeMemo;\n"
++                "static sp_LeMemo sp_le_memo[4096];\n");
++    buf_puts(b, "static int sp_class_le_mod(sp_Class a,sp_Class b){\n  sp_sclass_unmodeled(a); sp_sclass_unmodeled(b);\n");
++    buf_puts(b, "  if(a.name||b.name)return sp_class_le_walk(a,b);\n");
++    if (cplan_rt_site(c, -1)) buf_puts(b, "  if(sp_rtclass_id_p(a.cls_id)||sp_rtclass_id_p(b.cls_id))return sp_class_le_walk(a,b);\n");
++    if (n_dyn > 0) buf_puts(b, "  unsigned int q=sp_anc_seq_now(); unsigned long g=sp_anc_gsig();\n");
++    else buf_puts(b, "  unsigned int q=0; unsigned long g=0;\n");
++    buf_puts(b, "  sp_LeMemo *e=&sp_le_memo[(((unsigned long)a.cls_id*2654435761UL)^((unsigned long)b.cls_id*40503UL))&4095];\n"
++                "  if(e->r&&e->a==a.cls_id&&e->b==b.cls_id&&e->q==q&&e->g==g)return e->r-1;\n"
++                "  int r=sp_class_le_walk(a,b);\n"
++                "  e->a=a.cls_id; e->b=b.cls_id; e->q=q; e->g=g; e->r=r+1;\n"
++                "  return r;\n}\n");
+     buf_puts(b, "#undef sp_class_le\n#define sp_class_le sp_class_le_mod\n");
+     buf_puts(b, "#undef sp_class_lt\n#define sp_class_lt(a,b) (!sp_class_eq(a,b)&&sp_class_le_mod(a,b))\n");
+     buf_puts(b, "#undef sp_class_gt\n#define sp_class_gt(a,b) (!sp_class_eq(a,b)&&sp_class_le_mod(b,a))\n");
+-- 
+2.43.0
+

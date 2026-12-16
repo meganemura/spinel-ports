@@ -37,16 +37,18 @@ The three outputs were the same: 7342 offenses.
 
 | Run | Wall | Max RSS |
 | --- | --- | --- |
-| CRuby (`layout.rb`) | 32.25 s | 246 MB |
-| Spinel, `-O2` | 27.70 s | 942 MB |
+| CRuby (`layout.rb`) | 37.98 s | 183 MB |
+| Spinel, `-O2` | 27.60 s | 938 MB |
 
 On the 420 Ruby files of a Rails app, released RuboCop and the Spinel build printed the same offenses, with the app's own `.rubocop.yml` (which inherits rubocop-rails-omakase) and with the configuration of `test/`.
-Each ran in one process, with no cache, twice:
+Each ran in one process, with no cache, twice. Released RuboCop runs every enabled cop, 683 of them, and the Spinel build the 644 it builds:
 
 | Configuration | Offenses | RuboCop | Spinel, `-O2` |
 | --- | --- | --- | --- |
-| The app's, rubocop-rails-omakase | 65 | 2.96 s, 3.35 s | 2.07 s, 2.12 s |
-| `test/.rubocop.yml` | 11397 | 17.40 s, 17.98 s | 16.27 s, 16.95 s |
+| The app's, rubocop-rails-omakase | 65 | 3.01 s, 3.17 s | 2.30 s, 2.28 s |
+| `test/.rubocop.yml` | 11397 | 16.85 s, 16.86 s | 13.06 s, 13.64 s |
+
+Spinel patches 0016 and 0017 made the build with the `test/` configuration faster: user time went from 16.6 s to 11.4 s, the best of three runs each. Without them, Spinel rebuilt the ancestors of 911 classes on every `is_a?` and walked them on every class comparison, which was 45 percent of the instructions.
 
 The `-O2` build took 263 minutes: 81 minutes of analysis, 36 minutes of writing C, and 146 minutes of C compilation, with two C compiler jobs, because three ran out of memory.
 At `-O0` the same steps took 72, 37, and 28 minutes, and the 483 files took 47.23 s (that build still had Rails/WhereMissing).
