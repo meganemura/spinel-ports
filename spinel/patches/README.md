@@ -22,6 +22,7 @@ Status at pin `8ea70b5`. The speed numbers are rung 9 at `-O0` on 4 cores: the p
 | 0013 | speed | The keyword hash is built only in the builtin constructor fallback | Steep port | not filed (the keyword hash for a call on a receiver of unknown class) |
 | 0014 | speed | Small keyword hashes are sized from the number of arguments | Steep port | not filed |
 | 0015 | fix | The operator arm of a proc-form clone casts self to the defining class | RuboCop port: without it the C does not compile (24 errors) | not filed |
+| 0016 | speed | The replayed ancestors of a class that takes a late include are built once per include, not on every `is_a?` | RuboCop port: was 45 percent of the instructions on a Rails app; a 300-class repro takes 56 s without it and 0.7 s with it | not filed |
 
 ## Dropped
 

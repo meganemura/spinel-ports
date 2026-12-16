@@ -1,0 +1,87 @@
+From 48a9255c6435111a405d7a6ca0096f77e823ba57 Mon Sep 17 00:00:00 2001
+From: meganemura <meganemura@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 06:04:36 +0000
+Subject: [PATCH] Build the replayed ancestors once per include instead of on
+ every is_a?
+
+When a class takes an include outside its first body, is_a?, ===,
+kind_of? and Class comparisons replay the include events at run time.
+Each call built the replay for every such class and freed it, so one
+is_a? cost tens of microseconds in a program with hundreds of them.
+The replay changes only when a guarded include runs, which ticks its
+event and sets its cell, so keep it and build again only then.
+---
+ src/codegen.c | 35 ++++++++++++++++++++++++++---------
+ 1 file changed, 26 insertions(+), 9 deletions(-)
+
+diff --git a/src/codegen.c b/src/codegen.c
+index bca408a5..32201ea7 100644
+--- a/src/codegen.c
++++ b/src/codegen.c
+@@ -26816,8 +26816,29 @@ static void emit_anc_dyn_replay(Compiler *c, const unsigned char *has_guard, con
+                 "  free(ord);\n");
+   }
+   buf_puts(b, "}\n");
+-  free(dev_idx);
+   buf_printf(b, "static void sp_anc_replay_free(sp_AncVec *st,sp_AncIdx *ib){for(int i=0;i<%d;i++){free(st[i].v);free(ib[i].v);}}\n", n_dyn);
++  /* The replayed ancestors change only when a guarded include runs: it
++     ticks its event (sp_anc_mark) and sets its cell. Build them once per
++     change, keyed on the tick count and on which guards hold, instead of
++     on every is_a?, ===, kind_of? and Class comparison. */
++  buf_puts(b, "static unsigned long sp_anc_gsig(void){\n  unsigned long s=0;\n");
++  if (n_dev > 0) {
++    for (int k = 0; k < n_dev; k++) {
++      const AncRawEv *e = &raw_ev[dev_idx[k]];
++      if (e->g) buf_printf(b, "  if(%s) s=s*1000003UL^%dUL;\n", e->g, k + 1);
++    }
++  }
++  buf_puts(b, "  return s;\n}\n");
++  buf_printf(b, "static sp_AncVec *sp_anc_cst; static sp_AncIdx *sp_anc_cib;\n"
++                "static unsigned int sp_anc_cseq; static unsigned long sp_anc_cgs; static int sp_anc_cok;\n"
++                "static void sp_anc_cached(sp_AncVec **st,sp_AncIdx **ib){\n"
++                "  unsigned int q=%s; unsigned long gs=sp_anc_gsig();\n"
++                "  if(!sp_anc_cok||q!=sp_anc_cseq||gs!=sp_anc_cgs){\n"
++                "    if(sp_anc_cok)sp_anc_replay_free(sp_anc_cst,sp_anc_cib);\n"
++                "    else{sp_anc_cst=(sp_AncVec*)malloc(sizeof(sp_AncVec)*%d);sp_anc_cib=(sp_AncIdx*)malloc(sizeof(sp_AncIdx)*%d);}\n"
++                "    sp_anc_replay_build(sp_anc_cst,sp_anc_cib); sp_anc_cseq=q; sp_anc_cgs=gs; sp_anc_cok=1;\n  }\n"
++                "  *st=sp_anc_cst; *ib=sp_anc_cib;\n}\n", n_dev > 0 ? "sp_anc_seq" : "0", n_dyn, n_dyn);
++  free(dev_idx);
+   buf_puts(b, "static int sp_anc_is_dyn(int cls){\n  switch(cls){\n");
+   for (int d = 0; d < n_dyn; d++) {
+     int ci = dyn_cls[d];
+@@ -26825,9 +26846,7 @@ static void emit_anc_dyn_replay(Compiler *c, const unsigned char *has_guard, con
+   }
+   buf_puts(b, "  default: return 0;\n  }\n}\n");
+   buf_printf(b, "static int sp_anc_replay_walk(int site_cls,int raw_cls,sp_Class want,sp_PolyArray *a,int *next_cls){\n"
+-                "  sp_AncVec *st=(sp_AncVec*)malloc(sizeof(sp_AncVec)*%d);\n"
+-                "  sp_AncIdx *ib=(sp_AncIdx*)malloc(sizeof(sp_AncIdx)*%d);\n"
+-                "  sp_anc_replay_build(st,ib);\n"
++                "  sp_AncVec *st; sp_AncIdx *ib; sp_anc_cached(&st,&ib);\n"
+                 "  int d=sp_anc_didx(site_cls), rc=0, last=-1, first=1;\n"
+                 "  while(d>=0&&!sp_anc_drb[d]){\n"
+                 "    for(int k=0;k<st[d].n;k++){\n"
+@@ -26838,18 +26857,16 @@ static void emit_anc_dyn_replay(Compiler *c, const unsigned char *has_guard, con
+                 "    if(sp_anc_dmod[d]){last=-1;break;}\n"
+                 "    last=sp_anc_dcls[d];\n"
+                 "    d=sp_anc_dsup[d];\n  }\n"
+-                "  sp_anc_replay_free(st,ib); free(st); free(ib); *next_cls=last; return rc;\n}\n", n_dyn, n_dyn);
++                "  *next_cls=last; return rc;\n}\n");
+   buf_printf(b, "SP_UNUSED static int sp_anc_replay_builtin(int d,int prep,int bid,sp_Class want,sp_PolyArray *a){\n"
+-                "  sp_AncVec *st=(sp_AncVec*)malloc(sizeof(sp_AncVec)*%d);\n"
+-                "  sp_AncIdx *ib=(sp_AncIdx*)malloc(sizeof(sp_AncIdx)*%d);\n"
+-                "  sp_anc_replay_build(st,ib);\n"
++                "  sp_AncVec *st; sp_AncIdx *ib; sp_anc_cached(&st,&ib);\n"
+                 "  int s=prep?0:st[d].orig+1, e=prep?st[d].orig:st[d].n, rc=0;\n"
+                 "  for(int k=s;k<e;k++){\n"
+                 "    int m=st[d].v[k], mb=m<0?m:0;\n"
+                 "    if(m>=0){int md=sp_anc_didx(m);if(md>=0&&sp_anc_drbid[md]<0)mb=sp_anc_drbid[md];}\n"
+                 "    if(!prep&&mb<0&&sp_anc_builtin_has(bid,mb))continue;\n"
+                 "    if(sp_anc_step_id(a,want,m)){rc=1;break;}\n  }\n"
+-                "  sp_anc_replay_free(st,ib); free(st); free(ib); return rc;\n}\n", n_dyn, n_dyn);
++                "  return rc;\n}\n");
+ }
+ 
+ static void emit_class_machinery(const NodeTable *nt, Compiler *c, Buf *b, char **isa_ext, size_t *isa_ext_at) {
+-- 
+2.43.0
+
