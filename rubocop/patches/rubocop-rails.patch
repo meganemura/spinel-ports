@@ -42,3 +42,30 @@ index 7089129..805aac4 100644
        end
  
        private
+diff --git a/lib/rubocop/rails/plugin.rb b/lib/rubocop/rails/plugin.rb
+index cd17b01..c8265e7 100644
+--- a/lib/rubocop/rails/plugin.rb
++++ b/lib/rubocop/rails/plugin.rb
+@@ -22,13 +22,19 @@ module RuboCop
+       def rules(_context)
+         project_root = Pathname.new(__dir__).join('../../..')
+ 
+-        ConfigObsoletion.files << project_root.join('config', 'obsoletion.yml')
++        obsoletion = project_root.join('config', 'obsoletion.yml')
++        # A Spinel array holds one kind of element, and this one holds paths as strings.
++        ConfigObsoletion.files << (RUBY_ENGINE == 'spinel' ? obsoletion.to_s : obsoletion)
+ 
+         # FIXME: This is a dirty hack relying on a private constant to prevent
+         # "Warning: AllCops does not support TargetRailsVersion parameter".
+         # It should be updated to a better design in the future.
+-        without_warnings do
+-          ConfigValidator.const_set(:COMMON_PARAMS, ConfigValidator::COMMON_PARAMS.dup << 'TargetRailsVersion')
++        # A Spinel build cannot set a constant again at run time; there,
++        # ConfigValidator's COMMON_PARAMS has TargetRailsVersion from the start.
++        unless RUBY_ENGINE == 'spinel'
++          without_warnings do
++            ConfigValidator.const_set(:COMMON_PARAMS, ConfigValidator::COMMON_PARAMS.dup << 'TargetRailsVersion')
++          end
+         end
+ 
+         LintRoller::Rules.new(type: :path, config_format: :rubocop, value: project_root.join('config', 'default.yml'))

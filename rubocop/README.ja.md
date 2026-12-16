@@ -1,18 +1,9 @@
 # RuboCop を部門ごとに
 
-[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 の Bundler、Gemspec、Layout、Lint、Metrics、Migration、Naming、Security、Style の 9 部門の cop のうち、`default.yml` で有効なものを入れて、Spinel でビルドします。
+[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 とプラグイン [rubocop-rails](https://github.com/rubocop/rubocop-rails) 2.38.0 を Spinel でビルドします。
+RuboCop の Bundler、Gemspec、Layout、Lint、Metrics、Migration、Naming、Security、Style の 9 部門と Rails 部門の cop のうち、既定の設定で有効なものを入れます。
 [TODO.md](TODO.md) が入れていないとする cop は除きます。
-次は rubocop-rails の cop です。
-大きな部門は、Style のときのように cop の頭文字の範囲ごとに足せます(`tools/departments.rb` の `PARTIAL_DEPARTMENTS`)。
-プラグイン [rubocop-rails](https://github.com/rubocop/rubocop-rails) 2.38.0 の cop も 5 つビルドします。
-プラグインをビルドに入れる仕組みを整えるためです。
-それぞれがプラグインに要るものの一部を受け持ちます。
-
-- `Rails/HasManyOrHasOneDependent`: プラグインの設定、パスの指定、全 cop への変更。
-- `Rails/HttpStatus`: Rack のステータスコードの表。
-- `Rails/HttpStatusNameConsistency`: ロックファイルにある gem の版で動くかが決まる cop(`requires_gem "rack", ">= 3.1.0"`)。
-- `Rails/IndexWith`: Rails の版で動くかが決まる cop(`TargetRailsVersion`)。
-- `Rails/UniqueValidationWithoutIndex`: ActiveSupport の inflection と、アプリの `db/schema.rb`。
+プログラムは RuboCop と同じく、実行時に `.rubocop.yml` を読みます。
 
 [Steep の移植](../steep/)のパッチ済み parser と C のパーサーのアーカイブを使い、Prism で構文解析します。
 
@@ -29,28 +20,45 @@ rubocop/bin/test "$WORK"
 
 `"$WORK/layout" FILE...` はファイルを調べ、`rubocop -f emacs` と同じ形で違反を 1 行ずつ出します。
 違反があれば 1 で終わります。
-コマンドラインのオプションはなく、設定ファイルも読みません。
-設定は `config.rb` で、RuboCop の既定値に新しい cop を有効にしたものです。
+コマンドラインのオプションはありません。
+各ファイルのディレクトリか、その上でいちばん近い `.rubocop.yml` を、RuboCop 自身の設定の読み込みで読みます。
+
+- `inherit_from` と `inherit_gem`。gem は `bundle info --path` か `gem env gempath` の中から探します。
+- `plugins`。rubocop-rails は組み込んであります。ほかのプラグインは Spinel のビルドに読み込めないので、警告を出し、その cop は動きません。
+- `.rubocop.yml` の横のロックファイル。gem の版で動くかが決まる cop(`requires_gem`)と、対象の Rails の版に使います。
+- `config/database.yml`。rubocop-rails の 2 つの cop がデータベースのアダプターを読みます。
+
+RuboCop と rubocop-rails の `default.yml` は、ビルドする cop の一覧と一緒に `config.rb` にあります。
 `tools/gen_config.rb` が書きます。
 `OPT=2 rubocop/bin/build "$WORK"` は `-O2` でビルドします。
 時間は何倍もかかります。
 
-`rubocop/bin/test` は、リリース版の RuboCop(rubocop-rails プラグインつきで、`tools/departments.rb` の部門と cop を `rubocop --only` で指定し、移植に入れていない cop は除く)、CRuby で動かす同じプログラム(`layout.rb`)、Spinel のビルドを、`test/` のファイル(`test/lint.rb` は多くの Lint cop に、`test/security.rb` は Security の cop に引っかかり、`test/bakery` は Gemfile と gemspec のある架空の Rails アプリです)、RuboCop 自身の Lint と Style の cop、Prism の `node.rb` に対して動かし、違反を比べます。
+`rubocop/bin/test` は、リリース版の RuboCop(rubocop-rails プラグインつきで、移植がビルドする cop を `rubocop --only` で指定)、CRuby で動かす同じプログラム(`layout.rb`)、Spinel のビルドを、`test/` のファイル(`test/lint.rb` は多くの Lint cop に、`test/security.rb` は Security の cop に引っかかり、`test/bakery` は Gemfile、gemspec、`config/database.yml` のある架空の Rails アプリです)、RuboCop 自身の Lint と Style の cop、Prism の `node.rb` に対して動かし、違反を比べます。
 
 ## 結果
 
-4 コアの Linux マシンで、CRuby 4.0.6 と `-O0` の Spinel ビルドを、`rubocop/bin/test` が調べる 482 ファイルで測りました。
-3 つの出力は同じで、違反は 7510 件でした。
+4 コアの Linux マシンで、CRuby 4.0.6 と `-O2` の Spinel ビルドを、`rubocop/bin/test` が調べる 483 ファイルで測りました。
+3 つの出力は同じで、違反は 7342 件でした。
 
 | 実行 | 時間 | 最大 RSS |
 | --- | --- | --- |
-| CRuby(`layout.rb`) | 30.20 秒 | 210 MB |
-| Spinel、`-O0` | 53.53 秒 | 893 MB |
+| CRuby(`layout.rb`) | 32.25 秒 | 246 MB |
+| Spinel、`-O2` | 27.70 秒 | 942 MB |
 
-ビルドは 108 分でした。
-解析が 59 分、C を書くのが 25 分、C のコンパイルが 24 分です。
+ある Rails アプリの Ruby ファイル 420 個でも、リリース版の RuboCop と Spinel ビルドは同じ違反を出しました。
+設定は、アプリ自身の `.rubocop.yml`(rubocop-rails-omakase を継ぐもの)と、`test/` の設定の 2 つです。
+どちらも 1 プロセス、キャッシュなしで 2 回ずつ動かしました。
+
+| 設定 | 違反 | RuboCop | Spinel、`-O2` |
+| --- | --- | --- | --- |
+| アプリの設定、rubocop-rails-omakase | 65 | 2.96 秒、3.35 秒 | 2.07 秒、2.12 秒 |
+| `test/.rubocop.yml` | 11397 | 17.40 秒、17.98 秒 | 16.27 秒、16.95 秒 |
+
+`-O2` のビルドは 263 分でした。
+解析が 81 分、C を書くのが 36 分、C のコンパイルが 146 分です。
 C コンパイラーは 2 つ並べて動かしました。
 3 つではメモリーが足りなかったためです。
+`-O0` では同じ段が 72 分、37 分、28 分で、483 ファイルは 47.23 秒でした(このビルドには Rails/WhereMissing がまだ入っていました)。
 Spinel はビルドのたびにプログラム全体を解析し直します。
 キャッシュから使い回せるのは C の単位のオブジェクトだけです。
 Layout の cop だけのときは 11 分でした。
@@ -58,24 +66,19 @@ Layout の cop だけのときは 11 分でした。
 ## 移植に入れていないもの
 
 このプログラムは RuboCop の 1 回の実行の芯だけです。
-CLI、オプション、設定ファイル、キャッシュ、フォーマッター、自動修正、LSP と MCP のサーバーはありません。
-rubocop-rails の cop は 5 つだけです。
+CLI、オプション、キャッシュ、1 つ以外のフォーマッター、自動修正、LSP と MCP のサーバーはありません。
 `load.rb` はこれらの cop が使うファイルだけを、RuboCop と同じ順に読み込みます。
 
 Spinel にまだない振る舞いに当たった cop は、回り道を書かずに外します。
 Spinel の直しを待ちます。
+設定ファイルの中で重なったキーの警告は出しません。
+Spinel の Psych は YAML を値に読むだけで、ノードと行の木を作らないためです。
 `Lint/RedundantSafeNavigation` は `InferNonNilReceiver` なしで動きます。
 これは既定で無効で、使う補助のクラスは読み込みません。
 
-`tools/departments.rb` に、移植がビルドする部門とプラグインの cop、入れていない cop とその理由を並べます。
+`tools/departments.rb` に、移植がビルドする部門、入れていない cop とその理由を並べます。
 [TODO.md](TODO.md) は部門ごとに、ビルドした cop、入れていない cop、まだ試していない cop を数え、入れていない cop を Spinel の issue に結びつけます。
 
-rubocop-rails は RuboCop 自身の cop の設定も変えます(たとえば `ActiveSupportExtensionsEnabled` や、`Lint/UselessAccessModifier` の `ContextCreatingMethods`)。
-`tools/gen_config.rb` はマージしたあとの設定を書きます。
-移植は各 cop の `Include` と `Exclude` を、動かしたディレクトリからの相対パスで読みます。
-RuboCop が `.rubocop.yml` のあるディレクトリから読むのと同じです。
-RuboCop は `.rubocop.yml` の横のロックファイル(`test/Gemfile.lock`)から gem の版を読み、どの cop を動かすかを決めます。
-`tools/gen_config.rb` は、cop が尋ねる gem の版を `config.rb` に書きます。
 
 ## 回り道
 
@@ -86,9 +89,12 @@ RuboCop は `.rubocop.yml` の横のロックファイル(`test/Gemfile.lock`)�
 - Spinel の正規表現の `\G` は文字列の最後まで探します。`Token#space_after?` と `#space_before?` は 1 文字だけ読むようにしました。
 - Spinel は実行時に組み立てたパスのファイルを読み込みません。パッチは Spinel ではその require を止めます(regexp_parser の版、unicode-emoji、プラグインと機能の読み込み、`autoload`)。
 - `display_width.rb` は unicode-display_width の幅の表を Ruby の定数で持ちます。gem は圧縮したファイルから読むためです。`tools/gen_dw.rb` が書きます。
+- Spinel は実行時に gem を読み込めず、`Gem::Requirement` もありません。Spinel では、設定の読み込みは既定のファイルを `config.rb` から取り、ロックファイルを小さな自前のパーサーで読み、Ruby の版を手で比べ、組み込んでいないプラグインを飛ばします。
+- 設定の読み込みは外せないので、Spinel の 3 つの不具合を回り道します。廃止された設定の規則をキャッシュから取らずに読み直し、名前が変わった cop の古い設定を、既定値のブロックが動いているハッシュを通さずに直接読み、`Config` を `Hash#merge` に渡す前に `to_hash` で変えます。
+- `evals.rb` は `Config` のハッシュへの委譲を、呼び出し側が渡す引数の形で書きます。Spinel は `Hash` のメソッドに splat を渡せないためです。
 - `rack_status.rb` は Rack のステータスコードの表を Ruby の定数で持ちます。ビルドで Rack を読み込まないためです。`tools/gen_rack.rb` が書きます。
 - `inflector.rb` は ActiveSupport の inflection と、cop が呼ぶ `String` の 3 つのメソッド(`underscore`、`tableize`、`foreign_key`)だけを読み込みます。Spinel では inflection の規則をふつうのハッシュに持ち、`Concurrent::Map`、`delegate`、I18n を使いません。
-- Spinel の `Gem` には `Version` があり、`Requirement` はありません。Spinel では `requires_gem` は、移植の cop が書く `>= VERSION` の条件 1 つだけを持ちます。
+- Spinel では `requires_gem` は、移植の cop が書く `>= VERSION` の条件 1 つだけを持ちます。
 - Spinel は `any?` にラムダを渡すと、ラムダとの比較としてコンパイルします。`HashAlignment` はブロックを渡すようにしました。
 - Spinel では、`each_node` などの列挙子にブロックなしの `any?` や `none?` を呼ぶと答えが違います。Lint の cop は `{ |n| n }` を渡します。CRuby でも意味は同じです。
 - このビルドでは、`each_node` の列挙子への `filter_map` が `NoMethodError` になります。`CommentConfig::DisableNext#statement_end_line` は `each_node` のブロックで行を集めます。

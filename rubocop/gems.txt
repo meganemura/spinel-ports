@@ -1,3 +1,4 @@
+rubocop-rails 2.38.0
 rubocop 1.93.0
 rubocop-ast 1.54.0
 regexp_parser 2.13.4
@@ -8,5 +9,4 @@ ruby-progressbar 1.13.0
 lint_roller 1.1.0
 parallel 2.3.0
 language_server-protocol 3.17.0.6
-rubocop-rails 2.38.0
 activesupport 8.1.4.1

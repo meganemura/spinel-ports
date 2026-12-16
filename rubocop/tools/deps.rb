@@ -13,12 +13,11 @@ libs = %w[rubocop rubocop-rails].map { Gem.loaded_specs.fetch(_1).full_gem_path 
 lib = libs[0]
 lib_of = ->(path) { libs.find { path&.start_with?(_1) } }
 (DEPARTMENTS + PARTIAL_DEPARTMENTS.keys).each { |d| m = RuboCop::Cop.const_get(d); m.constants.each { m.const_get(_1) } }
-PLUGIN_COPS.each { |n| d, c = n.split("/"); RuboCop::Cop.const_get(d).const_get(c) }
 RuboCop::Cop.constants.each { RuboCop::Cop.const_get(_1) rescue nil }
 # The files load.rb requires before the cops; they are not listed again.
 core = File.read(File.expand_path("../load.rb", __dir__)).scan(/^require "(rubocop\/[^"]+)"/).flatten.map { lib + _1 + ".rb" }
 core = core.take_while { !_1.include?("/cop/mixin/") }
-cops = RuboCop::Cop::Registry.global.select { CopData::ENABLED.include?(_1.name.delete_prefix("RuboCop::Cop::")) && !CopData::LEFT_OUT.include?(_1.name.delete_prefix("RuboCop::Cop::")) }
+cops = RuboCop::Cop::Registry.global.select { CopData::BUILT.include?(_1.cop_name) }
 todo = cops.map { Object.const_source_location(_1.name)[0] }
 seen = {}
 # Only helpers are followed. A cop of another department or a file of the

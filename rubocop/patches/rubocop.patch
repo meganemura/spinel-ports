@@ -83,6 +83,287 @@ index bdd9df5..bf4e6f1 100644
        end
  
        def heredoc?(node)
+diff --git a/lib/rubocop/config.rb b/lib/rubocop/config.rb
+index 941c6f5..5b07adc 100644
+--- a/lib/rubocop/config.rb
++++ b/lib/rubocop/config.rb
+@@ -53,10 +53,17 @@ module RuboCop
+           # NOTE: If there is configuration for both the cop and a deprecated names, the old
+           # configuration will be merged on top of the new configuration!
+           ConfigObsoletion.deprecated_names_for(cop).each do |deprecated_cop_name|
+-            deprecated_config = @for_cop[deprecated_cop_name]
++            # In a Spinel build, the nested call of this block sets the outer
++            # call's cop_options too. A deprecated name takes the first branch
++            # above, so its configuration is read here the same way.
++            deprecated_config = if RUBY_ENGINE == 'spinel'
++                                  self[deprecated_cop_name].dup || {}
++                                else
++                                  @for_cop[deprecated_cop_name]
++                                end
+             next if deprecated_config.empty?
+ 
+-            cop_options.merge!(@for_cop[deprecated_cop_name])
++            cop_options.merge!(deprecated_config)
+           end
+         end
+ 
+diff --git a/lib/rubocop/config_loader.rb b/lib/rubocop/config_loader.rb
+index 279211d..9d16d13 100644
+--- a/lib/rubocop/config_loader.rb
++++ b/lib/rubocop/config_loader.rb
+@@ -17,7 +17,12 @@ module RuboCop
+   # directories are inspected.
+   class ConfigLoader
+     DOTFILE = ConfigFinder::DOTFILE
+-    RUBOCOP_HOME = File.realpath(File.join(File.dirname(__FILE__), '..', '..'))
++    # A Spinel build runs where the gem is not, so the path stays as written.
++    RUBOCOP_HOME = if RUBY_ENGINE == 'spinel'
++                     File.expand_path(File.join(File.dirname(__FILE__), '..', '..'))
++                   else
++                     File.realpath(File.join(File.dirname(__FILE__), '..', '..'))
++                   end
+     DEFAULT_FILE = File.join(RUBOCOP_HOME, 'config', 'default.yml')
+ 
+     class << self
+@@ -76,19 +81,47 @@ module RuboCop
+         Config.create(hash, path, check: check)
+       end
+ 
+-      def load_yaml_configuration(absolute_path)
+-        file_contents = read_file(absolute_path)
+-        yaml_code = Dir.chdir(File.dirname(absolute_path)) { ERB.new(file_contents).result }
+-        yaml_tree = check_duplication(yaml_code, absolute_path)
+-        hash = yaml_tree_to_hash(yaml_tree) || {}
+-
+-        puts "configuration from #{absolute_path}" if debug?
++      if RUBY_ENGINE == 'spinel'
++        # A Spinel build carries the configuration files of the gems it is
++        # built from (BUILT_IN_FILES), since the gems are not where it runs.
++        # Spinel's Psych has no node API, which the check for duplicate keys
++        # reads, so a file of the project is loaded with safe_load, which
++        # takes the same classes as the restricted loader below.
++        def load_yaml_configuration(absolute_path)
++          built_in = BUILT_IN_FILES[absolute_path[%r{[^/]+/config/[^/]+\z}].to_s]
++          return deep_copy(built_in) if built_in
++
++          file_contents = read_file(absolute_path)
++          yaml_code = Dir.chdir(File.dirname(absolute_path)) { ERB.new(file_contents).result }
++          hash = YAML.safe_load(yaml_code, permitted_classes: [Regexp, Symbol], aliases: true,
++                                           filename: absolute_path) || {}
++          raise(ValidationError, "Malformed configuration in #{absolute_path}") unless hash.is_a?(Hash)
++
++          hash
++        end
+ 
+-        unless hash.is_a?(Hash)
+-          raise(ValidationError, "Malformed configuration in #{absolute_path}")
++        def deep_copy(value)
++          case value
++          when Hash then value.to_h { |k, v| [k, deep_copy(v)] }
++          when Array then value.map { |v| deep_copy(v) }
++          else value
++          end
+         end
++      else
++        def load_yaml_configuration(absolute_path)
++          file_contents = read_file(absolute_path)
++          yaml_code = Dir.chdir(File.dirname(absolute_path)) { ERB.new(file_contents).result }
++          yaml_tree = check_duplication(yaml_code, absolute_path)
++          hash = yaml_tree_to_hash(yaml_tree) || {}
++
++          puts "configuration from #{absolute_path}" if debug?
+ 
+-        hash
++          unless hash.is_a?(Hash)
++            raise(ValidationError, "Malformed configuration in #{absolute_path}")
++          end
++
++          hash
++        end
+       end
+ 
+       def add_missing_namespaces(path, hash)
+diff --git a/lib/rubocop/config_loader_resolver.rb b/lib/rubocop/config_loader_resolver.rb
+index c3187b2..f58d296 100644
+--- a/lib/rubocop/config_loader_resolver.rb
++++ b/lib/rubocop/config_loader_resolver.rb
+@@ -126,7 +126,13 @@ module RuboCop
+     #
+     # rubocop:disable-next Metrics/AbcSize
+     def merge(base_hash, derived_hash, **opts)
+-      result = base_hash.merge(derived_hash)
++      # Spinel's Hash#merge drops a Config here instead of converting it with
++      # to_hash, so the build converts it first.
++      result = if RUBY_ENGINE == 'spinel'
++                 base_hash.merge(derived_hash.to_hash)
++               else
++                 base_hash.merge(derived_hash)
++               end
+       keys_appearing_in_both = base_hash.keys & derived_hash.keys
+       keys_appearing_in_both.each do |key|
+         if opts[:unset_nil] && derived_hash[key].nil?
+@@ -365,7 +371,39 @@ module RuboCop
+       config.transform_values(&block)
+     end
+ 
+-    def gem_config_path(gem_name, relative_config_path)
++    if RUBY_ENGINE == 'spinel'
++      # A Spinel build has neither Bundler nor RubyGems' specifications, so
++      # it asks the `bundle` command where the bundle has the gem, and then
++      # the `gem` command's directories for the newest installed version, as
++      # the method below asks Bundler and then RubyGems.
++      def gem_config_path(gem_name, relative_config_path)
++        gem_path = command_output('bundle', 'info', '--path', gem_name) || installed_gem_dir(gem_name)
++        raise "Unable to find gem #{gem_name}; is the gem installed?" unless gem_path
++
++        File.join(gem_path, relative_config_path)
++      end
++
++      def command_output(*command)
++        output = IO.popen(command, err: File::NULL, &:read).strip
++        output if $CHILD_STATUS.success? && !output.empty?
++      rescue SystemCallError
++        nil
++      end
++
++      def installed_gem_dir(gem_name)
++        dirs = command_output('gem', 'env', 'gempath').to_s.split(File::PATH_SEPARATOR)
++        found = dirs.flat_map { |dir| Dir.glob(File.join(dir, 'gems', "#{gem_name}-*")) }.select do |path|
++          File.basename(path).delete_prefix("#{gem_name}-").match?(/\A\d[0-9a-z.]*\z/)
++        end
++        found.max_by { |path| Gem::Version.new(File.basename(path).delete_prefix("#{gem_name}-")) }
++      end
++    else
++      def gem_config_path(gem_name, relative_config_path)
++        gem_config_path_from_bundler(gem_name, relative_config_path)
++      end
++    end
++
++    def gem_config_path_from_bundler(gem_name, relative_config_path)
+       if defined?(Bundler)
+         begin
+           gem = Bundler.load.specs[gem_name].first
+diff --git a/lib/rubocop/config_obsoletion.rb b/lib/rubocop/config_obsoletion.rb
+index 79be986..8d8cc33 100644
+--- a/lib/rubocop/config_obsoletion.rb
++++ b/lib/rubocop/config_obsoletion.rb
+@@ -99,17 +99,13 @@ module RuboCop
+     # Default rules for obsoletions are in config/obsoletion.yml
+     # Additional rules files can be added with `RuboCop::ConfigObsoletion.files << filename`
+     def load_rules # rubocop:disable Metrics/AbcSize
+-      rules = LOAD_RULES_CACHE[self.class.rules_cache_key] ||=
+-        self.class.files.each_with_object({}) do |filename, hash|
+-          hash.merge!(YAML.safe_load(File.read(filename)) || {}) do |_key, first, second|
+-            case first
+-            when Hash
+-              first.merge(second)
+-            when Array
+-              first.concat(second)
+-            end
+-          end
+-        end
++      # In a Spinel build, the hash that comes back from the cache answers no
++      # Enumerable methods, so the build reads the rules again.
++      rules = if RUBY_ENGINE == 'spinel'
++                merged_rules
++              else
++                LOAD_RULES_CACHE[self.class.rules_cache_key] ||= merged_rules
++              end
+ 
+       cop_rules = rules.slice(*COP_RULE_CLASSES.keys)
+       parameter_rules = rules.slice(*PARAMETER_RULE_CLASSES.keys)
+@@ -117,6 +113,31 @@ module RuboCop
+       load_cop_rules(cop_rules).concat(load_parameter_rules(parameter_rules))
+     end
+ 
++    def merged_rules
++      self.class.files.each_with_object({}) do |filename, hash|
++        hash.merge!(obsoletion_rules_in(filename)) do |_key, first, second|
++          case first
++          when Hash
++            first.merge(second)
++          when Array
++            first.concat(second)
++          end
++        end
++      end
++    end
++
++    if RUBY_ENGINE == 'spinel'
++      # A Spinel build carries the obsoletion files of the gems it is built
++      # from, since the gems are not where it runs.
++      def obsoletion_rules_in(filename)
++        ConfigLoader.deep_copy(ConfigLoader::BUILT_IN_FILES.fetch(filename.to_s[%r{[^/]+/config/[^/]+\z}].to_s))
++      end
++    else
++      def obsoletion_rules_in(filename)
++        YAML.safe_load(File.read(filename)) || {}
++      end
++    end
++
+     # Cop rules are keyed by the name of the original cop
+     def load_cop_rules(rules)
+       rules.flat_map do |rule_type, data|
+diff --git a/lib/rubocop/config_validator.rb b/lib/rubocop/config_validator.rb
+index 02f8023..cbc9db2 100644
+--- a/lib/rubocop/config_validator.rb
++++ b/lib/rubocop/config_validator.rb
+@@ -8,8 +8,15 @@ module RuboCop
+     extend SimpleForwardable
+ 
+     # @api private
+-    COMMON_PARAMS = %w[Exclude Include Severity inherit_mode AutoCorrect StyleGuide Details
+-                       Enabled Reference References Safe SafeAutoCorrect].freeze
++    # A Spinel build carries rubocop-rails, whose plugin adds TargetRailsVersion
++    # here with const_set, which Spinel cannot do at run time.
++    COMMON_PARAMS = if RUBY_ENGINE == 'spinel'
++                      %w[Exclude Include Severity inherit_mode AutoCorrect StyleGuide Details
++                         Enabled Reference References Safe SafeAutoCorrect TargetRailsVersion].freeze
++                    else
++                      %w[Exclude Include Severity inherit_mode AutoCorrect StyleGuide Details
++                         Enabled Reference References Safe SafeAutoCorrect].freeze
++                    end
+     # @api private
+     INTERNAL_PARAMS = %w[Description StyleGuide Preview
+                          VersionAdded VersionChanged VersionRemoved
+@@ -165,6 +172,7 @@ module RuboCop
+         # There could be a custom cop with this name. If so, don't warn
+         next if Cop::Registry.global.contains_cop_matching?([name])
+         next if ConfigObsoletion.deprecated_cop_name?(name)
++        next if department_of_left_out_plugin?(name)
+ 
+         # Special case for inherit_mode, which is a directive that we keep in
+         # the configuration (even though it's not a cop), because it's easier
+@@ -182,10 +190,28 @@ module RuboCop
+       unknown_cops
+     end
+ 
++    if RUBY_ENGINE == 'spinel'
++      # A plugin that a Spinel build does not hold is left out (see
++      # Plugin::Loader) and counts as a loaded feature. The cops and the
++      # department it would bring are unknown to the build, so a name in a
++      # department the build does not know is left alone once one is left out.
++      def department_of_left_out_plugin?(name)
++        return false if ConfigLoader.loaded_features.empty?
++
++        !Cop::Registry.global.departments.map(&:to_s).include?(name.split('/').first)
++      end
++    else
++      def department_of_left_out_plugin?(_name)
++        false
++      end
++    end
++
++    # The names of the cops come from the registry's names, which a Spinel
++    # build has for the cops it does not hold too, without loading them.
+     def suggestion(name)
+       registry = Cop::Registry.global
+       departments = registry.departments.map(&:to_s)
+-      suggestions = NameSimilarity.find_similar_names(name, departments + registry.map(&:cop_name))
++      suggestions = NameSimilarity.find_similar_names(name, departments + registry.names)
+       if suggestions.any?
+         "Did you mean `#{suggestions.join('`, `')}`?"
+       else
 diff --git a/lib/rubocop/cop/base.rb b/lib/rubocop/cop/base.rb
 index 112d591..412d7dd 100644
 --- a/lib/rubocop/cop/base.rb
@@ -1841,7 +2122,7 @@ index f9f8263..5bd1ab5 100644
    end
  end
 diff --git a/lib/rubocop/lockfile.rb b/lib/rubocop/lockfile.rb
-index b223c44..8a12119 100755
+index b223c44..57b06d9 100755
 --- a/lib/rubocop/lockfile.rb
 +++ b/lib/rubocop/lockfile.rb
 @@ -1,11 +1,15 @@
@@ -1866,6 +2147,139 @@ index b223c44..8a12119 100755
  end
  
  module RuboCop
+@@ -14,14 +18,21 @@ module RuboCop
+   # @api private
+   class Lockfile
+     # @param [String, Pathname, nil] lockfile_path
+-    def initialize(lockfile_path = nil)
+-      lockfile_path ||= begin
+-        ::Bundler.default_lockfile if use_bundler_lock_parser?
+-      rescue ::Bundler::GemfileNotFound
+-        nil # We might not be a folder with a Gemfile, but that's okay.
++    if RUBY_ENGINE == 'spinel'
++      # A Spinel build has no Bundler, so it reads only the lockfile it is given.
++      def initialize(lockfile_path = nil)
++        @lockfile_path = lockfile_path
++      end
++    else
++      def initialize(lockfile_path = nil)
++        lockfile_path ||= begin
++          ::Bundler.default_lockfile if use_bundler_lock_parser?
++        rescue ::Bundler::GemfileNotFound
++          nil # We might not be a folder with a Gemfile, but that's okay.
++        end
++
++        @lockfile_path = lockfile_path
+       end
+-
+-      @lockfile_path = lockfile_path
+     end
+ 
+     # Gems that the bundle directly depends on.
+@@ -80,24 +91,39 @@ module RuboCop
+ 
+     private
+ 
+-    # `Bundler::Source::Git` is a subclass of `Bundler::Source::Path`, but a git
+-    # source is a remote one.
+-    def path_source?(source)
+-      source.is_a?(::Bundler::Source::Path) && !source.is_a?(::Bundler::Source::Git)
+-    end
++    if RUBY_ENGINE == 'spinel'
++      def path_source?(source)
++        source == :path
++      end
++
++      # A Spinel build has no Bundler, so it reads the lockfile with
++      # LockfileSections, which answers what this class asks of Bundler's
++      # LockfileParser.
++      def parser
++        return @parser if defined?(@parser)
+ 
+-    # @return [Bundler::LockfileParser, nil]
+-    def parser
+-      return @parser if defined?(@parser)
++        @parser = (LockfileSections.new(File.read(@lockfile_path)) if @lockfile_path && File.exist?(@lockfile_path))
++      end
++    else
++      # `Bundler::Source::Git` is a subclass of `Bundler::Source::Path`, but a git
++      # source is a remote one.
++      def path_source?(source)
++        source.is_a?(::Bundler::Source::Path) && !source.is_a?(::Bundler::Source::Git)
++      end
+ 
+-      @parser = if @lockfile_path && File.exist?(@lockfile_path) && use_bundler_lock_parser?
+-                  begin
+-                    lockfile = ::Bundler.read_file(@lockfile_path)
+-                    ::Bundler::LockfileParser.new(lockfile) if lockfile
+-                  rescue ::Bundler::BundlerError
+-                    nil
++      # @return [Bundler::LockfileParser, nil]
++      def parser
++        return @parser if defined?(@parser)
++
++        @parser = if @lockfile_path && File.exist?(@lockfile_path) && use_bundler_lock_parser?
++                    begin
++                      lockfile = ::Bundler.read_file(@lockfile_path)
++                      ::Bundler::LockfileParser.new(lockfile) if lockfile
++                    rescue ::Bundler::BundlerError
++                      nil
++                    end
+                   end
+-                end
++      end
+     end
+ 
+     def use_bundler_lock_parser?
+@@ -106,4 +132,48 @@ module RuboCop
+       Bundler.const_defined?(:LockfileParser) && Bundler::VERSION >= '2.0'
+     end
+   end
++
++  if RUBY_ENGINE == 'spinel'
++    # The parts of a lockfile that Lockfile reads, in the shape of Bundler's
++    # LockfileParser: the specs of each source with their dependencies, and
++    # the dependencies of the bundle. A line is read with Bundler's pattern,
++    # so a version stops before the platform (`nokogiri (1.18.9-x86_64-linux)`).
++    class LockfileSections
++      Spec = Struct.new(:name, :version, :source, :dependencies)
++      Dependency = Struct.new(:name)
++      NAME_VERSION = /^( {2}| {4}| {6})(?! )(.*?)(?: \(([^-]*)(?:-(.*))?\))?(!)?$/.freeze
++      SOURCES = { 'GEM' => :gem, 'GIT' => :git, 'PATH' => :path }.freeze
++
++      attr_reader :specs, :dependencies
++
++      def initialize(text)
++        @specs = []
++        @dependencies = {}
++        section = nil
++        text.each_line do |line|
++          line = line.chomp
++          if line.match?(/\A[A-Z]/)
++            section = line
++            next
++          end
++          match = NAME_VERSION.match(line)
++          read(section, match[1].size, match[2], match[3]) if match
++        end
++      end
++
++      private
++
++      def read(section, indent, name, version)
++        if section == 'DEPENDENCIES'
++          @dependencies[name] = Dependency.new(name) if indent == 2
++        elsif (source = SOURCES[section])
++          if indent == 4 && version
++            @specs << Spec.new(name, Gem::Version.new(version), source, [])
++          elsif indent == 6 && !@specs.empty?
++            @specs.last.dependencies << Dependency.new(name)
++          end
++        end
++      end
++    end
++  end
+ end
 diff --git a/lib/rubocop/options.rb b/lib/rubocop/options.rb
 index ebddefc..6044246 100644
 --- a/lib/rubocop/options.rb
@@ -1885,6 +2299,150 @@ index ebddefc..6044246 100644
          ConfigLoader.add_loaded_features(file)
        end
      end
+diff --git a/lib/rubocop/plugin/configuration_integrator.rb b/lib/rubocop/plugin/configuration_integrator.rb
+index d43446d..fd65201 100644
+--- a/lib/rubocop/plugin/configuration_integrator.rb
++++ b/lib/rubocop/plugin/configuration_integrator.rb
+@@ -109,7 +109,7 @@ module RuboCop
+             warn_about_obsolete_config(plugin, config)
+             [config, rules.value]
+           when :object
+-            path = plugin.method(:rules).source_location[0]
++            path = rules_source_path(plugin)
+             [Config.create(rules.value, path, check: true), path]
+           when :error
+             error_message = rules.value.respond_to?(:message) ? rules.value.message : rules.value
+@@ -118,6 +118,18 @@ module RuboCop
+           end
+         end
+ 
++        if RUBY_ENGINE == 'spinel'
++          # Spinel has no Method objects. The plugins a build holds give
++          # their rules as a path, so this is not reached there.
++          def rules_source_path(plugin)
++            raise "Plugin `#{plugin_name(plugin)}' gives its rules as an object, which a Spinel build does not read"
++          end
++        else
++          def rules_source_path(plugin)
++            plugin.method(:rules).source_location[0]
++          end
++        end
++
+         # Plugin configuration is loaded without validation, so an obsolete key in a plugin's
+         # defaults used to surface only later, against the user's own file, once the two had
+         # been merged. Report it here, while the path is still the plugin's, and name the
+diff --git a/lib/rubocop/plugin/loader.rb b/lib/rubocop/plugin/loader.rb
+index e47fc79..ecdd1b3 100644
+--- a/lib/rubocop/plugin/loader.rb
++++ b/lib/rubocop/plugin/loader.rb
+@@ -24,7 +24,7 @@ module RuboCop
+ 
+             plugin_class = constantize_plugin_from(plugin_name, plugin_config)
+ 
+-            plugin_class.new(plugin_config)
++            plugin_class&.new(plugin_config)
+           end
+         end
+ 
+@@ -67,7 +67,27 @@ module RuboCop
+         end
+ 
+         # rubocop:enable Metrics/MethodLength
+-        def constantize(plugin_name, plugin_config)
++        if RUBY_ENGINE == 'spinel'
++          # A Spinel build holds the plugins it was built with, and cannot
++          # require one at run time. A plugin it does not hold is left out,
++          # with its cops, and counts as loaded for the checks of the
++          # configuration, which would otherwise call its cops obsolete.
++          def constantize(plugin_name, plugin_config)
++            case plugin_config['require_path']
++            when 'rubocop-rails' then RuboCop::Rails::Plugin
++            else
++              warn Rainbow("#{plugin_name} is not built into this program; its cops do not run.").yellow
++              ConfigLoader.add_loaded_features([plugin_config['require_path']])
++              nil
++            end
++          end
++        else
++          def constantize(plugin_name, plugin_config)
++            constantize_by_require(plugin_name, plugin_config)
++          end
++        end
++
++        def constantize_by_require(plugin_name, plugin_config)
+           require_plugin(plugin_config['require_path'])
+ 
+           if (constant_name = plugin_config['plugin_class_name'])
+diff --git a/lib/rubocop/target_ruby.rb b/lib/rubocop/target_ruby.rb
+index efc0f7a..a8ef120 100644
+--- a/lib/rubocop/target_ruby.rb
++++ b/lib/rubocop/target_ruby.rb
+@@ -155,10 +155,40 @@ module RuboCop
+         version = version_from_right_hand_side(right_hand_side)
+         return unless version
+ 
+-        requirement = Gem::Requirement.new(version)
++        KNOWN_RUBIES.detect { |v| requirement_satisfied?(version, Gem::Version.new("#{v}.99")) }
++      end
++
++      if RUBY_ENGINE == 'spinel'
++        # Spinel's Gem has Version but no Requirement, so a build checks the
++        # requirement as Gem::Requirement does, for the operators it knows.
++        def requirement_satisfied?(requirements, version)
++          Array(requirements).all? do |requirement|
++            match = /\A\s*(=|!=|>=|<=|>|<|~>)?\s*(\S+)\s*\z/.match(requirement.to_s)
++            next false unless match
++
++            required = Gem::Version.new(match[2])
++            case match[1]
++            when nil, '=' then version == required
++            when '!=' then version != required
++            when '>' then version > required
++            when '<' then version < required
++            when '>=' then version >= required
++            when '<=' then version <= required
++            else version >= required && version < pessimistic_bound(required)
++            end
++          end
++        end
+ 
+-        KNOWN_RUBIES.detect do |v|
+-          requirement.satisfied_by?(Gem::Version.new("#{v}.99"))
++        # The upper bound of `~> 2.7.1`: 2.8. Spinel's Gem::Version has no #bump.
++        def pessimistic_bound(version)
++          segments = version.segments.take_while { |s| s.is_a?(Integer) }
++          segments.pop if segments.size > 1
++          segments[-1] += 1
++          Gem::Version.new(segments.join("."))
++        end
++      else
++        def requirement_satisfied?(requirements, version)
++          Gem::Requirement.new(requirements).satisfied_by?(version)
+         end
+       end
+     end
+@@ -302,7 +332,20 @@ module RuboCop
+     end
+ 
+     def source
+-      @source ||= SOURCES.each.lazy.map { |c| c.new(@config) }.detect(&:version)
++      # The first source that knows a version, each made only when the ones
++      # before it knew none. Spinel takes a lazy chain only up to `first`,
++      # `to_a`, `force`, or `each`, so a loop does what `lazy.map.detect` did.
++      @source ||= begin
++        found = nil
++        SOURCES.each do |c|
++          source = c.new(@config)
++          if source.version
++            found = source
++            break
++          end
++        end
++        found
++      end
+     end
+ 
+     def version
 diff --git a/lib/rubocop/version.rb b/lib/rubocop/version.rb
 index b9ceb81..3c85f93 100644
 --- a/lib/rubocop/version.rb
@@ -1927,3 +2485,65 @@ index b9ceb81..3c85f93 100644
        end
      end
  
+diff --git a/lib/rubocop/yaml_duplication_checker.rb b/lib/rubocop/yaml_duplication_checker.rb
+index 61c4c78..b2a970e 100644
+--- a/lib/rubocop/yaml_duplication_checker.rb
++++ b/lib/rubocop/yaml_duplication_checker.rb
+@@ -4,30 +4,36 @@ module RuboCop
+   # Find duplicated keys from YAML.
+   # @api private
+   module YAMLDuplicationChecker
+-    def self.check(yaml_string, filename, &on_duplicated)
+-      handler = DuplicationCheckHandler.new(&on_duplicated)
+-      parser = Psych::Parser.new(handler)
+-      parser.parse(yaml_string, filename)
+-      parser.handler.root.children[0]
+-    end
+-
+-    class DuplicationCheckHandler < Psych::TreeBuilder # :nodoc:
+-      def initialize(&block)
+-        super()
+-        @block = block
++    if RUBY_ENGINE == 'spinel'
++      # Spinel's Psych parses YAML into values only, with no tree of nodes
++      # and their lines, so the keys a file repeats are not reported.
++      def self.check(yaml_string, filename, &on_duplicated); end
++    else
++      def self.check(yaml_string, filename, &on_duplicated)
++        handler = DuplicationCheckHandler.new(&on_duplicated)
++        parser = Psych::Parser.new(handler)
++        parser.parse(yaml_string, filename)
++        parser.handler.root.children[0]
+       end
+ 
+-      def end_mapping
+-        mapping_node = super
+-        # OPTIMIZE: Use a hash for faster lookup since there can
+-        # be quite a few keys at the top-level.
+-        keys = {}
+-        mapping_node.children.each_slice(2) do |key, _value|
+-          duplicate = keys[key.value]
+-          @block.call(duplicate, key) if duplicate
+-          keys[key.value] = key
++      class DuplicationCheckHandler < Psych::TreeBuilder # :nodoc:
++        def initialize(&block)
++          super()
++          @block = block
++        end
++
++        def end_mapping
++          mapping_node = super
++          # OPTIMIZE: Use a hash for faster lookup since there can
++          # be quite a few keys at the top-level.
++          keys = {}
++          mapping_node.children.each_slice(2) do |key, _value|
++            duplicate = keys[key.value]
++            @block.call(duplicate, key) if duplicate
++            keys[key.value] = key
++          end
++          mapping_node
+         end
+-        mapping_node
+       end
+     end
+   end

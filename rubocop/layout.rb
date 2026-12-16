@@ -1,6 +1,6 @@
-# RuboCop with every Layout and Lint cop that the default configuration
-# enables, and a few cops of rubocop-rails, on the files named: no CLI, no
-# config files. Prints offenses as `rubocop -f emacs` does.
+# RuboCop with the cops of the port (tools/departments.rb), no CLI. It reads
+# .rubocop.yml as RuboCop does, on the files named, and prints offenses as
+# `rubocop -f emacs` does.
 require_relative "load"
 
 # Spinel cannot run the string evals that define these methods, so its
@@ -18,88 +18,20 @@ elsif ENV["AS_SPINEL"]
   # Under Spinel a collection node answers only the Array methods that
   # collection_node.rb defines for it there. The twin keeps the same ones.
   spinel_array_methods = %i[[] each empty? first last length size map any? count reject select filter_map
-    find each_with_index one?]
+    find each_with_index one? zip]
   (RuboCop::AST::CollectionNode.public_instance_methods(false) - spinel_array_methods).each do |name|
     RuboCop::AST::CollectionNode.send(:remove_method, name)
   end
 end
 
-# What the cops read of their configuration: config.rb, written from
-# RuboCop's default.yml before the build.
-class PortConfig
-  EMPTY = {}.freeze
-
-  def for_cop(cop)
-    name = cop.is_a?(String) ? cop : cop.cop_name
-    CopData::COPS.fetch(name) { CopData::UNLOADED.fetch(name) { raise "config for #{name} not written" } }
-  end
-  def for_badge(badge) = for_cop(badge.to_s)
-  # Comment directives ask whether a cop is enabled outright.
-  def dig(name, key) = CopData::COPS.fetch(name, EMPTY)[key]
-  def for_enabled_cop(cop) = cop_enabled?(cop) ? for_cop(cop) : EMPTY
-  def target_ruby_version = 3.4
-  def target_rails_version = CopData::ALL.fetch("TargetRailsVersion")
-  def parser_engine = :prism
-  def active_support_extensions_enabled? = CopData::ALL.fetch("ActiveSupportExtensionsEnabled")
-  def string_literals_frozen_by_default? = false
-  # The versions of the gems a cop requires, as RuboCop reads them from the
-  # lockfile of the bundle it runs in.
-  def gem_versions_in_target = CopData::GEMS.transform_values { Gem::Version.new(_1) }
-  # Many Rails cops look only at some paths (Include **/app/models/**/*.rb).
-  # The patterns are relative to the directory the port runs in, as RuboCop
-  # reads them relative to the directory of .rubocop.yml.
-  def clusivity_config_for_badge?(badge)
-    h = for_badge(badge)
-    h["Include"] || h["Exclude"]
-  end
-  def path_relative_to_config(path) = RuboCop::PathUtil.relative_path(path, base_dir_for_path_parameters)
-  # AllCops' Include and Exclude, which config.rb keeps relative to the
-  # directory the port runs in, as RuboCop's are to the directory of
-  # .rubocop.yml.
-  def file_to_include?(file)
-    relative = path_relative_to_config(file)
-    return false if relative.start_with?(".") && !relative.start_with?("..") && !possibly_include_hidden?
-
-    CopData::ALL.fetch("Include").any? do |pattern|
-      next false if block_given? && !yield(pattern)
-
-      RuboCop::PathUtil.match_path?(pattern, relative)
-    end
-  end
-
-  def possibly_include_hidden?
-    CopData::ALL.fetch("Include").any? { |s| s.is_a?(Regexp) || s.start_with?(".") || s.include?("/.") }
-  end
-
-  def file_to_exclude?(file)
-    relative = path_relative_to_config(file)
-    CopData::ALL.fetch("Exclude").any? { |pattern| RuboCop::PathUtil.match_path?(pattern, relative) }
-  end
-
-  def allowed_camel_case_file?(file)
-    return true if File.extname(file) == ".gemspec"
-
-    file_to_include?(file) { |pattern| /[A-Z]/.match?(pattern.to_s) }
-  end
-  def for_all_cops = CopData::ALL
-  def loaded_path = nil
-  def base_dir_for_path_parameters = Dir.pwd
-  def cop_enabled?(name) = !!for_cop(name)["Enabled"]
-  def disabled_new_cops? = false
-  def enabled_new_cops? = true
-  def enabled_new_cop?(_name) = true
-end
-
-config = PortConfig.new
-# The cops the port does not load are registered by name, as RuboCop
-# registers every cop before it loads one.
-CopData::UNLOADED.each_key { |n| RuboCop::Cop::Registry.global.lazy_load(n, "RuboCop::Cop::#{n.sub('/', '::')}") }
-CopData::LEFT_OUT.each { |n| RuboCop::Cop::Registry.global.lazy_load(n.sub("::", "/"), "RuboCop::Cop::#{n}") }
-# The cops the port leaves out are not loaded; tools/departments.rb says why.
-klasses = CopData::ENABLED.reject { |n| CopData::LEFT_OUT.include?(n) }.map do |n|
-  department, name = n.split("::")
-  # Spinel looks up a constant by a runtime name only under a module it knows,
-  # so each department names its module.
+# The cops the build carries. Each file takes the configuration that RuboCop
+# finds for it (.rubocop.yml in its directory or above, then the defaults),
+# and runs the cops of the build that the configuration enables.
+store = RuboCop::ConfigStore.new
+registry = RuboCop::Cop::Registry.global
+CopData::UNLOADED.each { |n| registry.lazy_load(n, "RuboCop::Cop::#{n.sub('/', '::')}") }
+built = CopData::BUILT.map do |n|
+  department, name = n.split("/")
   case department
   when "Bundler" then RuboCop::Cop::Bundler.const_get(name)
   when "Gemspec" then RuboCop::Cop::Gemspec.const_get(name)
@@ -114,10 +46,15 @@ klasses = CopData::ENABLED.reject { |n| CopData::LEFT_OUT.include?(n) }.map do |
   else raise "no department #{department}"
   end
 end
-# A cop for syntax newer or older than Ruby 3.4, or for another Rails, does
-# not run, as in Team.
-klasses = klasses.select { |k| !k.respond_to?(:support_target_ruby_version?) || k.support_target_ruby_version?(3.4) }
-klasses = klasses.select { |k| !k.respond_to?(:support_target_rails_version?) || k.support_target_rails_version?(CopData::ALL.fetch("TargetRailsVersion")) }
+
+# The cops of the build that a configuration enables, as Team picks them.
+def cops_for(built, registry, config)
+  built.select do |k|
+    registry.enabled?(k, config) &&
+      (!k.respond_to?(:support_target_ruby_version?) || k.support_target_ruby_version?(config.target_ruby_version)) &&
+      (!k.respond_to?(:support_target_rails_version?) || k.support_target_rails_version?(config.target_rails_version))
+  end
+end
 
 # The forces the cops join, one of each, as Team.forces_for makes them.
 def forces_for(cops)
@@ -130,9 +67,14 @@ def forces_for(cops)
   needed.map { |force_class, joining| force_class.new(joining) }
 end
 status = 0
-ARGV.each do |path|
-  source = RuboCop::ProcessedSource.from_file(path, 3.4, parser_engine: :prism)
-  source.registry = RuboCop::Cop::Registry.global
+chosen = {}
+ARGV.each do |name|
+  # RuboCop matches the Include and Exclude patterns against absolute paths.
+  path = File.expand_path(name)
+  config = store.for_file(path)
+  klasses = (chosen[config.object_id] ||= cops_for(built, registry, config))
+  source = RuboCop::ProcessedSource.from_file(path, config.target_ruby_version, parser_engine: config.parser_engine)
+  source.registry = registry
   source.config = config
   # A parse that raised leaves the file with no tokens, which would read as clean.
   warn "#{path}: parser error: #{source.parser_error.class}: #{source.parser_error.message}" if source.parser_error

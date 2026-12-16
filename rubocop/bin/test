@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs released RuboCop (Layout, Lint, and one cop of rubocop-rails), the
+# Runs released RuboCop (every cop the port builds), the
 # CRuby twin of layout.rb, and the Spinel build on the same files, and
 # compares their offenses. Each comparison keeps the time and memory of the runs in
 # WORK/out-layout, where status/record.rb reads them.
@@ -46,7 +46,7 @@ while read -r gem version; do inc+=("-I$g/$gem-$version/lib"); done \
 # The cops the port leaves out (tools/departments.rb) are left out of released
 # RuboCop too, but Lint/Syntax, which it runs anyway and which reports nothing
 # on these files.
-only=$(ruby -r "$here/tools/departments.rb" -r "$here/config.rb" -e 'print CopData::ENABLED.map { _1.sub("::", "/") }.select { port_builds?(_1) && !LEFT_OUT.key?(_1) }.join(",")')
+only=$(ruby -r "$here/config.rb" -e 'print CopData::BUILT.join(",")')
 except=$(ruby -r "$here/tools/departments.rb" -e 'print LEFT_OUT.reject { _2[:runs_anyway] }.keys.join(",")')
 bundle exec rubocop --cache false --only "$only" --except "$except" -f emacs "${files[@]}" > "$tmp/real.txt" 2> "$tmp/real.err" || test "$?" = 1
 "$timer" -f "cruby $format" -o "$out/cruby.time" \

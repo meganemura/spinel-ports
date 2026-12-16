@@ -1,17 +1,7 @@
 # The cops the port builds. tools/gen_config.rb and tools/deps.rb read these
-# lists: every cop of DEPARTMENTS that the configuration enables, and of
-# rubocop-rails only the cops in PLUGIN_COPS. A few plugin cops carry each
-# part of what the plugin needs (its configuration, path patterns, Rack's
-# status codes, ActiveSupport's inflections, the schema, and version
-# requirements) at a build time short enough to try changes.
-DEPARTMENTS = %w[Bundler Gemspec Layout Lint Metrics Migration Naming Security Style].freeze
-PLUGIN_COPS = %w[
-  Rails/HasManyOrHasOneDependent
-  Rails/HttpStatus
-  Rails/HttpStatusNameConsistency
-  Rails/IndexWith
-  Rails/UniqueValidationWithoutIndex
-].freeze
+# lists: every cop of DEPARTMENTS that the configuration enables. Rails is the
+# department of the rubocop-rails plugin.
+DEPARTMENTS = %w[Bundler Gemspec Layout Lint Metrics Migration Naming Rails Security Style].freeze
 # A department the port builds part of, by the first letter of the cop's name,
 # so that one build adds a part of a large department at a time.
 PARTIAL_DEPARTMENTS = {}.freeze
@@ -20,7 +10,7 @@ PARTIAL_DEPARTMENTS = {}.freeze
 # the configuration enables it and LEFT_OUT does not name it.
 def port_builds?(name)
   department, cop = name.split("/")
-  DEPARTMENTS.include?(department) || PLUGIN_COPS.include?(name) ||
+  DEPARTMENTS.include?(department) ||
     PARTIAL_DEPARTMENTS.fetch(department, nil)&.cover?(cop[0]) || false
 end
 
@@ -135,5 +125,17 @@ LEFT_OUT = {
   },
   "Style/SoleNestedConditional" => {
     why: "Its comments come from `ast_with_comments`, a hash keyed by node identity that is handed out as a value. Spinel refuses `compare_by_identity` on such a hash (a documented limitation)."
+  },
+  "Rails/ActionOrder" => {
+    why: "Its comments come from `ast_with_comments`, a hash keyed by node identity that is handed out as a value. Spinel refuses `compare_by_identity` on such a hash (a documented limitation)."
+  },
+  "Rails/DurationArithmetic" => {
+    why: "Spinel cannot build a block that a method calls only when one is given (`yield` behind `if block`) when it reads the splat parameter of the block around it, and the cop does that with `add_offense`."
+  },
+  "Rails/WhereMissing" => {
+    why: "Spinel builds the Regexp `/^\#{left_joins.value}s?$/` twice in one call, the second time with nil in place of the value, so the cop finds no match."
+  },
+  "Rails/HelperInstanceVariable" => {
+    why: "Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`."
   }
 }.freeze

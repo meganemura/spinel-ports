@@ -1,16 +1,7 @@
 # RuboCop, department by department
 
-[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 with every cop of its nine departments (Bundler, Gemspec, Layout, Lint, Metrics, Migration, Naming, Security, and Style) that its `default.yml` enables, built with Spinel, but the cops [TODO.md](TODO.md) lists as left out.
-The cops of rubocop-rails are next.
-A large department can be added a range of initial letters at a time (`PARTIAL_DEPARTMENTS` in `tools/departments.rb`), as Style was.
-It also builds five cops of the plugin [rubocop-rails](https://github.com/rubocop/rubocop-rails) 2.38.0, to set up how a plugin goes into the build.
-Each carries a part of what the plugin needs:
-
-- `Rails/HasManyOrHasOneDependent`: the plugin's configuration, its path patterns, and its changes to every cop.
-- `Rails/HttpStatus`: Rack's table of status codes.
-- `Rails/HttpStatusNameConsistency`: a cop that runs only when the lockfile holds a version of a gem (`requires_gem "rack", ">= 3.1.0"`).
-- `Rails/IndexWith`: a cop that runs only from a Rails version on (`TargetRailsVersion`).
-- `Rails/UniqueValidationWithoutIndex`: ActiveSupport's inflections and the app's `db/schema.rb`.
+[RuboCop](https://github.com/rubocop/rubocop) 1.93.0 and its plugin [rubocop-rails](https://github.com/rubocop/rubocop-rails) 2.38.0, built with Spinel: every cop of the nine departments of RuboCop (Bundler, Gemspec, Layout, Lint, Metrics, Migration, Naming, Security, and Style) and of the Rails department that the default configuration enables, but the cops [TODO.md](TODO.md) lists as left out.
+The program reads `.rubocop.yml` at run time, as RuboCop does.
 
 It uses the patched parser and the C parser archive of the [Steep port](../steep/), and parses with Prism.
 
@@ -26,40 +17,54 @@ rubocop/bin/test "$WORK"
 ```
 
 `"$WORK/layout" FILE...` checks the files and prints one line per offense, as `rubocop -f emacs` does, and exits with 1 when there is an offense.
-It has no command line options and reads no configuration file.
-The configuration is `config.rb`: RuboCop's defaults with new cops enabled, written by `tools/gen_config.rb`.
+It has no command line options.
+It reads the `.rubocop.yml` of each file's directory or the nearest one above it, with RuboCop's own config loader:
+
+- `inherit_from`, and `inherit_gem`, which finds the gem with `bundle info --path` or in `gem env gempath`.
+- `plugins`: rubocop-rails is built in. Another plugin cannot be loaded into a Spinel build, so the program prints a warning and its cops do not run.
+- The lockfile beside `.rubocop.yml`, whose gem versions decide some cops (`requires_gem`) and the target Rails version.
+- `config/database.yml`, which two cops of rubocop-rails read for the database adapter.
+
+The `default.yml` of RuboCop and of rubocop-rails are in `config.rb`, written by `tools/gen_config.rb`, with the list of cops the program builds.
 `OPT=2 rubocop/bin/build "$WORK"` builds at `-O2`, which takes several times longer.
 
-`rubocop/bin/test` runs released RuboCop (`rubocop --only` the departments and cops of `tools/departments.rb`, with the rubocop-rails plugin and without the cops the port leaves out), the CRuby twin (`layout.rb` on CRuby), and the Spinel build on the files in `test/` (`test/lint.rb` trips many Lint cops, `test/security.rb` the Security cops, and `test/bakery` is an invented Rails app with a Gemfile and a gemspec), RuboCop's own Lint and Style cops, and Prism's `node.rb`, and compares their offenses.
+`rubocop/bin/test` runs released RuboCop (`rubocop --only` the cops the port builds, with the rubocop-rails plugin), the CRuby twin (`layout.rb` on CRuby), and the Spinel build on the files in `test/` (`test/lint.rb` trips many Lint cops, `test/security.rb` the Security cops, and `test/bakery` is an invented Rails app with a Gemfile, a gemspec, and a `config/database.yml`), RuboCop's own Lint and Style cops, and Prism's `node.rb`, and compares their offenses.
 
 ## Results
 
-Measured on a 4-core Linux machine, with CRuby 4.0.6 and a Spinel build at `-O0`, on the 482 files `rubocop/bin/test` checks.
-The three outputs were the same: 7510 offenses.
+Measured on a 4-core Linux machine, with CRuby 4.0.6 and a Spinel build at `-O2`, on the 483 files `rubocop/bin/test` checks.
+The three outputs were the same: 7342 offenses.
 
 | Run | Wall | Max RSS |
 | --- | --- | --- |
-| CRuby (`layout.rb`) | 30.20 s | 210 MB |
-| Spinel, `-O0` | 53.53 s | 893 MB |
+| CRuby (`layout.rb`) | 32.25 s | 246 MB |
+| Spinel, `-O2` | 27.70 s | 942 MB |
 
-The build took 108 minutes: 59 minutes of analysis, 25 minutes of writing C, and 24 minutes of C compilation, with two C compiler jobs, because three ran out of memory.
+On the 420 Ruby files of a Rails app, released RuboCop and the Spinel build printed the same offenses, with the app's own `.rubocop.yml` (which inherits rubocop-rails-omakase) and with the configuration of `test/`.
+Each ran in one process, with no cache, twice:
+
+| Configuration | Offenses | RuboCop | Spinel, `-O2` |
+| --- | --- | --- | --- |
+| The app's, rubocop-rails-omakase | 65 | 2.96 s, 3.35 s | 2.07 s, 2.12 s |
+| `test/.rubocop.yml` | 11397 | 17.40 s, 17.98 s | 16.27 s, 16.95 s |
+
+The `-O2` build took 263 minutes: 81 minutes of analysis, 36 minutes of writing C, and 146 minutes of C compilation, with two C compiler jobs, because three ran out of memory.
+At `-O0` the same steps took 72, 37, and 28 minutes, and the 483 files took 47.23 s (that build still had Rails/WhereMissing).
 Spinel analyzes the whole program again on every build; only the objects of the C units come from a cache.
 With the Layout cops alone it took 11 minutes.
 
 ## What the port leaves out
 
-The program is the core of one RuboCop run and nothing more: no CLI, no options, no configuration files, no cache, no formatter, no autocorrection, no LSP or MCP server, and no cops of rubocop-rails but five.
+The program is the core of one RuboCop run and nothing more: no CLI, no options, no cache, no formatter but one, no autocorrection, and no LSP or MCP server.
 `load.rb` requires only the files these cops need, in the order RuboCop loads them.
 
 A cop that hits a behavior Spinel does not have yet is left out, not worked around: the port waits for the fix in Spinel.
+The program does not warn about a key that a configuration file repeats, because Spinel's Psych reads YAML into values only, with no tree of nodes and lines.
 `Lint/RedundantSafeNavigation` runs without `InferNonNilReceiver`, which is off by default; its helper is not loaded.
 
-`tools/departments.rb` lists the departments and the plugin cops that the port builds, and the cops it leaves out with the reason.
+`tools/departments.rb` lists the departments that the port builds, and the cops it leaves out with the reason.
 [TODO.md](TODO.md) counts, for each department, the cops built, left out, and not tried yet, and links each left-out cop to the Spinel issue about it.
 
-rubocop-rails changes the configuration of RuboCop's own cops too (for example `ActiveSupportExtensionsEnabled`, and the `ContextCreatingMethods` of `Lint/UselessAccessModifier`), and `tools/gen_config.rb` writes the merged configuration.
-The port reads the `Include` and `Exclude` patterns of each cop relative to the directory it runs in, as RuboCop reads them relative to the directory of `.rubocop.yml`.
-RuboCop reads the versions of gems from the lockfile beside `.rubocop.yml` (`test/Gemfile.lock`) to decide which cops run; `tools/gen_config.rb` writes the versions those cops ask about into `config.rb`.
 
 ## Workarounds
 
@@ -70,9 +75,12 @@ The patches in `patches/` keep the CRuby output the same.
 - Spinel's `\G` in a regexp scans on to the end of the string. `Token#space_after?` and `#space_before?` read one character instead.
 - Spinel does not load a file through a path built at run time. The patches stop those requires under Spinel (regexp_parser versions, unicode-emoji, plugin and feature loading, `autoload`).
 - `display_width.rb` holds the width table of unicode-display_width as a Ruby constant, written by `tools/gen_dw.rb`, because the gem reads it from a compressed file.
+- Spinel cannot load a gem at run time, and has no `Gem::Requirement`. Under Spinel the config loader takes the default files from `config.rb`, reads the lockfile with a small parser of its own, compares Ruby versions by hand, and skips a plugin that is not built in.
+- The config loader cannot be left out, so it works around three Spinel bugs: it reads the obsoletion rules again instead of from a cache, reads the old settings of a renamed cop directly instead of through the hash whose default block is running, and converts a `Config` with `to_hash` before it hands it to `Hash#merge`.
+- `evals.rb` writes `Config`'s delegators to its hash with the arguments their callers pass, because Spinel does not carry a splat into a method of `Hash`.
 - `rack_status.rb` holds Rack's table of status codes as a Ruby constant, written by `tools/gen_rack.rb`, so that the build does not load Rack.
 - `inflector.rb` loads only the inflections of ActiveSupport and the three `String` methods the cops call (`underscore`, `tableize`, `foreign_key`). Under Spinel the inflections keep their rules in a plain hash, without `Concurrent::Map`, `delegate`, or I18n.
-- Spinel's `Gem` has a `Version` and no `Requirement`. Under Spinel `requires_gem` keeps the one `>= VERSION` requirement that the cops of the port state.
+- Under Spinel `requires_gem` keeps the one `>= VERSION` requirement that the cops of the port state.
 - Spinel compiles `any?` with a lambda as its pattern as a comparison with the lambda. `HashAlignment` passes a block instead.
 - Spinel's `any?`, `none?` and the like without a block give wrong answers on an enumerator such as `each_node`. The Lint cops pass `{ |n| n }`, which means the same on CRuby.
 - In this build, `filter_map` on the enumerator of `each_node` raises `NoMethodError`. `CommentConfig::DisableNext#statement_end_line` collects the lines in the block of `each_node` instead.

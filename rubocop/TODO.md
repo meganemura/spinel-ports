@@ -13,10 +13,10 @@ The cops counted are the ones that `test/.rubocop.yml` enables: RuboCop's defaul
 | Metrics | 10 | 9 | 1 | 0 |
 | Migration | 1 | 1 | 0 | 0 |
 | Naming | 18 | 16 | 2 | 0 |
-| Rails | 126 | 5 | 0 | 121 |
+| Rails | 126 | 122 | 4 | 0 |
 | Security | 7 | 7 | 0 | 0 |
 | Style | 266 | 240 | 26 | 0 |
-| All | 683 | 527 | 35 | 121 |
+| All | 683 | 644 | 39 | 0 |
 
 ## Left out
 
@@ -34,6 +34,10 @@ The issue column links the issue about the Spinel behavior, once there is one.
 | `Metrics/ClassLength` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
 | `Naming/BlockForwarding` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor` and `each_descendant`. | - |
 | `Naming/RescuedExceptionsVariableName` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
+| `Rails/ActionOrder` | Its comments come from `ast_with_comments`, a hash keyed by node identity that is handed out as a value. Spinel refuses `compare_by_identity` on such a hash (a documented limitation). | - |
+| `Rails/DurationArithmetic` | Spinel cannot build a block that a method calls only when one is given (`yield` behind `if block`) when it reads the splat parameter of the block around it, and the cop does that with `add_offense`. | - |
+| `Rails/HelperInstanceVariable` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
+| `Rails/WhereMissing` | Spinel builds the Regexp `/^#{left_joins.value}s?$/` twice in one call, the second time with nil in place of the value, so the cop finds no match. | - |
 | `Style/AccessModifierDeclarations` | Its comments come from `ast_with_comments`, a hash keyed by node identity that is handed out as a value. Spinel refuses `compare_by_identity` on such a hash (a documented limitation). | - |
 | `Style/Alias` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
 | `Style/ArgumentsForwarding` | Spinel answers `any?`, `none?`, or `all?` with no block on an enumerator from `to_enum` wrongly, and the cop asks it of `each_ancestor`. | - |
